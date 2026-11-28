@@ -63,6 +63,8 @@ Open [http://localhost:3000](http://localhost:3000). Turbopack is enabled via `n
 
 CI runs lint, typecheck, test, and build on pull requests and pushes to `main`.
 
+**Test map and feature map:** every PR updates both maps in [`testmap/`](testmap/README.md). A check for anything a person can try, the feature's status, its issues and checks. `npm test` fails on an unsound map.
+
 ## Project layout
 
 - **`app/`** — App Router routes only (thin pages; layouts under `(auth)` and `(dashboard)`).

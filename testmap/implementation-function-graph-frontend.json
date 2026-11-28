@@ -1,0 +1,786 @@
+{
+  "version": 1,
+  "app": "frontend",
+  "nodes": [
+    {
+      "id": "auth",
+      "title": "Signing in",
+      "note": "Run the backend (atrms-backend ./dev.sh) and npm run dev; the app is at http://localhost:3000."
+    },
+    {
+      "id": "auth.login",
+      "parent": "auth",
+      "title": "Sign in",
+      "steps": [
+        "Open /login.",
+        "Enter the administrator's Email Address and Password and press Sign in.",
+        "Sign out, then try a wrong password."
+      ],
+      "expect": "The right password opens the Dashboard; the wrong one shows an error and stays on the sign-in page.",
+      "open": "/login",
+      "tests": [
+        "__tests__/api-client.test.ts"
+      ],
+      "watch": [
+        "app/(auth)/login/page.tsx",
+        "features/authentication/ui/login.page.tsx"
+      ]
+    },
+    {
+      "id": "auth.branding",
+      "parent": "auth",
+      "title": "The sign-in page shows the authority's branding",
+      "steps": [
+        "Upload a logo on Organisation → Authority profile (Branding).",
+        "Sign out and open /login."
+      ],
+      "expect": "The sign-in page shows the authority's name and, once the file is scanned clean, its logo.",
+      "open": "/login",
+      "watch": [
+        "app/(auth)/login/page.tsx",
+        "features/authority-profile/api/public-branding.ts"
+      ]
+    },
+    {
+      "id": "auth.language",
+      "parent": "auth",
+      "title": "Choose a language before signing in",
+      "steps": [
+        "On /login, open the Language menu.",
+        "Pick Hausa, Igbo, Nigerian Pidgin or Yorùbá."
+      ],
+      "expect": "The menu lists English, Hausa, Igbo, Nigerian Pidgin and Yorùbá, and the choice is kept.",
+      "open": "/login",
+      "watch": [
+        "features/authentication/ui/pre-login-language-select.tsx"
+      ]
+    },
+    {
+      "id": "auth.change-password",
+      "parent": "auth",
+      "title": "Change the temporary password",
+      "steps": [
+        "Create a user (Access → Users → Create user) and note the temporary password.",
+        "Sign in as them.",
+        "Fill Current password, New password and Confirm new password."
+      ],
+      "expect": "Signing in with the temporary password goes straight to /change-password; after the change they reach the Dashboard and the new password signs in.",
+      "open": "/change-password",
+      "watch": [
+        "app/(auth)/change-password/page.tsx",
+        "features/authentication/ui/change-password.page.tsx"
+      ]
+    },
+    {
+      "id": "auth.forgot-reset",
+      "parent": "auth",
+      "title": "Forgot password and reset by email link",
+      "steps": [
+        "On /login, press Forgot password? and enter an Email address.",
+        "Open the link in the reset email.",
+        "Enter New password and Confirm password.",
+        "Open the same link again."
+      ],
+      "expect": "The form answers the same way for any email; the link sets the new password once; a used or expired link shows \"Reset link unavailable\" with Request another link.",
+      "open": "/forgot-password",
+      "watch": [
+        "app/(auth)/forgot-password/page.tsx",
+        "features/authentication/ui/reset-password.page.tsx"
+      ]
+    },
+    {
+      "id": "auth.session",
+      "parent": "auth",
+      "title": "The session refreshes, and ends cleanly",
+      "steps": [
+        "Sign in and leave the app open past the access token's lifetime, then click around.",
+        "Sign out."
+      ],
+      "expect": "Requests keep working after the token expires (it refreshes once); when the refresh fails, you are sent back to sign in.",
+      "open": "/dashboard",
+      "tests": [
+        "__tests__/api-client.test.ts"
+      ],
+      "watch": [
+        "lib/api/client.ts"
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Dashboard, approvals and reports"
+    },
+    {
+      "id": "home.dashboard",
+      "parent": "home",
+      "title": "Dashboard",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Dashboard."
+      ],
+      "expect": "The Dashboard shows Revenue Collected, Open Assessments and Active Offices cards (placeholder values such as NGN 0.00 until the revenue modules exist).",
+      "open": "/dashboard",
+      "watch": [
+        "app/(dashboard)/dashboard/page.tsx"
+      ]
+    },
+    {
+      "id": "home.approvals",
+      "parent": "home",
+      "title": "Approvals awaiting me",
+      "steps": [
+        "As one administrator, propose a revenue head rate (Revenue and law → Revenue heads).",
+        "Sign in as a second user with master-data:approve and open Approvals.",
+        "Press Open on the row, then Approve (or Return for changes / Reject proposal with Remarks)."
+      ],
+      "expect": "The proposal is listed with its Type, Reference, Maker and Submitted date; Return and Reject need Remarks (\"Remarks are required.\"); after acting it leaves the list. With nothing waiting: \"No approvals are waiting for you.\"",
+      "open": "/approvals",
+      "watch": [
+        "app/(dashboard)/approvals/page.tsx",
+        "features/workflow/ui/approvals.page.tsx",
+        "features/workflow/ui/remarks-dialog.tsx"
+      ]
+    },
+    {
+      "id": "home.reports",
+      "parent": "home",
+      "title": "Reports available to my roles",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Reports.",
+        "Enable a report for your role in System → Report registry, then open Reports again."
+      ],
+      "expect": "At first: \"No reports are available yet\". After enabling, the report is listed for users of that role.",
+      "open": "/reports",
+      "watch": [
+        "app/(dashboard)/reports/page.tsx",
+        "features/reports/ui/reports.page.tsx"
+      ]
+    },
+    {
+      "id": "taxpayers",
+      "title": "Taxpayer registry",
+      "note": "These screens still use the Epic 03 API. The backend's TASK-08B (#59) renamed tin to taxId and replaced the status and delete endpoints, so some of these fail against a current backend until TASK-08I."
+    },
+    {
+      "id": "taxpayers.list",
+      "parent": "taxpayers",
+      "title": "All taxpayers",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Taxpayers → All Taxpayers.",
+        "Type part of a name in \"Search by TIN, name, or phone…\"; filter by Status and Tax office."
+      ],
+      "expect": "Individuals and corporates are listed together; the filters narrow the list; with no match: \"No taxpayers match your filters.\"",
+      "open": "/admin/taxpayers",
+      "watch": [
+        "app/(dashboard)/admin/taxpayers/page.tsx",
+        "features/taxpayers/ui/all-taxpayers.page.tsx"
+      ]
+    },
+    {
+      "id": "taxpayers.lookup",
+      "parent": "taxpayers",
+      "title": "Look up a taxpayer by Tax ID from the top bar",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Type a Tax ID in the top bar's \"Search by TIN…\" box.",
+        "Press View profile →; then try a Tax ID nobody has."
+      ],
+      "expect": "A popover shows the taxpayer's name, type and status with View profile →, which opens the profile; an unknown one shows \"No taxpayer found for this TIN.\"",
+      "open": "/dashboard",
+      "watch": [
+        "features/taxpayers/ui/topbar-tin-lookup.tsx"
+      ]
+    },
+    {
+      "id": "taxpayers.individual",
+      "parent": "taxpayers",
+      "title": "Register an individual",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Taxpayers → Individuals and press Register individual.",
+        "Fill Identity, Identification and contact details and save.",
+        "Open the new profile and edit a field."
+      ],
+      "expect": "The individual is registered and opens on its profile; the edit is saved. Field errors from the server show next to their fields.",
+      "open": "/admin/taxpayers/individuals",
+      "tests": [
+        "__tests__/form-errors.test.ts",
+        "__tests__/schemas.test.ts"
+      ],
+      "watch": [
+        "app/(dashboard)/admin/taxpayers/individuals/page.tsx",
+        "features/individual-taxpayers/ui/individual-taxpayers.page.tsx",
+        "features/individual-taxpayers/ui/individual-taxpayer-detail.page.tsx"
+      ]
+    },
+    {
+      "id": "taxpayers.corporate",
+      "parent": "taxpayers",
+      "title": "Register a corporate",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Taxpayers → Corporates and press Register corporate.",
+        "Fill Identity, Business classification and Contact (Registered address is required) and save."
+      ],
+      "expect": "The corporate is registered and opens on its profile.",
+      "open": "/admin/taxpayers/corporates",
+      "tests": [
+        "__tests__/form-errors.test.ts"
+      ],
+      "watch": [
+        "app/(dashboard)/admin/taxpayers/corporates/page.tsx",
+        "features/corporate-taxpayers/ui/corporate-taxpayers.page.tsx",
+        "features/corporate-taxpayers/ui/corporate-taxpayer-detail.page.tsx"
+      ]
+    },
+    {
+      "id": "taxpayers.status",
+      "parent": "taxpayers",
+      "title": "Update a taxpayer's status",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "On a taxpayer's profile, open the status menu and choose a new status.",
+        "Give a Reason where asked and press Update status."
+      ],
+      "expect": "Only allowed moves are offered (ACTIVE to INACTIVE, BLACKLISTED or DECEASED; INACTIVE to ACTIVE or BLACKLISTED; none from BLACKLISTED or DECEASED); BLACKLISTED and DECEASED need a reason.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/taxpayer-status-transitions.test.ts"
+      ],
+      "watch": [
+        "features/taxpayers/ui/taxpayer-status-dropdown.tsx"
+      ],
+      "note": "TASK-08I replaces this with mark dormant, deregister and reactivate (backend 08B)."
+    },
+    {
+      "id": "taxpayers.delete",
+      "parent": "taxpayers",
+      "title": "Delete a taxpayer",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "On a taxpayer's profile, press Delete and confirm \"Delete this taxpayer?\"."
+      ],
+      "expect": "The taxpayer leaves the list.",
+      "open": "/admin/taxpayers",
+      "watch": [
+        "features/taxpayers/ui/taxpayer-delete-confirm-alert.tsx"
+      ],
+      "note": "The backend removed the delete in 08B; TASK-08I removes this button."
+    },
+    {
+      "id": "taxpayers.tin-requests",
+      "parent": "taxpayers",
+      "title": "Tax ID requests",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Taxpayers → TIN Requests and press Submit request (Individual or Corporate).",
+        "Approve it; submit another and use Reject request with a reason."
+      ],
+      "expect": "The request shows as Submitted, then Approved with its Tax ID, or Rejected with the reason.",
+      "open": "/admin/taxpayers/tin-requests",
+      "watch": [
+        "app/(dashboard)/admin/taxpayers/tin-requests/page.tsx",
+        "features/tin-requests/ui/tin-requests.page.tsx",
+        "features/tin-requests/ui/submit-tin-request-dialog.tsx",
+        "features/tin-requests/ui/reject-tin-request-dialog.tsx"
+      ],
+      "note": "TASK-08D replaces Tax ID requests with registration approval."
+    },
+    {
+      "id": "masterdata",
+      "title": "Master data"
+    },
+    {
+      "id": "masterdata.authority-profile",
+      "parent": "masterdata",
+      "title": "Authority profile and branding",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Organisation → Authority profile.",
+        "Change Authority details (name, short name, address, head name and title) and save.",
+        "Under Branding, upload a PNG or JPEG logo; then try a GIF."
+      ],
+      "expect": "\"Authority profile saved.\" The logo shows after \"Checking the file…\"; a GIF is refused: \"Branding images must be PNG or JPEG\".",
+      "open": "/admin/authority-profile",
+      "watch": [
+        "app/(dashboard)/admin/authority-profile/page.tsx",
+        "features/authority-profile/ui/authority-profile.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.regions",
+      "parent": "masterdata",
+      "title": "Regions",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Organisation → Regions.",
+        "Press Add region, fill the form and save.",
+        "Deactivate a region that has active tax offices."
+      ],
+      "expect": "The region is listed with its code in capitals; deactivating a region with active offices is refused with the reason.",
+      "open": "/admin/regions",
+      "watch": [
+        "app/(dashboard)/admin/regions/page.tsx",
+        "features/regions/ui/regions.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.tax-offices",
+      "parent": "masterdata",
+      "title": "Tax offices",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Organisation → Tax offices.",
+        "Press Add tax office, fill the form and save.",
+        "Edit it (Edit tax office) and deactivate it."
+      ],
+      "expect": "The office is created in its region, edited, and switched off and on.",
+      "open": "/admin/tax-offices",
+      "watch": [
+        "app/(dashboard)/admin/tax-offices/page.tsx",
+        "features/tax-offices/ui/tax-offices.page.tsx",
+        "features/tax-offices/ui/tax-office-form-sheet.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.state-agencies",
+      "parent": "masterdata",
+      "title": "State Agencies (MDAs)",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Organisation → State Agencies (MDAs).",
+        "Press Add State Agency, fill the form and save.",
+        "Search for it."
+      ],
+      "expect": "The agency is listed and found by search.",
+      "open": "/admin/state-agencies",
+      "watch": [
+        "app/(dashboard)/admin/state-agencies/page.tsx",
+        "features/state-agencies/ui/state-agencies.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.lgas",
+      "parent": "masterdata",
+      "title": "LGAs",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Organisation → LGAs.",
+        "Deactivate and activate one."
+      ],
+      "expect": "The LGA list shows, and an LGA can be switched off and on.",
+      "open": "/admin/lgas",
+      "watch": [
+        "app/(dashboard)/admin/lgas/page.tsx",
+        "features/lgas/ui/lgas.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.sectors",
+      "parent": "masterdata",
+      "title": "Sectors",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Classification → Sectors.",
+        "Deactivate a sector that has active business lines."
+      ],
+      "expect": "The sectors are listed; a sector with active business lines can't be deactivated.",
+      "open": "/admin/sectors",
+      "watch": [
+        "app/(dashboard)/admin/sectors/page.tsx",
+        "features/sectors/ui/sectors.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.business-lines",
+      "parent": "masterdata",
+      "title": "Business lines",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Classification → Business lines.",
+        "Press Add business line, fill the form and save."
+      ],
+      "expect": "The line is created in its active sector.",
+      "open": "/admin/business-lines",
+      "watch": [
+        "app/(dashboard)/admin/business-lines/page.tsx",
+        "features/business-lines/ui/business-lines.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.professions",
+      "parent": "masterdata",
+      "title": "Professions",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Classification → Professions.",
+        "Press Add profession, fill the form and save.",
+        "Edit it (Edit profession)."
+      ],
+      "expect": "The profession is created and its display name updated.",
+      "open": "/admin/professions",
+      "watch": [
+        "app/(dashboard)/admin/professions/page.tsx",
+        "features/professions/ui/professions.page.tsx",
+        "features/professions/ui/profession-upsert-dialog.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.tax-types",
+      "parent": "masterdata",
+      "title": "Tax types",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Classification → Tax types.",
+        "Press Create tax type, fill the form and save.",
+        "Edit it (Edit tax type) and deactivate it."
+      ],
+      "expect": "The tax type is created, edited, and switched off and on.",
+      "open": "/admin/tax-types",
+      "watch": [
+        "app/(dashboard)/admin/tax-types/page.tsx",
+        "features/tax-types/ui/tax-types.page.tsx",
+        "features/tax-types/ui/tax-type-form-sheet.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.revenue-heads",
+      "parent": "masterdata",
+      "title": "Revenue heads and their rates",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Revenue and law → Revenue heads and press Add revenue head.",
+        "Open it and Propose a new rate (a Percentage rate, a fixed amount or a Rate table).",
+        "As a second user, approve it from Approvals.",
+        "Look at Rates and Status history."
+      ],
+      "expect": "The head is created; the rate waits for approval and the proposer can't approve it; once approved it shows in Rates with its dates, and Status history lists each step.",
+      "open": "/admin/revenue-heads",
+      "watch": [
+        "app/(dashboard)/admin/revenue-heads/page.tsx",
+        "features/revenue-heads/ui/revenue-heads.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.parameters",
+      "parent": "masterdata",
+      "title": "Statutory parameters",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Revenue and law → Statutory parameters and open a parameter.",
+        "Propose a new value with a start date.",
+        "As a second user, approve it; or return it, edit it and resubmit."
+      ],
+      "expect": "The parameter shows its Versions and Status history; the new value applies from its start date once approved.",
+      "open": "/admin/parameters",
+      "watch": [
+        "app/(dashboard)/admin/parameters/page.tsx",
+        "app/(dashboard)/admin/parameters/[code]/page.tsx",
+        "features/parameters/ui/parameters.page.tsx",
+        "features/parameters/ui/parameter-detail.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.legal-citations",
+      "parent": "masterdata",
+      "title": "Legal citations",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Revenue and law → Legal citations and press Add legal citation (Create legal citation).",
+        "Give at least one document type (\"Add at least one document type\" otherwise).",
+        "Open it and Propose citation wording; approve it as a second user."
+      ],
+      "expect": "The citation is listed (National or State) with its Versions and Status history.",
+      "open": "/admin/legal-citations",
+      "watch": [
+        "app/(dashboard)/admin/legal-citations/page.tsx",
+        "app/(dashboard)/admin/legal-citations/[code]/page.tsx",
+        "features/legal-citations/ui/legal-citations.page.tsx",
+        "features/legal-citations/ui/legal-citation-detail.page.tsx",
+        "features/legal-citations/ui/citation-form-dialog.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.go-live",
+      "parent": "masterdata",
+      "title": "Go-live check and sign-offs",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Revenue and law → Go-live check.",
+        "Record a sign-off for PARAMETERS and for CITATIONS (Signer name, Signer title, Signed on, Notes)."
+      ],
+      "expect": "The page shows Missing values per module and Needs a sign-off until both are signed; then it shows Ready. A Signed on date in the future is refused.",
+      "open": "/admin/go-live",
+      "watch": [
+        "app/(dashboard)/admin/go-live/page.tsx",
+        "features/go-live/ui/go-live.page.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.revenue-targets",
+      "parent": "masterdata",
+      "title": "Revenue targets",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Revenue and law → Revenue targets.",
+        "Add a target and edit it (Edit revenue target)."
+      ],
+      "expect": "The target is listed and its amount updated.",
+      "open": "/admin/revenue-targets",
+      "watch": [
+        "app/(dashboard)/admin/revenue-targets/page.tsx",
+        "features/revenue-targets/ui/revenue-target-dialog.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.currencies",
+      "parent": "masterdata",
+      "title": "Currencies",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Money → Currencies and press Add currency.",
+        "Use Set as default on another currency.",
+        "Try to Delete the default."
+      ],
+      "expect": "Exactly one currency is the default; the default can't be deleted.",
+      "open": "/admin/currencies",
+      "watch": [
+        "app/(dashboard)/admin/currencies/page.tsx",
+        "features/currencies/ui/currency-upsert-dialog.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.bank-accounts",
+      "parent": "masterdata",
+      "title": "Bank accounts",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Money → Bank accounts and press Add bank account.",
+        "Choose a revenue head (or Any revenue head) and save; add the same number at the same bank again."
+      ],
+      "expect": "The account is listed; the repeat number at the same bank is refused.",
+      "open": "/admin/bank-accounts",
+      "watch": [
+        "app/(dashboard)/admin/bank-accounts/page.tsx",
+        "features/bank-accounts/ui/bank-account-form-sheet.tsx"
+      ]
+    },
+    {
+      "id": "masterdata.payment-channels",
+      "parent": "masterdata",
+      "title": "Payment channels",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Money → Payment channels.",
+        "Press Add payment channel, fill the form and save."
+      ],
+      "expect": "The channel is created and settles into an active bank account.",
+      "open": "/admin/payment-channels",
+      "watch": [
+        "app/(dashboard)/admin/payment-channels/page.tsx",
+        "features/payment-channels/ui/payment-channels.page.tsx"
+      ]
+    },
+    {
+      "id": "system",
+      "title": "System"
+    },
+    {
+      "id": "system.settings",
+      "parent": "system",
+      "title": "Global settings",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open System → Global settings.",
+        "Change a value on General, Mail, SMS and Security and press Save changes.",
+        "Press Test email configuration and Test SMS configuration."
+      ],
+      "expect": "The changes are saved; the tests report \"Test email sent successfully.\" and \"Test SMS sent successfully.\" when the settings work.",
+      "open": "/admin/settings",
+      "watch": [
+        "app/(dashboard)/admin/settings/page.tsx",
+        "features/system-settings/ui/system-settings.page.tsx"
+      ]
+    },
+    {
+      "id": "system.templates",
+      "parent": "system",
+      "title": "Notification templates",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open System → Notification templates and press Add template (Create template).",
+        "Preview it; Edit it; for a system template use Save changes to system template."
+      ],
+      "expect": "The template is listed with its Code and Channel (EMAIL or SMS); the preview shows the filled-in text.",
+      "open": "/admin/notification-templates",
+      "watch": [
+        "app/(dashboard)/admin/notification-templates/page.tsx",
+        "features/notification-templates/ui/notification-templates.page.tsx"
+      ]
+    },
+    {
+      "id": "system.number-formats",
+      "parent": "system",
+      "title": "Number formats",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open System → Number formats.",
+        "Edit a Pattern and look at Next number."
+      ],
+      "expect": "Each format shows its Name, Pattern, Next number and Resets; the Tax ID pattern is locked once a Tax ID has been issued.",
+      "open": "/admin/number-formats",
+      "watch": [
+        "app/(dashboard)/admin/number-formats/page.tsx",
+        "features/number-formats/ui/number-formats.page.tsx"
+      ]
+    },
+    {
+      "id": "system.events",
+      "parent": "system",
+      "title": "Events and notifications",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open System → Events and notifications.",
+        "Add notification binding: Template, Audience, Channel (Email or SMS).",
+        "Switch an event's Status off."
+      ],
+      "expect": "The events are listed with their bindings and the Delivery backlog; a disabled event notifies nobody.",
+      "open": "/admin/events",
+      "watch": [
+        "app/(dashboard)/admin/events/page.tsx",
+        "features/events/ui/events.page.tsx"
+      ]
+    },
+    {
+      "id": "system.report-registry",
+      "parent": "system",
+      "title": "Report registry",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open System → Report registry.",
+        "Turn a report Enabled and set its Allowed roles."
+      ],
+      "expect": "\"Report registry updated.\" Users of those roles then see it on Reports.",
+      "open": "/admin/report-registry",
+      "watch": [
+        "app/(dashboard)/admin/report-registry/page.tsx",
+        "features/reports/ui/report-registry.page.tsx"
+      ]
+    },
+    {
+      "id": "system.audit-logs",
+      "parent": "system",
+      "title": "Audit logs",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open the Audit logs page (/admin/audit-logs).",
+        "Filter by a date range (From, to), Entity type and Actor; open an entry.",
+        "Pick a range longer than 31 days."
+      ],
+      "expect": "Entries list Timestamp, Actor, Action, Entity type and Result; an entry opens \"Audit log details\" with the changes; a range over 31 days is refused.",
+      "open": "/admin/audit-logs",
+      "tests": [
+        "__tests__/audit-date-range.test.ts"
+      ],
+      "watch": [
+        "app/(dashboard)/admin/audit-logs/page.tsx",
+        "features/audit-logs/ui/audit-logs.page.tsx"
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Access"
+    },
+    {
+      "id": "access.users",
+      "parent": "access",
+      "title": "Create and edit users",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Access → Users and press Create user; give roles and scopes.",
+        "Open the user and Edit user."
+      ],
+      "expect": "\"User created\" with the temporary password shown once; the user is listed with readable role names; the edit is saved.",
+      "open": "/admin/users",
+      "tests": [
+        "__tests__/user-display.test.ts",
+        "__tests__/form-errors.test.ts"
+      ],
+      "watch": [
+        "app/(dashboard)/admin/users/page.tsx",
+        "app/(dashboard)/admin/users/[id]/page.tsx",
+        "features/users/ui/users.page.tsx",
+        "features/users/ui/user-detail.page.tsx",
+        "features/users/ui/user-created-password-dialog.tsx"
+      ]
+    },
+    {
+      "id": "access.users-transfer",
+      "parent": "access",
+      "title": "Transfer a user and see the history",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "On a user's page, press Transfer user, choose the To office, Effective date and Reason.",
+        "Look at Transfer history."
+      ],
+      "expect": "\"Transfer submitted.\" The history lists From office, To office, Transferred by and Recorded at.",
+      "open": "/admin/users",
+      "watch": [
+        "features/users/ui/transfer-user-dialog.tsx",
+        "features/users/ui/user-detail.page.tsx"
+      ]
+    },
+    {
+      "id": "access.users-reset",
+      "parent": "access",
+      "title": "Reset a user's password",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "On a user's page, press Reset password."
+      ],
+      "expect": "A new temporary password is shown once, and it signs in.",
+      "open": "/admin/users",
+      "watch": [
+        "features/users/ui/user-detail.page.tsx"
+      ]
+    },
+    {
+      "id": "access.roles",
+      "parent": "access",
+      "title": "Roles and their permissions",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Access → Roles and press New role (Create role).",
+        "Open it, Configure permissions and Save permissions.",
+        "Edit role."
+      ],
+      "expect": "The role is created; its permissions are saved and shown on the role's page.",
+      "open": "/admin/roles",
+      "watch": [
+        "app/(dashboard)/admin/roles/page.tsx",
+        "app/(dashboard)/admin/roles/[id]/page.tsx",
+        "features/roles/ui/roles.page.tsx",
+        "features/roles/ui/role-detail.page.tsx",
+        "features/roles/ui/create-role-details-dialog.tsx",
+        "features/roles/ui/edit-role-dialog.tsx"
+      ]
+    },
+    {
+      "id": "access.permissions",
+      "parent": "access",
+      "title": "Permissions",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Access → Permissions.",
+        "Filter by module (All modules)."
+      ],
+      "expect": "Every permission is listed with its Module and Description; the filter narrows the list.",
+      "open": "/admin/permissions",
+      "watch": [
+        "app/(dashboard)/admin/permissions/page.tsx",
+        "features/permissions/ui/permissions.page.tsx"
+      ]
+    }
+  ]
+}

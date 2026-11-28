@@ -46,6 +46,15 @@ Use every matching skill, not just the most specific one.
 6. **Verify** the change using the repo's existing scripts or the skill's recommended checks when practical.
 7. **Keep skill metadata accurate** when skills change by updating `skills-lock.json` and this file.
 
+## Test map and feature map
+
+Every PR updates both maps in [`testmap/`](testmap/README.md):
+- **The test map:** add or adjust a check for anything a person can try, with real steps (menu names and button labels), the real result, and its `tests` and `watch` files.
+- **The feature map:** move the feature's status, and add its GitHub issues and checks.
+- **New issues:** every new issue gets a feature node, or the `parked` label if it's deferred.
+
+`__tests__/testmap.test.ts` fails on an unsound map.
+
 ## MCP And Tooling
 
 If a skill mentions MCP or another specialized tool, use it when it materially reduces API, registry, or framework-version mismatch risk. Still obey the skill's local `SKILL.md` and this file.

@@ -22,6 +22,33 @@ export function parseUserTitleFormValue(
   return parsed.success ? parsed.data : OPTIONAL_SELECT_NONE
 }
 
+export const roleAssignmentSchema = z
+  .object({
+    roleCode: z.string().trim().min(1, "Select a role"),
+    scopeType: z.enum(["STATE", "REGION", "OFFICE"]),
+    scopeId: z.string().trim(),
+  })
+  .superRefine((r, ctx) => {
+    if (r.scopeType !== "STATE" && !r.scopeId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          r.scopeType === "REGION"
+            ? "Select the region"
+            : "Select the tax office",
+        path: ["scopeId"],
+      })
+    }
+  })
+
+export type RoleAssignmentFormValues = z.infer<typeof roleAssignmentSchema>
+
+export const emptyRoleAssignment: RoleAssignmentFormValues = {
+  roleCode: "",
+  scopeType: "STATE",
+  scopeId: "",
+}
+
 export const createUserFormSchema = z.object({
   title: z.union([userTitleSchema, z.literal(OPTIONAL_SELECT_NONE)]),
   firstName: z.string().trim().min(1, "First name is required"),
@@ -31,7 +58,10 @@ export const createUserFormSchema = z.object({
   email: emailSchema,
   username: z.string().trim().optional(),
   phone: z.string(),
-  roleCode: z.string().trim().min(1, "Role is required"),
+  roles: z
+    .array(roleAssignmentSchema)
+    .min(1, "Give the user at least one role")
+    .max(20, "At most 20 roles"),
   taxOfficeId: z.string(),
 })
 

@@ -33,6 +33,15 @@ export const notificationTemplatesColumns: ColumnDef<NotificationTemplateListIte
       ),
     },
     {
+      accessorKey: "locale",
+      header: "Language",
+      cell: ({ row }) => (
+        <span className="font-mono text-xs uppercase">
+          {row.original.locale}
+        </span>
+      ),
+    },
+    {
       accessorKey: "subject",
       header: "Subject",
       cell: ({ row }) => {

@@ -74,4 +74,31 @@ describe("applyApiFieldErrors", () => {
     expect(applyApiFieldErrors(error, setError)).toBe(false)
     expect(setError).not.toHaveBeenCalled()
   })
+
+  it("names list items the way react-hook-form does", () => {
+    const setError = vi.fn()
+    const error: ApiError = {
+      error: "Bad Request",
+      fieldErrors: [
+        {
+          field: "roles[0].scopeId",
+          message: "must not be blank",
+          messageKey: "validation.NotBlank",
+        },
+      ],
+      message: "The request has invalid fields",
+      messageKey: "error.request.invalid",
+      code: null,
+      path: "/users",
+      status: 400,
+      timestamp: "2026-12-01T00:00:00.000Z",
+      traceId: "trace-4",
+    }
+
+    expect(applyApiFieldErrors(error, setError)).toBe(true)
+    expect(setError).toHaveBeenCalledWith("roles.0.scopeId", {
+      message: "must not be blank",
+      type: "server",
+    })
+  })
 })

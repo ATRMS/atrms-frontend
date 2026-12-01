@@ -1,20 +1,27 @@
 "use client"
+import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { fetchWorkflowInstance } from "@/features/workflow/api/workflow-api"
+import { hasActedOn } from "@/features/workflow/lib/acted"
 import type { VersionStatus, WorkflowAction } from "@/features/workflow/types"
 import { RemarksDialog } from "@/features/workflow/ui/remarks-dialog"
+import { queryKeys } from "@/lib/query-keys"
 
 export function VersionActionBar({
   status,
   proposedBy,
+  instanceId,
   onAction,
   onEdit,
   pending,
 }: {
   status: VersionStatus
   proposedBy: string | null
+  /** The version's latest approval; its history says whether this user already approved it. */
+  instanceId?: string | null
   onAction: (action: WorkflowAction, remarks?: string) => void
   onEdit?: () => void
   pending?: boolean
@@ -27,6 +34,12 @@ export function VersionActionBar({
     state.hasPermission(PermissionCodes.masterDataApprove)
   )
   const isMaker = Boolean(userId && proposedBy === userId)
+  const { data: instance } = useQuery({
+    queryKey: queryKeys.workflow.instance(instanceId ?? ""),
+    queryFn: () => fetchWorkflowInstance(instanceId ?? ""),
+    enabled:
+      status === "PROPOSED" && canApprove && !isMaker && Boolean(instanceId),
+  })
   if (status === "RETURNED" && isMaker)
     return (
       <div className="flex flex-wrap gap-2 rounded-lg border bg-muted/30 p-3">
@@ -42,7 +55,20 @@ export function VersionActionBar({
         </Button>
       </div>
     )
-  if (status !== "PROPOSED" || isMaker || !canApprove) return null
+  if (status !== "PROPOSED" || !canApprove) return null
+  if (isMaker)
+    return (
+      <p className="text-sm text-muted-foreground">
+        You proposed this. Another approver has to approve it.
+      </p>
+    )
+  if (instance && hasActedOn(instance.history, userId))
+    return (
+      <p className="text-sm text-muted-foreground">
+        You&apos;ve already approved this. Another approver has to take the next
+        step.
+      </p>
+    )
   return (
     <>
       <div className="flex flex-wrap gap-2 rounded-lg border bg-muted/30 p-3">

@@ -2,7 +2,11 @@
 
 import type { VariantProps } from "class-variance-authority"
 
-import type { UserAccountStatus, UserListItem } from "@/features/users/types"
+import type {
+  RoleAssignment,
+  UserAccountStatus,
+  UserListItem,
+} from "@/features/users/types"
 import { Badge, badgeVariants } from "@/components/ui/badge"
 
 export function formatUserFullName(
@@ -36,7 +40,7 @@ export function UserStatusBadge({ status }: { status: UserAccountStatus }) {
   )
 }
 
-export function formatRoleLabel(code: UserListItem["role"]): string {
+export function formatRoleLabel(code: string | null | undefined): string {
   const trimmedCode = code?.trim()
   if (!trimmedCode) return "—"
 
@@ -46,10 +50,31 @@ export function formatRoleLabel(code: UserListItem["role"]): string {
     .join(" ")
 }
 
-export function UserRoleBadge({ code }: { code: UserListItem["role"] }) {
+/** The roles' names, for a list cell: "Registration Officer, Approving Officer". */
+export function rolesSummary(
+  roles: RoleAssignment[] | null | undefined
+): string {
+  if (!roles || roles.length === 0) return "—"
+  return [
+    ...new Set(roles.map((r) => r.roleName || formatRoleLabel(r.roleCode))),
+  ].join(", ")
+}
+
+/** Where a role applies, given names for regions and offices. */
+export function roleScopeLabel(
+  r: RoleAssignment,
+  names: { regions: Map<string, string>; offices: Map<string, string> }
+): string {
+  if (r.scopeType === "STATE") return "Whole state"
+  const map = r.scopeType === "REGION" ? names.regions : names.offices
+  const name = r.scopeId ? map.get(r.scopeId) : undefined
+  return `${r.scopeType === "REGION" ? "Region" : "Office"}: ${name ?? r.scopeId ?? "—"}`
+}
+
+export function UserRoleBadge({ role }: { role: RoleAssignment }) {
   return (
     <Badge variant="outline" className="font-normal">
-      {formatRoleLabel(code)}
+      {role.roleName || formatRoleLabel(role.roleCode)}
     </Badge>
   )
 }

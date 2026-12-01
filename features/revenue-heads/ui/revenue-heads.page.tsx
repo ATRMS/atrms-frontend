@@ -595,6 +595,7 @@ export function RevenueHeadsPage() {
                   <VersionActionBar
                     status={activeVersion.status}
                     proposedBy={activeVersion.proposedBy}
+                    instanceId={activeVersion.instanceId}
                     pending={action.isPending}
                     onEdit={() => editRate(activeVersion)}
                     onAction={(next, remarks) =>

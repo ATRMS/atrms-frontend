@@ -48,7 +48,8 @@
         "access.users-transfer",
         "access.roles",
         "access.permissions"
-      ]
+      ],
+      "note": "Several scoped roles per user since PR #4."
     },
     {
       "id": "home",

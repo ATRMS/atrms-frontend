@@ -10,7 +10,9 @@ export function applyApiFieldErrors<TFieldValues extends FieldValues>(
   let applied = false
 
   for (const fieldError of error.fieldErrors ?? []) {
-    setError(fieldError.field as FieldPath<TFieldValues>, {
+    // The server names list items `roles[0].scopeId`; react-hook-form calls them `roles.0.scopeId`.
+    const path = fieldError.field.replace(/\[(\d+)\]/g, ".$1")
+    setError(path as FieldPath<TFieldValues>, {
       message: fieldError.message,
       type: "server",
     })

@@ -16,6 +16,7 @@ export interface InboxItem {
   submittedAt: string
 }
 export interface WorkflowHistoryItem {
+  actorId: string
   actorName: string
   action: string
   fromState: string

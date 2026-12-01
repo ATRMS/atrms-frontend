@@ -197,6 +197,7 @@ export function ParameterDetailPage({ code }: { code: string }) {
             <VersionActionBar
               status={current.status}
               proposedBy={current.proposedBy}
+              instanceId={current.instanceId}
               pending={action.isPending}
               onEdit={() => openEditor(current)}
               onAction={(next, remarks) => action.mutate({ next, remarks })}

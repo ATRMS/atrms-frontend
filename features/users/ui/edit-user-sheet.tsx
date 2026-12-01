@@ -37,11 +37,13 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { notify } from "@/lib/notify"
-import {
-  rolesReferenceSelectQueryOptions,
-  taxOfficesReferenceSelectQueryOptions,
-} from "@/lib/query/admin-reference-select-queries"
+import { taxOfficesReferenceSelectQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import type { ApiError } from "@/types/api"
+import {
+  rolesToFormValues,
+  toRolesPayload,
+} from "@/features/users/lib/role-payload"
+import { RoleAssignmentsField } from "@/features/users/ui/role-assignments-field"
 
 function userToFormValues(user: UserDetail): UpdateUserFormValues {
   return {
@@ -51,7 +53,7 @@ function userToFormValues(user: UserDetail): UpdateUserFormValues {
     lastName: user.lastName,
     staffId: user.staffId ?? "",
     phone: user.phone ?? "",
-    roleCode: user.role?.trim() ?? "",
+    roles: rolesToFormValues(user.roles),
     taxOfficeId: user.taxOfficeId ?? OPTIONAL_SELECT_NONE,
   }
 }
@@ -60,7 +62,7 @@ function toUpdatePayload(values: UpdateUserFormValues): UpdateUserPayload {
   const payload: UpdateUserPayload = {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
-    roleCode: values.roleCode.trim(),
+    roles: toRolesPayload(values.roles),
   }
 
   const middleName = values.middleName?.trim()
@@ -107,7 +109,6 @@ export function EditUserSheet({
   onOpenChange,
   canUpdate,
 }: EditUserSheetProps) {
-  const { data: roles = [] } = useQuery(rolesReferenceSelectQueryOptions())
   const { data: taxOffices = [] } = useQuery(
     taxOfficesReferenceSelectQueryOptions()
   )
@@ -280,34 +281,13 @@ export function EditUserSheet({
                 )}
               />
 
-              <FormField
+              <RoleAssignmentsField
                 control={form.control}
-                name="roleCode"
-                label="Role"
-                required
-                render={({ field, fieldState }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={!canUpdate}
-                  >
-                    <SelectTrigger
-                      id={field.name}
-                      aria-invalid={fieldState.invalid}
-                    >
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {roles.map((role) => (
-                          <SelectItem key={role.id} value={role.code}>
-                            {role.name}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                )}
+                disabled={!canUpdate}
+                error={
+                  form.formState.errors.roles?.root?.message ??
+                  form.formState.errors.roles?.message
+                }
               />
 
               <FormField

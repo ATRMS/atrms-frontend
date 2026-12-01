@@ -99,6 +99,7 @@ export function UsersPage() {
           columns={usersColumns}
           queryKey={queryKeys.users.lists()}
           queryFn={fetchUsersList}
+          what="users"
           filters={filters}
         />
 

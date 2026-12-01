@@ -13,7 +13,6 @@ import { usePermissionCatalogQuery } from "@/features/roles/usecases/permission-
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
-import { Button } from "@/components/ui/button"
 import {
   Collapsible,
   CollapsibleContent,
@@ -36,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { LoadError } from "@/components/shared/load-error"
 
 const MODULE_FILTER_ALL = "all"
 
@@ -74,17 +74,11 @@ export function PermissionsPage() {
             <Skeleton className="h-48 w-full rounded-lg" />
           </div>
         ) : catalogQuery.isError ? (
-          <p className="text-sm text-destructive">
-            Could not load permissions.{" "}
-            <Button
-              type="button"
-              variant="link"
-              className="px-0"
-              onClick={() => void catalogQuery.refetch()}
-            >
-              Retry
-            </Button>
-          </p>
+          <LoadError
+            error={catalogQuery.error}
+            what="permissions"
+            onRetry={() => void catalogQuery.refetch()}
+          />
         ) : modules.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No permissions returned from the catalog.

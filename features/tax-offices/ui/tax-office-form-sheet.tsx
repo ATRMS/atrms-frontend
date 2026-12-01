@@ -37,8 +37,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
-import { normaliseError } from "@/lib/api/client"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const emptyDefaults: TaxOfficeFormInputValues = {
   code: "",
@@ -97,16 +99,15 @@ export function TaxOfficeFormSheet({
   }, [open, taxOffice, form])
 
   const isPending = createMutation.isPending || updateMutation.isPending
+  const serverError = useFormServerError(form, {
+    "master-data.region.inactive": "regionId",
+    "master-data.code.immutable": "code",
+  })
 
   function onSubmit(values: TaxOfficeFormValues) {
     const payload = toTaxOfficeWritePayload(values)
-    const onError = (caught: unknown) => {
-      applyApiFieldErrors(normaliseError(caught), form.setError, {
-        "master-data.region.inactive": "regionId",
-        "master-data.tax-office.code-taken": "code",
-        "master-data.code.immutable": "code",
-      })
-    }
+    const onError = serverError.onError
+    serverError.clear()
 
     if (taxOffice) {
       updateMutation.mutate(payload, {
@@ -269,6 +270,7 @@ export function TaxOfficeFormSheet({
             </FieldGroup>
           </div>
 
+          <FormErrorAlert className="mx-4" error={serverError.error} />
           <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
             <SheetClose asChild>
               <Button type="button" variant="outline">

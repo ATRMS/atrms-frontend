@@ -19,8 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { normaliseError } from "@/lib/api/client"
 import { queryKeys } from "@/lib/query-keys"
+import { LoadError } from "@/components/shared/load-error"
 
 const PAGE_SIZE = 20
 
@@ -36,9 +36,11 @@ export function Employees({ employerTaxId }: { employerTaxId: string }) {
   if (query.isPending) return <Skeleton className="h-32 w-full" />
   if (query.isError) {
     return (
-      <p className="text-sm text-destructive">
-        {normaliseError(query.error).message}
-      </p>
+      <LoadError
+        error={query.error}
+        what="the employees"
+        onRetry={() => void query.refetch()}
+      />
     )
   }
   const rows = query.data.data

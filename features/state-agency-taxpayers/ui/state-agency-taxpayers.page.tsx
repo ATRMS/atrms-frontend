@@ -50,6 +50,7 @@ export function StateAgencyTaxpayersPage() {
           queryKey={LIST_KEY}
           queryFn={fetchStateAgencyTaxpayers}
           filters={NO_FILTERS}
+          what="State Agency taxpayers"
           emptyMessage="No State Agency is registered as a taxpayer yet."
           getRowHref={taxpayerHref}
         />

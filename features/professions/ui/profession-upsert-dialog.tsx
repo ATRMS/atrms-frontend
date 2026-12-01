@@ -25,6 +25,10 @@ import {
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 type ProfessionCreateInput = {
   code: string
@@ -58,6 +62,7 @@ function ProfessionCreateBody({
     >,
     defaultValues: emptyCreate,
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     if (open) form.reset(emptyCreate)
@@ -75,7 +80,9 @@ function ProfessionCreateBody({
       <form
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit((values) => {
+          serverError.clear()
           createMutation.mutate(values, {
+            onError: serverError.onError,
             onSuccess: () => {
               form.reset(emptyCreate)
               onClose()
@@ -116,6 +123,7 @@ function ProfessionCreateBody({
           />
         </FieldGroup>
 
+        <FormErrorAlert error={serverError.error} />
         <DialogFooter className="gap-2 sm:gap-0">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel
@@ -144,6 +152,7 @@ function ProfessionEditBody({
     resolver: zodResolver(professionEditSchema),
     defaultValues: { name: profession.name },
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     if (open) {
@@ -161,11 +170,10 @@ function ProfessionEditBody({
       <form
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit((values) => {
+          serverError.clear()
           updateMutation.mutate(
             { code: profession.code, name: values.name },
-            {
-              onSuccess: () => onClose(),
-            }
+            { onError: serverError.onError, onSuccess: () => onClose() }
           )
         })}
       >
@@ -194,6 +202,7 @@ function ProfessionEditBody({
           />
         </FieldGroup>
 
+        <FormErrorAlert error={serverError.error} />
         <DialogFooter className="gap-2 sm:gap-0">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel

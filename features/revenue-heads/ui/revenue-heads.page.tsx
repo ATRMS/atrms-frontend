@@ -66,12 +66,15 @@ import { runWorkflowAction } from "@/features/workflow/api/workflow-api"
 import { StatusHistory } from "@/features/workflow/ui/status-history"
 import { VersionActionBar } from "@/features/workflow/ui/version-action-bar"
 import type { WorkflowAction } from "@/features/workflow/types"
-import { normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 function displayRate(version: RateVersion | null | undefined) {
   if (!version) return "No approved rate in force"
@@ -169,6 +172,10 @@ export function RevenueHeadsPage() {
       subCategory: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.revenue-head.agency-inactive": "stateAgencyId",
+    "master-data.revenue-head.tax-type-unknown": "taxTypeId",
+  })
   const rateForm = useForm<RateInput>({
     resolver: zodResolver(rateSchema),
     defaultValues: {
@@ -177,6 +184,11 @@ export function RevenueHeadsPage() {
       effectiveFrom: new Date().toISOString().slice(0, 10),
       sourceReference: "",
     },
+  })
+  const rateServerError = useFormServerError(rateForm, {
+    "master-data.rate.kind-invalid": "value",
+    "master-data.rate.value-invalid": "value",
+    "master-data.rate.source-required": "sourceReference",
   })
   const rateKind = useWatch({ control: rateForm.control, name: "rateKind" })
   const save = useMutation({
@@ -189,16 +201,7 @@ export function RevenueHeadsPage() {
       setFormOpen(false)
       notify.success("Revenue head saved.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.revenue-head.agency-inactive": "stateAgencyId",
-          "master-data.revenue-head.tax-type-unknown": "taxTypeId",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const propose = useMutation({
     mutationFn: (values: RateInput) => {
@@ -228,17 +231,7 @@ export function RevenueHeadsPage() {
       setRateOpen(false)
       notify.success("Rate proposal submitted.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, rateForm.setError, {
-          "master-data.rate.kind-invalid": "value",
-          "master-data.rate.value-invalid": "value",
-          "master-data.rate.source-required": "sourceReference",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: rateServerError.onError,
   })
   const action = useMutation({
     mutationFn: ({
@@ -259,7 +252,7 @@ export function RevenueHeadsPage() {
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
       notify.success("Workflow updated.")
     },
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   const editHead = useCallback(
     (head: RevenueHead | null) => {
@@ -397,6 +390,7 @@ export function RevenueHeadsPage() {
           queryKey={queryKeys.masterData.resourceLists("revenue-heads")}
           queryFn={fetchRevenueHeads}
           filters={filters}
+          what="revenue heads"
           emptyMessage="No revenue heads match your filters."
         />
         <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -511,6 +505,7 @@ export function RevenueHeadsPage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"
@@ -709,6 +704,7 @@ export function RevenueHeadsPage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={rateServerError.error} />
               <DialogFooter>
                 <Button
                   type="button"

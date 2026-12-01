@@ -45,6 +45,7 @@ import {
   regionsReferenceQueryOptions,
   taxOfficesReferenceSelectQueryOptions,
 } from "@/lib/query/admin-reference-select-queries"
+import { LoadError } from "@/components/shared/load-error"
 
 /** Calendar date string `yyyy-MM-dd` from the API (avoid UTC midnight shifts). */
 function formatEffectiveDateOnly(value: string | null | undefined): string {
@@ -263,9 +264,11 @@ function UserDetailLoaded({
             {transfersQuery.isPending ? (
               <Skeleton className="h-40 w-full rounded-lg" />
             ) : transfersQuery.isError ? (
-              <p className="text-sm text-destructive">
-                Could not load transfer history.
-              </p>
+              <LoadError
+                error={transfersQuery.error}
+                what="the transfer history"
+                onRetry={() => void transfersQuery.refetch()}
+              />
             ) : (
               <Table>
                 <TableHeader>
@@ -407,17 +410,11 @@ export function UserDetailPage({ userId }: UserDetailPageProps) {
             <Skeleton className="h-[280px] w-full rounded-lg" />
           </div>
         ) : userQuery.isError ? (
-          <p className="text-sm text-destructive">
-            Could not load this user.{" "}
-            <Button
-              type="button"
-              variant="link"
-              className="px-0"
-              onClick={() => void userQuery.refetch()}
-            >
-              Retry
-            </Button>
-          </p>
+          <LoadError
+            error={userQuery.error}
+            what="this user"
+            onRetry={() => void userQuery.refetch()}
+          />
         ) : userQuery.data ? (
           <UserDetailLoaded
             key={userId}

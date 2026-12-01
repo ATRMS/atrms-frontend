@@ -94,6 +94,7 @@ export function ApprovalsPage() {
           queryKey={queryKeys.workflow.inbox()}
           queryFn={fetchWorkflowInbox}
           filters={[]}
+          what="approvals"
           emptyMessage="No approvals are waiting for you."
         />
       </div>

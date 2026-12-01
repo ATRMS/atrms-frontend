@@ -227,6 +227,13 @@
       "parent": "planned",
       "title": "Reports and the live dashboard",
       "status": "later"
+    },
+    {
+      "id": "system.error-states",
+      "parent": "system",
+      "title": "Load errors, form refusals and plain validation messages, shown the same way everywhere",
+      "status": "done",
+      "checks": ["errors.load", "errors.forms", "errors.confirm"]
     }
   ]
 }

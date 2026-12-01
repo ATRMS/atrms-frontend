@@ -100,6 +100,7 @@ export function ParametersPage() {
           queryKey={queryKeys.masterData.resourceLists("parameters")}
           queryFn={fetchParameters}
           filters={filters}
+          what="statutory parameters"
           emptyMessage="No statutory parameters match your filters."
         />
       </div>

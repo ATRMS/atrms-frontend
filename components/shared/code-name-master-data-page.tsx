@@ -48,9 +48,13 @@ import {
   patchMasterDataRecord,
   saveMasterDataRecord,
 } from "@/lib/api/master-data"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 export interface CodeNameRecord {
   id: string
@@ -113,6 +117,9 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
     resolver: zodResolver(schema),
     defaultValues: { code: "", name: "" },
   })
+  const serverError = useFormServerError(form, {
+    [props.codeTakenKey]: "code",
+  })
   const rootKey = queryKeys.masterData.resourceRoot(props.resource)
 
   const save = useMutation({
@@ -127,15 +134,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
       notify.success(`${props.singular} saved.`)
       setFormOpen(false)
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          [props.codeTakenKey]: "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const toggle = useMutation({
     mutationFn: (record: CodeNameRecord) =>
@@ -155,7 +154,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
       const error = normaliseError(caught)
       if (props.blockedCode && error.code === props.blockedCode)
         setBlocked(true)
-      else notify.error(error.message)
+      else notify.error(errorText(error))
     },
   })
 
@@ -248,6 +247,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
             fetchMasterDataList<CodeNameRecord>(props.collectionPath, params)
           }
           filters={filters}
+          what={props.title.toLowerCase()}
           emptyMessage={`No ${props.title.toLowerCase()} match your filters.`}
         />
         <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -297,6 +297,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"
@@ -335,6 +336,9 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
+              <AlertDialogCancel>
+                {blocked ? "Close" : "Cancel"}
+              </AlertDialogCancel>
               {blocked && confirming && props.blockedHref ? (
                 <Button asChild variant="outline">
                   <Link href={props.blockedHref(confirming)}>
@@ -348,10 +352,9 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
                     toggle.mutate(confirming)
                   }}
                 >
-                  Continue
+                  {confirming.active ? "Deactivate" : "Activate"}
                 </AlertDialogAction>
               ) : null}
-              <AlertDialogCancel>Close</AlertDialogCancel>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

@@ -49,7 +49,8 @@ export function CurrenciesPage() {
           isError={listQuery.isError}
           onRetry={() => void listQuery.refetch()}
           emptyMessage="No currencies loaded."
-          errorMessage="Could not load currencies."
+          error={listQuery.error}
+          what="currencies"
         />
 
         <CurrencyUpsertDialog

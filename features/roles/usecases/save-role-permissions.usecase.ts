@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { putRolePermissions } from "@/features/roles/api/roles-api"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import { ApiError } from "@/types/api"
@@ -26,7 +27,7 @@ export function useSaveRolePermissionsMutation() {
       notify.success("Permissions saved.")
     },
     onError: (error) => {
-      notify.error(error.message)
+      notify.error(errorText(error))
     },
   })
 }

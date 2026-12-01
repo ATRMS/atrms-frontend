@@ -19,6 +19,8 @@ import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import { queryKeys } from "@/lib/query-keys"
 import type { ApiResponse } from "@/types/api"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
 export function ReportsPage() {
   const query = useQuery({
     queryKey: queryKeys.reports.available(),
@@ -41,7 +43,15 @@ export function ReportsPage() {
           title="Reports"
           description="Open reports available to your roles."
         />
-        {query.data?.length ? (
+        {query.isPending ? (
+          <Skeleton className="h-48 w-full" />
+        ) : query.isError ? (
+          <LoadError
+            error={query.error}
+            what="your reports"
+            onRetry={() => void query.refetch()}
+          />
+        ) : query.data.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {query.data.map((category) => (
               <Card key={category.category}>

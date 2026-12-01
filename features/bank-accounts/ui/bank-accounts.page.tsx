@@ -82,7 +82,8 @@ export function BankAccountsPage() {
           isError={listQuery.isError}
           onRetry={() => void listQuery.refetch()}
           emptyMessage="No bank accounts match your filters."
-          errorMessage="Could not load bank accounts."
+          error={listQuery.error}
+          what="bank accounts"
           filters={filters}
           filterValues={filterValues}
           onFiltersPatch={onFiltersPatch}

@@ -38,12 +38,15 @@ import {
 } from "@/components/ui/sheet"
 import { notify } from "@/lib/notify"
 import { taxOfficesReferenceSelectQueryOptions } from "@/lib/query/admin-reference-select-queries"
-import type { ApiError } from "@/types/api"
 import {
   rolesToFormValues,
   toRolesPayload,
 } from "@/features/users/lib/role-payload"
 import { RoleAssignmentsField } from "@/features/users/ui/role-assignments-field"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 function userToFormValues(user: UserDetail): UpdateUserFormValues {
   return {
@@ -128,16 +131,17 @@ export function EditUserSheet({
 
   const updateMutation = useUpdateUserMutation(userId)
 
+  const serverError = useFormServerError(form)
+
   function onSubmit(values: UpdateUserFormValues) {
+    serverError.clear()
     updateMutation.mutate(toUpdatePayload(values), {
       onSuccess: (updated) => {
         form.reset(userToFormValues(updated))
         onOpenChange(false)
         notify.success("User updated.")
       },
-      onError: (error: ApiError) => {
-        notify.error(error.message)
-      },
+      onError: serverError.onError,
     })
   }
 
@@ -333,6 +337,7 @@ export function EditUserSheet({
             ) : null}
           </div>
 
+          <FormErrorAlert className="mx-4" error={serverError.error} />
           <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
             <SheetClose asChild>
               <Button type="button" variant="outline">

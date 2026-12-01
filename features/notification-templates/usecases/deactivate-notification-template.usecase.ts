@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { patchNotificationTemplateStatus } from "@/features/notification-templates/api/notification-templates-api"
-import { normaliseError } from "@/lib/api/client"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -20,7 +20,7 @@ export function useDeactivateNotificationTemplateMutation() {
       notify.success("Template deactivated.")
     },
     onError: (error: unknown) => {
-      notify.error(normaliseError(error).message)
+      notify.error(errorText(error))
     },
   })
 }

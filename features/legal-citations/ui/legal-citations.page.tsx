@@ -88,6 +88,7 @@ export function LegalCitationsPage() {
           queryKey={queryKeys.masterData.resourceLists("legal-citations")}
           queryFn={fetchCitations}
           filters={filters}
+          what="legal citations"
           emptyMessage="No legal citations match your filters."
         />
         <CitationFormDialog

@@ -5,13 +5,15 @@ import type { ApiError } from "@/types/api"
 
 export function ApiErrorAlert({
   error,
-  title = "Something went wrong",
+  title = "Not saved",
+  className,
 }: {
   error: Pick<ApiError, "message" | "traceId">
   title?: string
+  className?: string
 }) {
   return (
-    <Alert variant="destructive">
+    <Alert variant="destructive" className={className}>
       <CircleAlertIcon aria-hidden />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-col gap-1">

@@ -20,6 +20,7 @@ import {
   type DataTableFilterConfig,
   type DataTableUrlState,
 } from "@/components/data-table/data-table-filters"
+import { LoadError } from "@/components/shared/load-error"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -62,6 +63,8 @@ export interface DataTableProps<TData, TValue = unknown> {
   filters: DataTableFilterConfig[]
   defaultPageSize?: number
   emptyMessage?: string
+  /** What the list holds, for its load error ("tax offices"). */
+  what?: string
   /** When set, the row is clickable and navigates client-side (e.g. profile). */
   getRowHref?: (row: TData) => string | undefined
 }
@@ -72,6 +75,7 @@ export function DataTable<TData, TValue = unknown>({
   queryKey,
   defaultPageSize = 20,
   emptyMessage = "No records found.",
+  what = "this list",
   filters,
   getRowHref,
 }: DataTableProps<TData, TValue>) {
@@ -188,20 +192,13 @@ export function DataTable<TData, TValue = unknown>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center text-destructive"
+                  className="p-4 whitespace-normal"
                 >
-                  {error instanceof Error
-                    ? error.message
-                    : "Something went wrong."}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="ml-3"
-                    onClick={() => void refetch()}
-                  >
-                    Retry
-                  </Button>
+                  <LoadError
+                    error={error}
+                    what={what}
+                    onRetry={() => void refetch()}
+                  />
                 </TableCell>
               </TableRow>
             ) : isFetching ? (

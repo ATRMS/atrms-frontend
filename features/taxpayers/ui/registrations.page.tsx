@@ -93,6 +93,7 @@ export function RegistrationsPage() {
           queryKey={LIST_KEY}
           queryFn={fetchRegistrations}
           filters={filters}
+          what="registrations"
           emptyMessage="No registrations match your filters."
           getRowHref={taxpayerHref}
         />

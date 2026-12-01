@@ -13,7 +13,6 @@ import {
   DataTableFilters,
   type DataTableFilterConfig,
 } from "@/components/data-table/data-table-filters"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -23,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { LoadError } from "@/components/shared/load-error"
 import { cn } from "@/lib/utils"
 
 export type BasicDataTableProps<TData, TValue = unknown> = {
@@ -30,9 +30,12 @@ export type BasicDataTableProps<TData, TValue = unknown> = {
   columns: ColumnDef<TData, TValue>[]
   isPending?: boolean
   isError?: boolean
+  /** The failed query's error, worded by LoadError. */
+  error?: unknown
   onRetry?: () => void
   emptyMessage?: string
-  errorMessage?: string
+  /** What the table holds, for its load error ("bank accounts"). */
+  what?: string
   pendingSkeletonClassName?: string
   className?: string
   /** Passed through to TanStack Table (after core options). */
@@ -51,9 +54,10 @@ export function BasicDataTable<TData, TValue = unknown>({
   columns,
   isPending = false,
   isError = false,
+  error,
   onRetry,
   emptyMessage = "No records found.",
-  errorMessage = "Could not load data.",
+  what = "this list",
   pendingSkeletonClassName = "h-[280px] w-full rounded-lg",
   className,
   tableOptions,
@@ -87,21 +91,7 @@ export function BasicDataTable<TData, TValue = unknown>({
   if (isPending) {
     tableBody = <Skeleton className={pendingSkeletonClassName} />
   } else if (isError) {
-    tableBody = (
-      <p className="text-sm text-destructive">
-        {errorMessage}{" "}
-        {onRetry ? (
-          <Button
-            type="button"
-            variant="link"
-            className="px-0"
-            onClick={() => void onRetry()}
-          >
-            Retry
-          </Button>
-        ) : null}
-      </p>
-    )
+    tableBody = <LoadError error={error} what={what} onRetry={onRetry} />
   } else {
     tableBody = (
       <Table className={cn(className)}>

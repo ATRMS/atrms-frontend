@@ -39,6 +39,8 @@ import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import type { ApiResponse } from "@/types/api"
 import { useForm } from "react-hook-form"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export function NumberFormatsPage() {
   const client = useQueryClient()
@@ -95,54 +97,64 @@ export function NumberFormatsPage() {
           title="Number formats"
           description="Configure the fixed system numbering patterns."
         />
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Pattern</TableHead>
-                <TableHead>Next number</TableHead>
-                <TableHead>Resets</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {query.data?.map((item) => (
-                <TableRow key={item.code}>
-                  <TableCell>{item.name}</TableCell>
-                  <TableCell className="font-mono">{item.pattern}</TableCell>
-                  <TableCell className="font-mono">{item.preview}</TableCell>
-                  <TableCell>{item.reset}</TableCell>
-                  <TableCell>
-                    {item.locked ? (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span>
-                            <Button size="sm" variant="outline" disabled>
-                              Edit
-                            </Button>
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          This format is locked because numbers have been
-                          issued.
-                        </TooltipContent>
-                      </Tooltip>
-                    ) : canWrite ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => edit(item)}
-                      >
-                        Edit
-                      </Button>
-                    ) : null}
-                  </TableCell>
+        {query.isPending ? (
+          <Skeleton className="h-48 w-full" />
+        ) : query.isError ? (
+          <LoadError
+            error={query.error}
+            what="number formats"
+            onRetry={() => void query.refetch()}
+          />
+        ) : (
+          <div className="overflow-x-auto rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Pattern</TableHead>
+                  <TableHead>Next number</TableHead>
+                  <TableHead>Resets</TableHead>
+                  <TableHead />
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {query.data?.map((item) => (
+                  <TableRow key={item.code}>
+                    <TableCell>{item.name}</TableCell>
+                    <TableCell className="font-mono">{item.pattern}</TableCell>
+                    <TableCell className="font-mono">{item.preview}</TableCell>
+                    <TableCell>{item.reset}</TableCell>
+                    <TableCell>
+                      {item.locked ? (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span>
+                              <Button size="sm" variant="outline" disabled>
+                                Edit
+                              </Button>
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            This format is locked because numbers have been
+                            issued.
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : canWrite ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => edit(item)}
+                        >
+                          Edit
+                        </Button>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
         <Dialog
           open={Boolean(editing)}
           onOpenChange={(open) => {

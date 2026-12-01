@@ -93,6 +93,7 @@ export function CorporateTaxpayersPage() {
           queryKey={[...queryKeys.taxpayers.lists(), "corporates"]}
           queryFn={fetchCorporates}
           filters={filters}
+          what="corporate taxpayers"
           emptyMessage="No corporate taxpayers match your filters."
           getRowHref={taxpayerHref}
         />

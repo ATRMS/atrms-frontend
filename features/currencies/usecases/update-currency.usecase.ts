@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { updateCurrency } from "@/features/currencies/api/currencies-api"
 import type { CurrencyWritePayload } from "@/features/currencies/types"
-import { normaliseError } from "@/lib/api/client"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -18,9 +17,6 @@ export function useUpdateCurrencyMutation(id: string) {
         queryKey: queryKeys.masterData.currenciesRoot(),
       })
       notify.success("Currency updated.")
-    },
-    onError: (error: unknown) => {
-      notify.error(normaliseError(error).message)
     },
   })
 }

@@ -96,6 +96,7 @@ export function AllTaxpayersPage() {
           queryKey={[...queryKeys.taxpayers.lists(), "all"]}
           queryFn={fetchTaxpayers}
           filters={filters}
+          what="taxpayers"
           emptyMessage="No taxpayers match your filters."
           getRowHref={taxpayerHref}
         />

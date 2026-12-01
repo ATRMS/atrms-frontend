@@ -23,6 +23,10 @@ import {
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 export type EditRoleDialogProps = {
   role: RoleListItem | null
@@ -41,6 +45,7 @@ export function EditRoleDialog({
     resolver: zodResolver(updateRoleSchema),
     defaultValues: { name: "", description: "" },
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     if (open && role) {
@@ -67,9 +72,11 @@ export function EditRoleDialog({
             className="flex flex-col gap-4"
             onSubmit={form.handleSubmit((values) => {
               if (!role) return
+              serverError.clear()
               mutation.mutate(
                 { roleId: role.id, values },
                 {
+                  onError: serverError.onError,
                   onSuccess: () => onOpenChange(false),
                 }
               )
@@ -113,6 +120,7 @@ export function EditRoleDialog({
               />
             </FieldGroup>
 
+            <FormErrorAlert error={serverError.error} />
             <DialogFooter className="gap-2 sm:gap-0">
               <Button
                 type="button"

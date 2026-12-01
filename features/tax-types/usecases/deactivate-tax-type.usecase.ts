@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { deactivateTaxType } from "@/features/tax-types/api/tax-types-api"
-import { normaliseError } from "@/lib/api/client"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -19,7 +19,7 @@ export function useDeactivateTaxTypeMutation(id: string) {
       notify.success("Tax type deactivated.")
     },
     onError: (error: unknown) => {
-      notify.error(normaliseError(error).message)
+      notify.error(errorText(error))
     },
   })
 }

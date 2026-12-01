@@ -17,10 +17,13 @@ import { runWorkflowAction } from "@/features/workflow/api/workflow-api"
 import { StatusHistory } from "@/features/workflow/ui/status-history"
 import { VersionActionBar } from "@/features/workflow/ui/version-action-bar"
 import type { WorkflowAction } from "@/features/workflow/types"
-import { apiClient, normaliseError } from "@/lib/api/client"
+import { apiClient } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
 export function LegalCitationDetailPage({ code }: { code: string }) {
   const client = useQueryClient()
   const canWrite = useAuthStore((state) =>
@@ -58,7 +61,7 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
     },
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   const toggle = useMutation({
     mutationFn: () =>
@@ -69,7 +72,26 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
       client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("legal-citations"),
       }),
+    onError: (caught) => notify.error(errorText(caught)),
   })
+  if (citation.isPending || versions.isPending)
+    return <Skeleton className="h-64 w-full" />
+  if (citation.isError || versions.isError)
+    return (
+      <div className="flex flex-col gap-6">
+        <BackLink href="/admin/legal-citations">
+          Back to legal citations
+        </BackLink>
+        <LoadError
+          error={citation.error ?? versions.error}
+          what="this legal citation"
+          onRetry={() => {
+            void citation.refetch()
+            void versions.refetch()
+          }}
+        />
+      </div>
+    )
   return (
     <div className="flex flex-col gap-6">
       <BackLink href="/admin/legal-citations">Back to legal citations</BackLink>

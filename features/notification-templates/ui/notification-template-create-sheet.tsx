@@ -35,6 +35,10 @@ import {
 } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const emptyDefaults: CreateNotificationTemplateFormValues = {
   code: "",
@@ -65,6 +69,7 @@ export function NotificationTemplateCreateSheet({
     resolver: zodResolver(createNotificationTemplateSchema),
     defaultValues: emptyDefaults,
   })
+  const serverError = useFormServerError(form)
 
   // eslint-disable-next-line react-hooks/incompatible-library -- channel drives conditional subject field
   const channel = form.watch("channel")
@@ -77,6 +82,7 @@ export function NotificationTemplateCreateSheet({
 
   function onSubmit(values: CreateNotificationTemplateFormValues) {
     const variables = extractVariablesFromBody(values.body)
+    serverError.clear()
     createMutation.mutate(
       {
         code: values.code.trim(),
@@ -88,7 +94,7 @@ export function NotificationTemplateCreateSheet({
         availableVariables:
           variables.length > 0 ? variables : values.availableVariables,
       },
-      { onSuccess: () => onOpenChange(false) }
+      { onError: serverError.onError, onSuccess: () => onOpenChange(false) }
     )
   }
 
@@ -203,6 +209,7 @@ export function NotificationTemplateCreateSheet({
             </FieldGroup>
           </div>
 
+          <FormErrorAlert className="mx-4" error={serverError.error} />
           <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
             <SheetClose asChild>
               <Button type="button" variant="outline">

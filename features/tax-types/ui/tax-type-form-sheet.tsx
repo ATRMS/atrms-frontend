@@ -44,6 +44,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const emptyDefaults: TaxTypeFormInputValues = {
   code: "",
@@ -73,6 +77,7 @@ export function TaxTypeFormSheet({
     resolver: zodResolver(taxTypeFormSchema),
     defaultValues: emptyDefaults,
   })
+  const serverError = useFormServerError(form)
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const rateType = form.watch("rateType")
@@ -112,11 +117,15 @@ export function TaxTypeFormSheet({
     const payload = toTaxTypeWritePayload(values)
 
     if (taxType) {
+      serverError.clear()
       updateMutation.mutate(payload, {
+        onError: serverError.onError,
         onSuccess: () => onOpenChange(false),
       })
     } else {
+      serverError.clear()
       createMutation.mutate(payload, {
+        onError: serverError.onError,
         onSuccess: () => onOpenChange(false),
       })
     }
@@ -298,6 +307,7 @@ export function TaxTypeFormSheet({
             </FieldGroup>
           </div>
 
+          <FormErrorAlert className="mx-4" error={serverError.error} />
           <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
             <SheetClose asChild>
               <Button type="button" variant="outline">

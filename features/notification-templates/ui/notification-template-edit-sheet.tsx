@@ -33,6 +33,10 @@ import {
 } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 export type NotificationTemplateEditSheetProps = {
   open: boolean
@@ -62,6 +66,7 @@ export function NotificationTemplateEditSheet({
     resolver: zodResolver(editNotificationTemplateSchema),
     defaultValues: templateToFormValues(template),
   })
+  const serverError = useFormServerError(form)
 
   // eslint-disable-next-line react-hooks/incompatible-library -- preview tab reads live form values
   const bodyValue = form.watch("body")
@@ -94,6 +99,7 @@ export function NotificationTemplateEditSheet({
       return
     }
 
+    serverError.clear()
     updateMutation.mutate(
       {
         id: template.id,
@@ -104,7 +110,7 @@ export function NotificationTemplateEditSheet({
           isActive: values.isActive,
         },
       },
-      { onSuccess: () => onOpenChange(false) }
+      { onError: serverError.onError, onSuccess: () => onOpenChange(false) }
     )
   }
 
@@ -242,6 +248,7 @@ export function NotificationTemplateEditSheet({
             </Tabs>
           </div>
 
+          <FormErrorAlert className="mx-4" error={serverError.error} />
           <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
             <SheetClose asChild>
               <Button type="button" variant="outline">

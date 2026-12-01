@@ -67,6 +67,7 @@ export function ProfessionsPage() {
           queryKey={queryKeys.masterData.professionsLists()}
           queryFn={fetchProfessionsList}
           filters={filters}
+          what="professions"
           emptyMessage="No professions match your filters."
         />
 

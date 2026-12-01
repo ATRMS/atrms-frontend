@@ -81,7 +81,9 @@ function TopbarTaxIdLookup() {
         ) : isSuccess && data ? (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-medium">{data.taxId}</span>
+              <span className="font-mono text-xs font-medium">
+                {data.taxId}
+              </span>
               <TaxpayerCategoryBadge category={data.category} />
               <TaxpayerStatusBadge status={data.status} />
             </div>

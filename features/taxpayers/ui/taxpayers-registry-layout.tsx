@@ -30,6 +30,14 @@ const TABS = [
       pathname === "/admin/taxpayers/corporates" ||
       pathname.startsWith("/admin/taxpayers/corporates/"),
   },
+  {
+    value: "state-agencies",
+    href: "/admin/taxpayers/state-agencies",
+    label: "State Agencies",
+    isActive: (pathname: string) =>
+      pathname === "/admin/taxpayers/state-agencies" ||
+      pathname.startsWith("/admin/taxpayers/state-agencies/"),
+  },
 ] as const
 
 export function TaxpayersRegistryLayout({ children }: { children: ReactNode }) {

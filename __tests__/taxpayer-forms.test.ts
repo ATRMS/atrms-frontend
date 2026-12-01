@@ -140,7 +140,7 @@ describe("individual registration", () => {
     })
   })
 
-  it("puts a registry refusal under NIN and a duplicate at the top", () => {
+  it("puts a registry refusal under NIN", () => {
     const errors: Record<string, string> = {}
     const setError = ((field: string, e: { message?: string }) => {
       errors[field] = e.message ?? ""
@@ -160,35 +160,6 @@ describe("individual registration", () => {
     ).toBeNull()
     expect(errors.nin).toBe(
       "The registry has this number under Chinedu Okonkwo."
-    )
-
-    const top = applyIndividualFormError(
-      apiError({
-        status: 409,
-        messageKey: "taxpayer.duplicate",
-        details: {
-          matches: [
-            {
-              field: "phone",
-              taxpayerId: "f4",
-              taxId: null,
-              name: "Ngozi Eze",
-              registrationStatus: "PENDING",
-            },
-            {
-              field: "email",
-              taxpayerId: "f4",
-              taxId: null,
-              name: "Ngozi Eze",
-              registrationStatus: "PENDING",
-            },
-          ],
-        },
-      }),
-      setError
-    )
-    expect(top).toBe(
-      "This registration matches Ngozi Eze, awaiting approval (phone, email)."
     )
     expect(errors.lgaId).toBeUndefined()
   })

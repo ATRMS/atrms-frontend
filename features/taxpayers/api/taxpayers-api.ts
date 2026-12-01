@@ -10,6 +10,8 @@ import type {
   TaxAccount,
   TaxpayerCategory,
   TaxpayerSummary,
+  VerifyIdentityPayload,
+  VerifyIdentityResult,
 } from "@/features/taxpayers/types"
 import type { ApiResponse, PaginatedListResponse } from "@/types/api"
 
@@ -82,6 +84,17 @@ export async function fetchDuplicateOverrides(
 ): Promise<DuplicateOverride[]> {
   const res = await apiClient.get<ApiResponse<DuplicateOverride[]>>(
     apiPaths.taxpayers.duplicateOverrides(id)
+  )
+  return unwrapApiPayload(res.data)
+}
+
+/** Checks a NIN or CAC number with the registry; always 200 with the result. */
+export async function verifyIdentity(
+  payload: VerifyIdentityPayload
+): Promise<VerifyIdentityResult> {
+  const res = await apiClient.post<ApiResponse<VerifyIdentityResult>>(
+    apiPaths.taxpayers.verify,
+    payload
   )
   return unwrapApiPayload(res.data)
 }

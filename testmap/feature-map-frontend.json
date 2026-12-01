@@ -12,20 +12,14 @@
       "parent": "access",
       "title": "Sign in, session refresh and sign out",
       "status": "done",
-      "checks": [
-        "auth.login",
-        "auth.session"
-      ]
+      "checks": ["auth.login", "auth.session"]
     },
     {
       "id": "access.branding",
       "parent": "access",
       "title": "Branded sign-in page and language choice",
       "status": "done",
-      "checks": [
-        "auth.branding",
-        "auth.language"
-      ]
+      "checks": ["auth.branding", "auth.language"]
     },
     {
       "id": "access.passwords",
@@ -61,9 +55,7 @@
       "parent": "home",
       "title": "Dashboard",
       "status": "done",
-      "checks": [
-        "home.dashboard"
-      ],
+      "checks": ["home.dashboard"],
       "note": "Placeholder figures until the revenue modules exist (Epic 15a)."
     },
     {
@@ -71,18 +63,14 @@
       "parent": "home",
       "title": "Approvals awaiting me",
       "status": "done",
-      "checks": [
-        "home.approvals"
-      ]
+      "checks": ["home.approvals"]
     },
     {
       "id": "home.reports",
       "parent": "home",
       "title": "Reports by role",
       "status": "done",
-      "checks": [
-        "home.reports"
-      ],
+      "checks": ["home.reports"],
       "note": "The reports themselves come with Epic 15b."
     },
     {
@@ -109,12 +97,14 @@
       "parent": "taxpayers",
       "title": "08I: taxId, categories, registration approval, status actions",
       "status": "building",
-      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions. PR #5: State Agency taxpayers. PR #6: the Tax Account, the Registrations tab, approval refusals in plain words, accepted matches. Still to come: the duplicate dialog, the NIN and CAC check, status and particulars history, dated changes, and the employer and employee screens. The screens keep the current design; the mockups are applied later.",
+      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions. PR #5: State Agency taxpayers. PR #6: the Tax Account, the Registrations tab, approval refusals in plain words, accepted matches. PR #7: the duplicate dialog and the NIN and CAC checks. Still to come: status and particulars history, dated changes, and the employer and employee screens. The screens keep the current design; the mockups are applied later.",
       "checks": [
         "taxpayers.registration-approve",
         "taxpayers.status-actions",
         "taxpayers.registrations",
-        "taxpayers.accepted-matches"
+        "taxpayers.accepted-matches",
+        "taxpayers.duplicate-dialog",
+        "taxpayers.registry-check"
       ]
     },
     {
@@ -181,10 +171,7 @@
       "parent": "system",
       "title": "Global settings and notification templates",
       "status": "done",
-      "checks": [
-        "system.settings",
-        "system.templates"
-      ]
+      "checks": ["system.settings", "system.templates"]
     },
     {
       "id": "system.config",
@@ -202,9 +189,7 @@
       "parent": "system",
       "title": "Audit logs",
       "status": "done",
-      "checks": [
-        "system.audit-logs"
-      ]
+      "checks": ["system.audit-logs"]
     },
     {
       "id": "planned",

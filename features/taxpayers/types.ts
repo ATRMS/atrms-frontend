@@ -21,6 +21,26 @@ export interface Verification {
   checkedAt: string
 }
 
+/** `POST /taxpayers/verify`: check a NIN or CAC number before saving (TASK-F809). */
+export type VerifyIdentityPayload =
+  | {
+      kind: "NIN"
+      number: string
+      firstName: string
+      lastName: string
+      dateOfBirth?: string
+    }
+  | { kind: "CAC"; number: string; companyName: string }
+
+export interface VerifyIdentityResult {
+  kind: "NIN" | "CAC"
+  result: "VERIFIED" | "MISMATCH" | "NOT_FOUND" | "UNAVAILABLE"
+  /** The name the registry holds, for a MISMATCH only. */
+  registryName: string | null
+  /** `stub` until QoreID is connected. */
+  provider: string
+}
+
 /** `GET /taxpayers`, `GET /taxpayers/{id}`, the lookup, and every registration and status action. */
 export interface TaxpayerSummary {
   id: string

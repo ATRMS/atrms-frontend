@@ -2,9 +2,7 @@ import type { FieldPath, UseFormSetError } from "react-hook-form"
 
 import type { CorporateFormInput } from "@/features/corporate-taxpayers/schemas"
 import {
-  describeDuplicates,
   describeVerification,
-  duplicateMatches,
   verificationRefusal,
 } from "@/features/taxpayers/lib/taxpayer-errors"
 import { applyApiFieldErrors } from "@/lib/form-errors"
@@ -33,8 +31,6 @@ export function applyCorporateFormError(
   err: ApiError,
   setError: UseFormSetError<CorporateFormInput>
 ): string | null {
-  const matches = duplicateMatches(err)
-  if (matches) return describeDuplicates(matches)
   const check = verificationRefusal(err)
   if (check) {
     setError("cacNumber" as FieldPath<CorporateFormInput>, {

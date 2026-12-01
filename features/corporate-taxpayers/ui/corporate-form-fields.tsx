@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { PlusIcon, TrashIcon } from "lucide-react"
-import { useFieldArray, type Control } from "react-hook-form"
+import { useFieldArray, useWatch, type Control } from "react-hook-form"
 
 import { getLanguages } from "@/features/authentication/actions/session.actions"
 import { loadActiveBusinessLinesAsyncOptions } from "@/features/business-lines/lib/async-command-select-options"
@@ -12,12 +12,23 @@ import {
   type CorporateFormInput,
 } from "@/features/corporate-taxpayers/schemas"
 import { IncorporationDatePicker } from "@/features/corporate-taxpayers/ui/incorporation-date-picker"
+import { cacCheckRequest } from "@/features/taxpayers/lib/registry-check"
+import {
+  RegistryCheckButton,
+  RegistryCheckResult,
+  useRegistryCheck,
+} from "@/features/taxpayers/ui/registry-check"
 import { AsyncCommandSelect } from "@/components/shared/async-command-select"
 import { FormField } from "@/components/shared/form-field"
 import { IsoDatePicker } from "@/components/shared/iso-date-picker"
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group"
 import {
   Select,
   SelectContent,
@@ -60,6 +71,11 @@ export function CorporateFormFields({
     queryFn: getLanguages,
     staleTime: 5 * 60 * 1000,
   })
+  const [cacNumber, companyName] = useWatch({
+    control,
+    name: ["cacNumber", "companyName"],
+  })
+  const cacCheck = useRegistryCheck(cacCheckRequest({ cacNumber, companyName }))
   const offices = [...taxOffices].sort((a, b) => a.name.localeCompare(b.name))
   const lgas = lookups?.lgas ?? []
 
@@ -86,9 +102,24 @@ export function CorporateFormFields({
             name="cacNumber"
             label="CAC number"
             required
-            description="The CAC RC number. Checked with the registry when saved."
+            description="The CAC RC number. Checked with the registry when saved; Check asks it now, with the company name."
             render={({ field, fieldState }) => (
-              <Input {...field} aria-invalid={fieldState.invalid} />
+              <div className="flex flex-col gap-2">
+                <InputGroup>
+                  <InputGroupInput
+                    {...field}
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <RegistryCheckButton
+                      state={cacCheck}
+                      label="Check the CAC number with the registry"
+                    />
+                  </InputGroupAddon>
+                </InputGroup>
+                <RegistryCheckResult state={cacCheck} />
+              </div>
             )}
           />
           <FormField

@@ -7,7 +7,10 @@ import { useForm } from "react-hook-form"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
-import { fetchCorporateTaxpayer } from "@/features/corporate-taxpayers/api/corporate-taxpayers-api"
+import {
+  fetchCorporateTaxpayer,
+  updateCorporateTaxpayer,
+} from "@/features/corporate-taxpayers/api/corporate-taxpayers-api"
 import { companyTypeLabel } from "@/features/corporate-taxpayers/lib/corporate-taxpayer-display"
 import { applyCorporateFormError } from "@/features/corporate-taxpayers/lib/form-errors"
 import {
@@ -19,11 +22,20 @@ import {
   type CorporateFormInput,
   type CorporateFormValues,
 } from "@/features/corporate-taxpayers/schemas"
-import type { CorporateTaxpayer } from "@/features/corporate-taxpayers/types"
+import type {
+  CorporateTaxpayer,
+  UpdateCorporateTaxpayerPayload,
+} from "@/features/corporate-taxpayers/types"
 import { CorporateFormFields } from "@/features/corporate-taxpayers/ui/corporate-form-fields"
 import { useUpdateCorporateTaxpayerMutation } from "@/features/corporate-taxpayers/usecases/update-corporate-taxpayer.usecase"
 import { formatNaira } from "@/features/individual-taxpayers/lib/individual-taxpayer-display"
 import { canEditTaxpayer } from "@/features/taxpayers/lib/taxpayer-permissions"
+import { registryUnavailable } from "@/features/taxpayers/lib/taxpayer-errors"
+import {
+  DuplicateMatchesDialog,
+  useDuplicateDialog,
+} from "@/features/taxpayers/ui/duplicate-matches-dialog"
+import { RegistryUnavailableAlert } from "@/features/taxpayers/ui/registry-check"
 import { TaxpayerHeader } from "@/features/taxpayers/ui/taxpayer-header"
 import { AcceptedMatches } from "@/features/taxpayers/ui/accepted-matches"
 import { RegistrationActionBar } from "@/features/taxpayers/ui/registration-action-bar"
@@ -50,6 +62,8 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
   const updateMutation = useUpdateCorporateTaxpayerMutation(detail.id)
   const [editing, setEditing] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [registryDown, setRegistryDown] = useState(false)
+  const duplicates = useDuplicateDialog()
 
   const form = useForm<CorporateFormInput, unknown, CorporateFormValues>({
     resolver: zodResolver(corporateFormSchema),
@@ -74,13 +88,26 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
       notify.info("No changes to save.")
       return
     }
+    send(patch)
+  }
+
+  /** Saves the edit; a duplicate opens the dialog, which can save it again with a reason. */
+  function send(patch: UpdateCorporateTaxpayerPayload) {
     setFormError(null)
+    setRegistryDown(false)
     updateMutation.mutate(patch, {
-      onSuccess: () => setEditing(false),
-      onError: (error) =>
-        setFormError(
-          applyCorporateFormError(normaliseError(error), form.setError)
-        ),
+      onSuccess: () => {
+        duplicates.close()
+        setEditing(false)
+      },
+      onError: (error) => {
+        const err = normaliseError(error)
+        const resend = (reason: string) =>
+          send({ ...patch, duplicateOverride: { reason } })
+        if (duplicates.handleError(err, resend)) return
+        setRegistryDown(registryUnavailable(err))
+        setFormError(applyCorporateFormError(err, form.setError))
+      },
     })
   }
 
@@ -114,6 +141,11 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
           registrationStatus={detail.registrationStatus}
           instanceId={detail.instanceId}
           onEdit={() => setEditing(true)}
+          acceptMatches={(reason) =>
+            updateCorporateTaxpayer(detail.id, {
+              duplicateOverride: { reason },
+            })
+          }
         />
       </div>
 
@@ -131,6 +163,9 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
                 <AlertDescription>{formError}</AlertDescription>
               </Alert>
             ) : null}
+            {registryDown ? (
+              <RegistryUnavailableAlert pending={updateMutation.isPending} />
+            ) : null}
             <CorporateFormFields
               control={form.control}
               idPrefix="corporate-detail"
@@ -147,6 +182,7 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
                 onClick={() => {
                   form.reset(corporateToFormValues(detail))
                   setFormError(null)
+                  setRegistryDown(false)
                   setEditing(false)
                 }}
               >
@@ -264,6 +300,10 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
           </div>
         )}
       </section>
+      <DuplicateMatchesDialog
+        {...duplicates.dialogProps}
+        pending={updateMutation.isPending}
+      />
     </>
   )
 }

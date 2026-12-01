@@ -2,89 +2,39 @@ import { apiClient } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import type {
-  CorporateTaxpayerDetail,
-  CorporateTaxpayerListItem,
+  CorporateTaxpayer,
   RegisterCorporatePayload,
   UpdateCorporateTaxpayerPayload,
 } from "@/features/corporate-taxpayers/types"
-import type {
-  ApiListParams,
-  ApiResponse,
-  PaginatedListResponse,
-} from "@/types/api"
+import type { ApiResponse } from "@/types/api"
 
-export type CorporateTaxpayersListParams = ApiListParams & {
-  status?: string
-  taxOfficeId?: string
-  companyType?: string
-}
-
-function normalizeCorporateTaxpayersRequestParams(
-  params: CorporateTaxpayersListParams
-): ApiListParams & {
-  type: string
-  status?: string
-  taxOfficeId?: string
-  companyType?: string
-} {
-  const { status: st, taxOfficeId: to, companyType: ct, ...rest } = params
-
-  const status = typeof st === "string" && st.trim() ? st.trim() : undefined
-  const taxOfficeId =
-    typeof to === "string" && to.trim() ? to.trim() : undefined
-  const companyType =
-    typeof ct === "string" && ct.trim() ? ct.trim() : undefined
-
-  return {
-    ...rest,
-    type: "CORPORATE",
-    ...(status ? { status } : {}),
-    ...(taxOfficeId ? { taxOfficeId } : {}),
-    ...(companyType ? { companyType } : {}),
-  }
-}
-
-export async function fetchCorporateTaxpayersList(
-  params: CorporateTaxpayersListParams
-): Promise<PaginatedListResponse<CorporateTaxpayerListItem>> {
-  const res = await apiClient.get<
-    PaginatedListResponse<CorporateTaxpayerListItem>
-  >(apiPaths.taxpayers.collection, {
-    params: normalizeCorporateTaxpayersRequestParams(params),
-  })
-
-  return res.data
-}
-
+/** Captures a registration; it waits for a Registration Supervisor's approval. */
 export async function registerCorporateTaxpayer(
   payload: RegisterCorporatePayload
-): Promise<CorporateTaxpayerDetail> {
-  const res = await apiClient.post<ApiResponse<CorporateTaxpayerDetail>>(
-    apiPaths.taxpayers.collection,
+): Promise<CorporateTaxpayer> {
+  const res = await apiClient.post<ApiResponse<CorporateTaxpayer>>(
+    apiPaths.taxpayers.corporates,
     payload
   )
-
   return unwrapApiPayload(res.data)
 }
 
-export async function fetchCorporateTaxpayerById(
+export async function fetchCorporateTaxpayer(
   id: string
-): Promise<CorporateTaxpayerDetail> {
-  const res = await apiClient.get<ApiResponse<CorporateTaxpayerDetail>>(
-    apiPaths.taxpayers.corporateDetail(id)
+): Promise<CorporateTaxpayer> {
+  const res = await apiClient.get<ApiResponse<CorporateTaxpayer>>(
+    apiPaths.taxpayers.corporate(id)
   )
-
   return unwrapApiPayload(res.data)
 }
 
 export async function updateCorporateTaxpayer(
   id: string,
   payload: UpdateCorporateTaxpayerPayload
-): Promise<CorporateTaxpayerDetail> {
-  const res = await apiClient.patch<ApiResponse<CorporateTaxpayerDetail>>(
-    apiPaths.taxpayers.corporateDetail(id),
+): Promise<CorporateTaxpayer> {
+  const res = await apiClient.patch<ApiResponse<CorporateTaxpayer>>(
+    apiPaths.taxpayers.corporate(id),
     payload
   )
-
   return unwrapApiPayload(res.data)
 }

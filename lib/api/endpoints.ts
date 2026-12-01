@@ -1,3 +1,14 @@
+/** `POST /taxpayers/{id}/registration/{action}` (TASK-F807). */
+export type RegistrationAction =
+  | "submit"
+  | "finalize"
+  | "return"
+  | "reject"
+  | "cancel"
+
+/** `POST /taxpayers/{id}/{action}` (TASK-F810). */
+export type StatusAction = "mark-dormant" | "reactivate" | "deregister"
+
 /**
  * Upstream REST paths relative to the API base URL (see `lib/config/env`).
  * Add route segments here—avoid scattering URL fragments across callers.
@@ -62,21 +73,36 @@ export const apiPaths = {
       `/workflow/instances/${encodeURIComponent(id)}` as const,
   },
   taxpayers: {
-    tinRequests: "/tin-requests",
-    tinRequestApprove: (id: string) =>
-      `/tin-requests/${encodeURIComponent(id)}/approve` as const,
-    tinRequestReject: (id: string) =>
-      `/tin-requests/${encodeURIComponent(id)}/reject` as const,
     collection: "/taxpayers",
     lookup: "/taxpayers/lookup",
-    detail: (id: string) =>
+    verify: "/taxpayers/verify",
+    summary: (id: string) => `/taxpayers/${encodeURIComponent(id)}` as const,
+    individuals: "/taxpayers/individuals",
+    individual: (id: string) =>
       `/taxpayers/individuals/${encodeURIComponent(id)}` as const,
-    corporateDetail: (id: string) =>
+    corporates: "/taxpayers/corporates",
+    corporate: (id: string) =>
       `/taxpayers/corporates/${encodeURIComponent(id)}` as const,
-    /** Canonical taxpayer resource (e.g. DELETE per epic). */
-    resource: (id: string) => `/taxpayers/${encodeURIComponent(id)}` as const,
-    status: (id: string) =>
-      `/taxpayers/${encodeURIComponent(id)}/status` as const,
+    stateAgencies: "/taxpayers/state-agencies",
+    stateAgency: (id: string) =>
+      `/taxpayers/state-agencies/${encodeURIComponent(id)}` as const,
+    registrationAction: (id: string, action: RegistrationAction) =>
+      `/taxpayers/${encodeURIComponent(id)}/registration/${action}` as const,
+    statusAction: (id: string, action: StatusAction) =>
+      `/taxpayers/${encodeURIComponent(id)}/${action}` as const,
+    statusHistory: (id: string) =>
+      `/taxpayers/${encodeURIComponent(id)}/status-history` as const,
+    taxAccount: (id: string) =>
+      `/taxpayers/${encodeURIComponent(id)}/tax-account` as const,
+    duplicateOverrides: (id: string) =>
+      `/taxpayers/${encodeURIComponent(id)}/duplicate-overrides` as const,
+    history: (id: string) =>
+      `/taxpayers/${encodeURIComponent(id)}/history` as const,
+    version: (id: string, version: number) =>
+      `/taxpayers/${encodeURIComponent(id)}/history/${version}` as const,
+    /** Takes the employer's Tax ID, not its id. */
+    employees: (taxId: string) =>
+      `/taxpayers/${encodeURIComponent(taxId)}/employees` as const,
   },
   masterData: {
     lookups: "/master-data/lookups",

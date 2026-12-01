@@ -1,0 +1,76 @@
+import type { RegistrationStatus } from "@/features/taxpayers/types"
+import type { ApiError } from "@/types/api"
+
+/** One existing registration a capture or edit matched (TASK-F808). */
+export interface DuplicateMatch {
+  field: "nin" | "cacNumber" | "phone" | "email"
+  taxpayerId: string
+  taxId: string | null
+  name: string
+  registrationStatus: RegistrationStatus
+}
+
+/** The matches of a 409 `taxpayer.duplicate`; null for any other error. */
+export function duplicateMatches(err: ApiError): DuplicateMatch[] | null {
+  if (err.messageKey !== "taxpayer.duplicate") return null
+  const matches = (err.details as { matches?: unknown } | undefined)?.matches
+  return Array.isArray(matches) ? (matches as DuplicateMatch[]) : []
+}
+
+const FIELD_LABEL: Record<DuplicateMatch["field"], string> = {
+  nin: "NIN",
+  cacNumber: "CAC number",
+  phone: "phone",
+  email: "email",
+}
+
+/**
+ * The matches as one sentence, until the duplicate dialog (TASK-F808) is built:
+ * "Matches Ngozi Eze (phone, email; awaiting approval)."
+ */
+export function describeDuplicates(matches: DuplicateMatch[]): string {
+  const byTaxpayer = new Map<string, { m: DuplicateMatch; fields: string[] }>()
+  for (const m of matches) {
+    const entry = byTaxpayer.get(m.taxpayerId) ?? { m, fields: [] }
+    entry.fields.push(FIELD_LABEL[m.field] ?? m.field)
+    byTaxpayer.set(m.taxpayerId, entry)
+  }
+  const parts = [...byTaxpayer.values()].map(({ m, fields }) => {
+    const who = m.taxId
+      ? `${m.name}, ${m.taxId}`
+      : `${m.name}, awaiting approval`
+    return `${who} (${fields.join(", ")})`
+  })
+  return `This registration matches ${parts.join("; ")}.`
+}
+
+/** The answer of a NIN or CAC check that refused a save (TASK-F809). */
+export interface VerificationRefusal {
+  kind: "NIN" | "CAC"
+  result: "MISMATCH" | "NOT_FOUND" | "UNAVAILABLE"
+  registryName: string | null
+}
+
+export function verificationRefusal(err: ApiError): VerificationRefusal | null {
+  if (
+    err.messageKey !== "taxpayer.verification.failed" &&
+    err.messageKey !== "taxpayer.verification.unavailable"
+  ) {
+    return null
+  }
+  return (err.details as VerificationRefusal | undefined) ?? null
+}
+
+/** What to show under the NIN or CAC number for a refused check. */
+export function describeVerification(v: VerificationRefusal): string {
+  switch (v.result) {
+    case "MISMATCH":
+      return v.registryName
+        ? `The registry has this number under ${v.registryName}.`
+        : "The registry has this number under another name."
+    case "NOT_FOUND":
+      return "The registry has no such number."
+    case "UNAVAILABLE":
+      return "The registry isn't answering. Try again shortly."
+  }
+}

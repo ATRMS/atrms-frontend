@@ -159,7 +159,7 @@
     {
       "id": "taxpayers",
       "title": "Taxpayer registry",
-      "note": "These screens still use the Epic 03 API. The backend's TASK-08B (#59) renamed tin to taxId and replaced the status and delete endpoints, so some of these fail against a current backend until TASK-08I."
+      "note": "Reworked for the backend's Epic 08 (Tax ID naming, registration approval, status actions). The screens get their final design after the mockups (TASK-08I)."
     },
     {
       "id": "taxpayers.list",
@@ -168,13 +168,20 @@
       "steps": [
         "Sign in at /login as the administrator.",
         "Open Taxpayers → All Taxpayers.",
-        "Type part of a name in \"Search by TIN, name, or phone…\"; filter by Status and Tax office."
+        "Type part of a name in \"Search by Tax ID, name or phone…\"; filter by Category, Status and Tax office.",
+        "Press a row."
       ],
-      "expect": "Individuals and corporates are listed together; the filters narrow the list; with no match: \"No taxpayers match your filters.\"",
+      "expect": "Approved individuals, corporates and State Agencies are listed together with their Tax ID and status; a registration awaiting approval is not listed; the filters narrow the list; with no match: \"No taxpayers match your filters.\" A row opens the taxpayer's profile.",
       "open": "/admin/taxpayers",
       "watch": [
         "app/(dashboard)/admin/taxpayers/page.tsx",
-        "features/taxpayers/ui/all-taxpayers.page.tsx"
+        "features/taxpayers/ui/all-taxpayers.page.tsx",
+        "features/taxpayers/api/taxpayers-api.ts",
+        "features/taxpayers/columns/taxpayer-columns.tsx",
+        "features/taxpayers/lib/list-params.ts"
+      ],
+      "tests": [
+        "__tests__/taxpayer-forms.test.ts"
       ]
     },
     {
@@ -183,13 +190,14 @@
       "title": "Look up a taxpayer by Tax ID from the top bar",
       "steps": [
         "Sign in at /login as the administrator.",
-        "Type a Tax ID in the top bar's \"Search by TIN…\" box.",
+        "Type an approved taxpayer's Tax ID in the top bar's \"Look up a Tax ID…\" box.",
         "Press View profile →; then try a Tax ID nobody has."
       ],
-      "expect": "A popover shows the taxpayer's name, type and status with View profile →, which opens the profile; an unknown one shows \"No taxpayer found for this TIN.\"",
+      "expect": "A popover shows the taxpayer's name, category and status with View profile →, which opens the profile; an unknown one shows \"No taxpayer has this Tax ID.\"",
       "open": "/dashboard",
       "watch": [
-        "features/taxpayers/ui/topbar-tin-lookup.tsx"
+        "features/taxpayers/ui/topbar-tax-id-lookup.tsx",
+        "features/taxpayers/api/taxpayers-api.ts"
       ]
     },
     {
@@ -197,95 +205,109 @@
       "parent": "taxpayers",
       "title": "Register an individual",
       "steps": [
-        "Sign in at /login as the administrator.",
+        "Sign in at /login as a Registration Officer.",
         "Open Taxpayers → Individuals and press Register individual.",
-        "Fill Identity, Identification and contact details and save.",
-        "Open the new profile and edit a field."
+        "Fill the required fields (names, NIN, phone, address, LGA of the address, tax office, profession) and press Capture registration.",
+        "Try again with the same NIN; then with NIN 99999999991."
       ],
-      "expect": "The individual is registered and opens on its profile; the edit is saved. Field errors from the server show next to their fields.",
+      "expect": "The registration is saved and opens on its profile with \"Awaiting approval\" in place of the Tax ID and the note \"You captured this registration. A Registration Supervisor must approve it.\" The same NIN shows \"This registration matches …\" at the top of the form; 99999999991 shows \"The registry has this number under Chinedu Okonkwo.\" under NIN.",
       "open": "/admin/taxpayers/individuals",
       "tests": [
         "__tests__/form-errors.test.ts",
-        "__tests__/schemas.test.ts"
+        "__tests__/taxpayer-forms.test.ts"
       ],
       "watch": [
-        "app/(dashboard)/admin/taxpayers/individuals/page.tsx",
-        "features/individual-taxpayers/ui/individual-taxpayers.page.tsx",
-        "features/individual-taxpayers/ui/individual-taxpayer-detail.page.tsx"
-      ]
+        "features/individual-taxpayers/ui/register-individual-sheet.tsx",
+        "features/individual-taxpayers/ui/individual-form-fields.tsx",
+        "features/individual-taxpayers/schemas.ts",
+        "features/individual-taxpayers/lib/register-payload.ts",
+        "features/individual-taxpayers/lib/form-errors.ts",
+        "features/taxpayers/lib/taxpayer-errors.ts"
+      ],
+      "added": {
+        "pr": 3,
+        "on": "2026-12-01"
+      }
     },
     {
       "id": "taxpayers.corporate",
       "parent": "taxpayers",
       "title": "Register a corporate",
       "steps": [
-        "Sign in at /login as the administrator.",
+        "Sign in at /login as a Registration Officer.",
         "Open Taxpayers → Corporates and press Register corporate.",
-        "Fill Identity, Business classification and Contact (Registered address is required) and save."
+        "Fill Company name, CAC number, Business line, Registered address and its LGA, Contact person and phone, one director, and the tax office; press Capture registration.",
+        "Try to remove the only director."
       ],
-      "expect": "The corporate is registered and opens on its profile.",
+      "expect": "The registration is saved and opens on its profile with \"Awaiting approval\" and its director listed. The last director's Remove director button is disabled.",
       "open": "/admin/taxpayers/corporates",
       "tests": [
-        "__tests__/form-errors.test.ts"
+        "__tests__/form-errors.test.ts",
+        "__tests__/taxpayer-forms.test.ts"
       ],
       "watch": [
-        "app/(dashboard)/admin/taxpayers/corporates/page.tsx",
-        "features/corporate-taxpayers/ui/corporate-taxpayers.page.tsx",
-        "features/corporate-taxpayers/ui/corporate-taxpayer-detail.page.tsx"
-      ]
+        "features/corporate-taxpayers/ui/register-corporate-sheet.tsx",
+        "features/corporate-taxpayers/ui/corporate-form-fields.tsx",
+        "features/corporate-taxpayers/schemas.ts",
+        "features/corporate-taxpayers/lib/register-payload.ts",
+        "features/corporate-taxpayers/lib/form-errors.ts"
+      ],
+      "added": {
+        "pr": 3,
+        "on": "2026-12-01"
+      }
     },
     {
-      "id": "taxpayers.status",
+      "id": "taxpayers.registration-approve",
       "parent": "taxpayers",
-      "title": "Update a taxpayer's status",
+      "title": "Approve, return or reject a registration",
       "steps": [
-        "Sign in at /login as the administrator.",
-        "On a taxpayer's profile, open the status menu and choose a new status.",
-        "Give a Reason where asked and press Update status."
+        "Capture an individual as a Registration Officer (see taxpayers.individual).",
+        "Sign in as a Registration Supervisor and open Approvals; press Open on the \"Taxpayer registration\" row.",
+        "Press Return…, give remarks and confirm.",
+        "Sign in as the officer again, open the profile, press Edit, change the address and save, then press Submit again.",
+        "As the supervisor, open it again and press Approve."
       ],
-      "expect": "Only allowed moves are offered (ACTIVE to INACTIVE, BLACKLISTED or DECEASED; INACTIVE to ACTIVE or BLACKLISTED; none from BLACKLISTED or DECEASED); BLACKLISTED and DECEASED need a reason.",
+      "expect": "The inbox row opens the registration's profile. After the return the officer sees \"Returned for changes\" with the remarks and the buttons Edit, Submit again and Cancel registration. After approval the profile shows the Tax ID, Active, and \"Registered\" with the date, and the taxpayer appears in the Individuals list. The officer never sees Approve on their own registration.",
+      "open": "/approvals",
+      "tests": [
+        "__tests__/registration-bar.test.ts"
+      ],
+      "watch": [
+        "features/taxpayers/ui/registration-action-bar.tsx",
+        "features/taxpayers/lib/registration-bar.ts",
+        "features/taxpayers/ui/open-taxpayer.page.tsx",
+        "features/workflow/ui/approvals.page.tsx"
+      ],
+      "added": {
+        "pr": 3,
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "id": "taxpayers.status-actions",
+      "parent": "taxpayers",
+      "title": "Mark dormant, reactivate or deregister",
+      "steps": [
+        "Sign in as a Registration Supervisor and open an approved taxpayer's profile.",
+        "Press Mark dormant…, give a reason, keep today's date and confirm.",
+        "Press Reactivate… and confirm with a reason; then Deregister…."
+      ],
+      "expect": "An active taxpayer offers Mark dormant and Deregister; a dormant one Reactivate and Deregister; a deregistered one only Reactivate. A reason is required, and a future date can't be picked. The status badge changes and the reason shows under the name.",
       "open": "/admin/taxpayers",
       "tests": [
-        "__tests__/taxpayer-status-transitions.test.ts"
+        "__tests__/taxpayer-forms.test.ts"
       ],
       "watch": [
-        "features/taxpayers/ui/taxpayer-status-dropdown.tsx"
+        "features/taxpayers/ui/status-actions.tsx",
+        "features/taxpayers/ui/taxpayer-header.tsx",
+        "features/taxpayers/api/taxpayer-actions-api.ts",
+        "features/taxpayers/lib/status-actions.ts"
       ],
-      "note": "TASK-08I replaces this with mark dormant, deregister and reactivate (backend 08B)."
-    },
-    {
-      "id": "taxpayers.delete",
-      "parent": "taxpayers",
-      "title": "Delete a taxpayer",
-      "steps": [
-        "Sign in at /login as the administrator.",
-        "On a taxpayer's profile, press Delete and confirm \"Delete this taxpayer?\"."
-      ],
-      "expect": "The taxpayer leaves the list.",
-      "open": "/admin/taxpayers",
-      "watch": [
-        "features/taxpayers/ui/taxpayer-delete-confirm-alert.tsx"
-      ],
-      "note": "The backend removed the delete in 08B; TASK-08I removes this button."
-    },
-    {
-      "id": "taxpayers.tin-requests",
-      "parent": "taxpayers",
-      "title": "Tax ID requests",
-      "steps": [
-        "Sign in at /login as the administrator.",
-        "Open Taxpayers → TIN Requests and press Submit request (Individual or Corporate).",
-        "Approve it; submit another and use Reject request with a reason."
-      ],
-      "expect": "The request shows as Submitted, then Approved with its Tax ID, or Rejected with the reason.",
-      "open": "/admin/taxpayers/tin-requests",
-      "watch": [
-        "app/(dashboard)/admin/taxpayers/tin-requests/page.tsx",
-        "features/tin-requests/ui/tin-requests.page.tsx",
-        "features/tin-requests/ui/submit-tin-request-dialog.tsx",
-        "features/tin-requests/ui/reject-tin-request-dialog.tsx"
-      ],
-      "note": "TASK-08D replaces Tax ID requests with registration approval."
+      "added": {
+        "pr": 3,
+        "on": "2026-12-01"
+      }
     },
     {
       "id": "masterdata",

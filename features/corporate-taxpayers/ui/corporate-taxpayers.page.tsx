@@ -2,14 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
-import { fetchCorporateTaxpayersList } from "@/features/corporate-taxpayers/api/corporate-taxpayers-api"
-import { corporateTaxpayersColumns } from "@/features/corporate-taxpayers/columns/corporate-taxpayers.columns"
-import { CORPORATE_COMPANY_TYPES } from "@/features/corporate-taxpayers/schemas"
-import { companyTypeLabel } from "@/features/corporate-taxpayers/lib/corporate-taxpayer-display"
 import { RegisterCorporateSheet } from "@/features/corporate-taxpayers/ui/register-corporate-sheet"
+import { taxpayersOfCategory } from "@/features/taxpayers/api/taxpayers-api"
+import { taxpayerColumns } from "@/features/taxpayers/columns/taxpayer-columns"
+import {
+  TAXPAYER_STATUS_FILTER_OPTIONS,
+  taxpayerHref,
+} from "@/features/taxpayers/lib/taxpayer-display"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
@@ -21,59 +22,21 @@ import { Button } from "@/components/ui/button"
 import { queryKeys } from "@/lib/query-keys"
 import { taxOfficesActiveReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 
-const STATUS_FILTER_OPTIONS = [
-  { value: "__all__", label: "All statuses" },
-  { value: "ACTIVE", label: "Active" },
-  { value: "INACTIVE", label: "Inactive" },
-  { value: "BLACKLISTED", label: "Blacklisted" },
-  { value: "DECEASED", label: "Deceased" },
-] as const
+const columns = taxpayerColumns({ withCategory: false })
+const fetchCorporates = taxpayersOfCategory("CORPORATE")
 
-export type CorporateTaxpayersPageProps = {
-  tin?: string
-}
-
-export function CorporateTaxpayersPage({
-  tin: tinFromServer,
-}: CorporateTaxpayersPageProps) {
-  const searchParams = useSearchParams()
-  const pathname = usePathname()
-  const router = useRouter()
-
-  const [manualSheetOpen, setManualSheetOpen] = useState(false)
-  const tinForRegistration = tinFromServer?.trim() ?? ""
-  const sheetOpen = manualSheetOpen || Boolean(tinForRegistration)
-
-  function handleSheetOpenChange(open: boolean) {
-    setManualSheetOpen(open)
-    if (!open && tinForRegistration) {
-      const sp = new URLSearchParams(searchParams.toString())
-      sp.delete("tin")
-      const qs = sp.toString()
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
-    }
-  }
-
+/** Approved corporate taxpayers; capturing one starts a registration. */
+export function CorporateTaxpayersPage() {
+  const [sheetOpen, setSheetOpen] = useState(false)
   const { data: activeTaxOffices = [] } = useQuery(
     taxOfficesActiveReferenceQueryOptions()
-  )
-
-  const companyTypeFilterOptions = useMemo(
-    () => [
-      { value: "__all__", label: "All company types" },
-      ...CORPORATE_COMPANY_TYPES.map((value) => ({
-        value,
-        label: companyTypeLabel(value),
-      })),
-    ],
-    []
   )
 
   const filters = useMemo<DataTableFilterConfig[]>(
     () => [
       {
         type: "search",
-        placeholder: "Search by TIN, company name, or phone…",
+        placeholder: "Search by Tax ID, name or phone…",
       },
       {
         type: "select",
@@ -82,16 +45,7 @@ export function CorporateTaxpayersPage({
         placeholder: "Status",
         widthClass: "w-[160px]",
         emptyValue: "__all__",
-        options: [...STATUS_FILTER_OPTIONS],
-      },
-      {
-        type: "select",
-        paramKey: "companyType",
-        label: "Company type",
-        placeholder: "Company type",
-        widthClass: "w-[200px]",
-        emptyValue: "__all__",
-        options: companyTypeFilterOptions,
+        options: [...TAXPAYER_STATUS_FILTER_OPTIONS],
       },
       {
         type: "select",
@@ -111,7 +65,7 @@ export function CorporateTaxpayersPage({
         ],
       },
     ],
-    [activeTaxOffices, companyTypeFilterOptions]
+    [activeTaxOffices]
   )
 
   return (
@@ -124,10 +78,10 @@ export function CorporateTaxpayersPage({
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Corporate taxpayers"
-          description="Register companies and manage profiles, classification, and registry status."
+          description="Approved companies. A new registration appears here once a Registration Supervisor approves it."
           action={
             <PermissionGate permission={PermissionCodes.taxpayerCreate}>
-              <Button type="button" onClick={() => setManualSheetOpen(true)}>
+              <Button type="button" onClick={() => setSheetOpen(true)}>
                 Register corporate
               </Button>
             </PermissionGate>
@@ -135,18 +89,18 @@ export function CorporateTaxpayersPage({
         />
 
         <DataTable
-          columns={corporateTaxpayersColumns}
-          queryKey={queryKeys.taxpayers.corporatesLists()}
-          queryFn={fetchCorporateTaxpayersList}
+          columns={columns}
+          queryKey={[...queryKeys.taxpayers.lists(), "corporates"]}
+          queryFn={fetchCorporates}
           filters={filters}
           emptyMessage="No corporate taxpayers match your filters."
+          getRowHref={taxpayerHref}
         />
 
         <PermissionGate permission={PermissionCodes.taxpayerCreate}>
           <RegisterCorporateSheet
             open={sheetOpen}
-            onOpenChange={handleSheetOpenChange}
-            initialTin={tinForRegistration || undefined}
+            onOpenChange={setSheetOpen}
           />
         </PermissionGate>
       </div>

@@ -32,6 +32,8 @@ export interface ApiError {
   code: ApiErrorCode | null
   messageKey: string | null
   fieldErrors: FieldErrorDetail[]
+  /** Data for the screen; only some refusals carry it, and it is left out when empty. */
+  details?: Record<string, unknown>
 }
 
 export interface PageParams {

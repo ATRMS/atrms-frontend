@@ -26,7 +26,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
-import { TopbarTinLookupGate } from "@/features/taxpayers/ui/topbar-tin-lookup"
+import { TopbarTaxIdLookupGate } from "@/features/taxpayers/ui/topbar-tax-id-lookup"
 
 const routeLabels: Record<string, string> = {
   admin: "Administration",
@@ -39,7 +39,6 @@ const routeLabels: Record<string, string> = {
   regions: "Regions",
   "revenue-targets": "Revenue Targets",
   taxpayers: "Taxpayer Registry",
-  "tin-requests": "TIN Requests",
   individuals: "Individual Taxpayers",
   corporates: "Corporate Taxpayers",
   roles: "Roles",
@@ -118,7 +117,7 @@ export function Topbar() {
         </Breadcrumb>
       </div>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-3 px-2 sm:px-3">
-        <TopbarTinLookupGate />
+        <TopbarTaxIdLookupGate />
       </div>
       <div className="flex items-center gap-2 px-4">
         <DropdownMenu>

@@ -99,35 +99,19 @@
         "taxpayers.lookup",
         "taxpayers.individual",
         "taxpayers.corporate"
-      ]
-    },
-    {
-      "id": "taxpayers.old-status-delete",
-      "parent": "taxpayers",
-      "title": "Status menu and delete",
-      "status": "done",
-      "checks": [
-        "taxpayers.status",
-        "taxpayers.delete"
       ],
-      "note": "Replaced by TASK-08I."
-    },
-    {
-      "id": "taxpayers.tin-requests",
-      "parent": "taxpayers",
-      "title": "Tax ID requests",
-      "status": "done",
-      "checks": [
-        "taxpayers.tin-requests"
-      ],
-      "note": "Replaced by registration approval (TASK-08D, 08I)."
+      "note": "Reworked in PR #3 for Epic 08."
     },
     {
       "id": "taxpayers.rework",
       "parent": "taxpayers",
       "title": "08I: taxId, categories, registration approval, status actions",
-      "status": "next",
-      "note": "Built after the backend's Epic 08 tasks (spec TASK-08H, 08I)."
+      "status": "building",
+      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions (plain design). The rest of 08I (State Agency taxpayers, duplicate dialog, NIN/CAC check button, histories, Employees tab) follows the mockups.",
+      "checks": [
+        "taxpayers.registration-approve",
+        "taxpayers.status-actions"
+      ]
     },
     {
       "id": "masterdata",

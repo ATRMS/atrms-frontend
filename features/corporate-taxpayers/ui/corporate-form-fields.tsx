@@ -18,6 +18,7 @@ import {
   RegistryCheckResult,
   useRegistryCheck,
 } from "@/features/taxpayers/ui/registry-check"
+import { IdentityLock } from "@/features/taxpayers/ui/change-info-fields"
 import { AsyncCommandSelect } from "@/components/shared/async-command-select"
 import { FormField } from "@/components/shared/form-field"
 import { IsoDatePicker } from "@/components/shared/iso-date-picker"
@@ -50,11 +51,14 @@ export function CorporateFormFields({
   businessLineLabel,
   idPrefix,
   directorsError,
+  lockIdentity = false,
 }: {
   control: Control<CorporateFormInput>
   businessLineLabel?: string
   idPrefix: string
   directorsError?: string
+  /** An approved taxpayer's company name and CAC number, for a user without taxpayer:change-identity. */
+  lockIdentity?: boolean
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -87,11 +91,13 @@ export function CorporateFormFields({
           control={control}
           name="companyName"
           label="Company name"
+          labelAddon={lockIdentity ? <IdentityLock /> : undefined}
           required
           render={({ field, fieldState }) => (
             <Input
               {...field}
               autoComplete="organization"
+              disabled={lockIdentity}
               aria-invalid={fieldState.invalid}
             />
           )}
@@ -101,6 +107,7 @@ export function CorporateFormFields({
             control={control}
             name="cacNumber"
             label="CAC number"
+            labelAddon={lockIdentity ? <IdentityLock /> : undefined}
             required
             description="The CAC RC number. Checked with the registry when saved; Check asks it now, with the company name."
             render={({ field, fieldState }) => (
@@ -109,6 +116,7 @@ export function CorporateFormFields({
                   <InputGroupInput
                     {...field}
                     id={field.name}
+                    disabled={lockIdentity}
                     aria-invalid={fieldState.invalid}
                   />
                   <InputGroupAddon align="inline-end">

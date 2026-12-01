@@ -1,4 +1,7 @@
-import type { TaxpayerRecordBase } from "@/features/taxpayers/types"
+import type {
+  ChangeInfoPayload,
+  TaxpayerRecordBase,
+} from "@/features/taxpayers/types"
 
 export type IndividualGender = "MALE" | "FEMALE" | "OTHER"
 
@@ -68,4 +71,4 @@ export interface RegisterIndividualPayload {
  */
 export type UpdateIndividualTaxpayerPayload = Partial<
   Omit<RegisterIndividualPayload, "duplicateOverride">
-> & { duplicateOverride?: { reason: string } }
+> & { duplicateOverride?: { reason: string } } & ChangeInfoPayload

@@ -22,6 +22,8 @@ type SharedFormFieldProps<
 > = Omit<ControllerProps<TFieldValues, TName, TTransformedValues>, "render"> & {
   description?: ReactNode
   label: string
+  /** Shown after the label, e.g. a lock icon. */
+  labelAddon?: ReactNode
   required?: boolean
   render: ControllerProps<TFieldValues, TName, TTransformedValues>["render"]
 }
@@ -33,6 +35,7 @@ export function FormField<
 >({
   description,
   label,
+  labelAddon,
   required = false,
   render,
   ...controllerProps
@@ -48,6 +51,7 @@ export function FormField<
             <FieldLabel htmlFor={renderProps.field.name}>
               {label}
               {required ? <span aria-hidden="true">*</span> : null}
+              {labelAddon}
             </FieldLabel>
             {render(renderProps)}
             {description ? (

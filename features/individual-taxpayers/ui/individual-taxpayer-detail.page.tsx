@@ -40,6 +40,12 @@ import {
   useDuplicateDialog,
 } from "@/features/taxpayers/ui/duplicate-matches-dialog"
 import { RegistryUnavailableAlert } from "@/features/taxpayers/ui/registry-check"
+import { editRefusal } from "@/features/taxpayers/lib/change-info"
+import {
+  ChangeInfoFields,
+  useChangeInfo,
+} from "@/features/taxpayers/ui/change-info-fields"
+import { TaxpayerDetailTabs } from "@/features/taxpayers/ui/taxpayer-detail-tabs"
 import { TaxpayerHeader } from "@/features/taxpayers/ui/taxpayer-header"
 import { AcceptedMatches } from "@/features/taxpayers/ui/accepted-matches"
 import { RegistrationActionBar } from "@/features/taxpayers/ui/registration-action-bar"
@@ -72,6 +78,9 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
   const [formError, setFormError] = useState<string | null>(null)
   const [registryDown, setRegistryDown] = useState(false)
   const duplicates = useDuplicateDialog()
+  const approved = detail.registrationStatus === "APPROVED"
+  const changeInfo = useChangeInfo(approved)
+  const lockIdentity = approved && !can(PermissionCodes.taxpayerChangeIdentity)
 
   const form = useForm<IndividualFormInput, unknown, IndividualFormValues>({
     resolver: zodResolver(individualFormSchema),
@@ -96,7 +105,14 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
       notify.info("No changes to save.")
       return
     }
-    send(patch)
+    const about = changeInfo.payload()
+    if (!about) return
+    send({ ...patch, ...about })
+  }
+
+  function startEditing() {
+    changeInfo.reset()
+    setEditing(true)
   }
 
   /** Saves the edit; a duplicate opens the dialog, which can save it again with a reason. */
@@ -113,6 +129,12 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
         const resend = (reason: string) =>
           send({ ...patch, duplicateOverride: { reason } })
         if (duplicates.handleError(err, resend)) return
+        if (changeInfo.applyServerError(err)) return
+        const refusal = editRefusal(err)
+        if (refusal) {
+          setFormError(refusal)
+          return
+        }
         setRegistryDown(registryUnavailable(err))
         setFormError(applyIndividualFormError(err, form.setError))
       },
@@ -135,7 +157,7 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
         actions={
           // A returned registration's Edit is in the action bar, for its maker only.
           editable && detail.registrationStatus === "APPROVED" && !editing ? (
-            <Button type="button" onClick={() => setEditing(true)}>
+            <Button type="button" onClick={startEditing}>
               Edit
             </Button>
           ) : null
@@ -148,7 +170,7 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
           taxpayerId={detail.id}
           registrationStatus={detail.registrationStatus}
           instanceId={detail.instanceId}
-          onEdit={() => setEditing(true)}
+          onEdit={startEditing}
           acceptMatches={(reason) =>
             updateIndividualTaxpayer(detail.id, {
               duplicateOverride: { reason },
@@ -157,118 +179,130 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
         />
       </div>
 
-      <section className="mt-8 flex flex-col gap-4">
-        <h2 className="text-lg font-semibold tracking-tight">Particulars</h2>
+      <TaxpayerDetailTabs taxpayerId={detail.id} approved={approved}>
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold tracking-tight">Particulars</h2>
 
-        {editing ? (
-          <form
-            className="flex flex-col gap-8"
-            onSubmit={form.handleSubmit(save)}
-            noValidate
-          >
-            {formError ? (
-              <Alert variant="destructive">
-                <AlertDescription>{formError}</AlertDescription>
-              </Alert>
-            ) : null}
-            {registryDown ? (
-              <RegistryUnavailableAlert pending={updateMutation.isPending} />
-            ) : null}
-            <IndividualFormFields
-              control={form.control}
-              idPrefix="individual-detail"
-              professionLabel={professionLabel}
-              employerLabel={employerLabel(detail.employer)}
-            />
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  form.reset(individualToFormValues(detail))
-                  setFormError(null)
-                  setRegistryDown(false)
-                  setEditing(false)
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? "Saving…" : "Save changes"}
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <dl className="grid gap-6 md:grid-cols-2">
-            <ProfileReadOnlyField label="First name" value={detail.firstName} />
-            <ProfileReadOnlyField
-              label="Middle name"
-              value={detail.middleName || "—"}
-            />
-            <ProfileReadOnlyField label="Last name" value={detail.lastName} />
-            <ProfileReadOnlyField
-              label="Date of birth"
-              value={detail.dateOfBirth || "—"}
-            />
-            <ProfileReadOnlyField
-              label="Gender"
-              value={genderLabel(detail.gender)}
-            />
-            <ProfileReadOnlyField
-              label="Marital status"
-              value={maritalStatusLabel(detail.maritalStatus)}
-            />
-            <ProfileReadOnlyField
-              label="Nationality"
-              value={detail.nationality || "—"}
-            />
-            <ProfileReadOnlyField label="NIN" value={detail.nin || "—"} />
-            <ProfileReadOnlyField label="BVN" value={detail.bvn || "—"} />
-            <ProfileReadOnlyField label="Phone" value={detail.phone || "—"} />
-            <ProfileReadOnlyField label="Email" value={detail.email || "—"} />
-            <ProfileReadOnlyField
-              label="Address"
-              value={
-                <span className="whitespace-pre-wrap">
-                  {detail.address || "—"}
-                </span>
-              }
-            />
-            <ProfileReadOnlyField
-              label="LGA of the address"
-              value={lgaName ?? "—"}
-            />
-            <ProfileReadOnlyField
-              label="LGA of origin"
-              value={detail.lgaOfOrigin || "—"}
-            />
-            <ProfileReadOnlyField
-              label="State of origin"
-              value={detail.stateOfOrigin || "—"}
-            />
-            <ProfileReadOnlyField
-              label="Tax office"
-              value={<TaxOfficeLookup taxOfficeId={detail.taxOfficeId} />}
-            />
-            <ProfileReadOnlyField
-              label="Preferred language"
-              value={detail.language}
-            />
-            <ProfileReadOnlyField
-              label="Profession"
-              value={professionLabel ?? "—"}
-            />
-            <ProfileReadOnlyField
-              label="Employer"
-              value={employerLabel(detail.employer) ?? "—"}
-            />
-            <ProfileReadOnlyField
-              label="Annual income"
-              value={formatNaira(detail.annualIncome)}
-            />
-          </dl>
-        )}
-      </section>
+          {editing ? (
+            <form
+              className="flex flex-col gap-8"
+              onSubmit={form.handleSubmit(save)}
+              noValidate
+            >
+              {formError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{formError}</AlertDescription>
+                </Alert>
+              ) : null}
+              {registryDown ? (
+                <RegistryUnavailableAlert pending={updateMutation.isPending} />
+              ) : null}
+              <IndividualFormFields
+                control={form.control}
+                lockIdentity={lockIdentity}
+                idPrefix="individual-detail"
+                professionLabel={professionLabel}
+                employerLabel={employerLabel(detail.employer)}
+              />
+              {approved ? (
+                <ChangeInfoFields
+                  {...changeInfo.fieldsProps}
+                  idPrefix={`${detail.id}-change`}
+                />
+              ) : null}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    form.reset(individualToFormValues(detail))
+                    setFormError(null)
+                    setRegistryDown(false)
+                    setEditing(false)
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={updateMutation.isPending}>
+                  {updateMutation.isPending ? "Saving…" : "Save changes"}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <dl className="grid gap-6 md:grid-cols-2">
+              <ProfileReadOnlyField
+                label="First name"
+                value={detail.firstName}
+              />
+              <ProfileReadOnlyField
+                label="Middle name"
+                value={detail.middleName || "—"}
+              />
+              <ProfileReadOnlyField label="Last name" value={detail.lastName} />
+              <ProfileReadOnlyField
+                label="Date of birth"
+                value={detail.dateOfBirth || "—"}
+              />
+              <ProfileReadOnlyField
+                label="Gender"
+                value={genderLabel(detail.gender)}
+              />
+              <ProfileReadOnlyField
+                label="Marital status"
+                value={maritalStatusLabel(detail.maritalStatus)}
+              />
+              <ProfileReadOnlyField
+                label="Nationality"
+                value={detail.nationality || "—"}
+              />
+              <ProfileReadOnlyField label="NIN" value={detail.nin || "—"} />
+              <ProfileReadOnlyField label="BVN" value={detail.bvn || "—"} />
+              <ProfileReadOnlyField label="Phone" value={detail.phone || "—"} />
+              <ProfileReadOnlyField label="Email" value={detail.email || "—"} />
+              <ProfileReadOnlyField
+                label="Address"
+                value={
+                  <span className="whitespace-pre-wrap">
+                    {detail.address || "—"}
+                  </span>
+                }
+              />
+              <ProfileReadOnlyField
+                label="LGA of the address"
+                value={lgaName ?? "—"}
+              />
+              <ProfileReadOnlyField
+                label="LGA of origin"
+                value={detail.lgaOfOrigin || "—"}
+              />
+              <ProfileReadOnlyField
+                label="State of origin"
+                value={detail.stateOfOrigin || "—"}
+              />
+              <ProfileReadOnlyField
+                label="Tax office"
+                value={<TaxOfficeLookup taxOfficeId={detail.taxOfficeId} />}
+              />
+              <ProfileReadOnlyField
+                label="Preferred language"
+                value={detail.language}
+              />
+              <ProfileReadOnlyField
+                label="Profession"
+                value={professionLabel ?? "—"}
+              />
+              <ProfileReadOnlyField
+                label="Employer"
+                value={employerLabel(detail.employer) ?? "—"}
+              />
+              <ProfileReadOnlyField
+                label="Annual income"
+                value={formatNaira(detail.annualIncome)}
+              />
+            </dl>
+          )}
+        </section>
+      </TaxpayerDetailTabs>
       <DuplicateMatchesDialog
         {...duplicates.dialogProps}
         pending={updateMutation.isPending}

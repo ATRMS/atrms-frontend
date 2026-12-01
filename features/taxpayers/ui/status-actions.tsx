@@ -1,12 +1,14 @@
 "use client"
 
-import { format } from "date-fns"
+import { format, isValid, parseISO } from "date-fns"
 import { useState } from "react"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import {
+  statusActionError,
   statusActionsFor,
+  type StatusActionError,
   type StatusActionOption,
 } from "@/features/taxpayers/lib/status-actions"
 import type { TaxpayerStatus } from "@/features/taxpayers/types"
@@ -31,12 +33,19 @@ import { Textarea } from "@/components/ui/textarea"
 import { normaliseError } from "@/lib/api/client"
 import { notify } from "@/lib/notify"
 
+function dayText(raw: string): string {
+  const d = parseISO(raw)
+  return isValid(d) ? format(d, "MMM d, yyyy") : "the date below"
+}
+
 /** Mark dormant, reactivate and deregister, each with a reason and an effective date. */
 export function StatusActions({
   taxpayerId,
+  name,
   status,
 }: {
   taxpayerId: string
+  name: string
   status: TaxpayerStatus | null
 }) {
   const canChange = useAuthStore((s) =>
@@ -45,7 +54,7 @@ export function StatusActions({
   const [chosen, setChosen] = useState<StatusActionOption | null>(null)
   const [reason, setReason] = useState("")
   const [effectiveDate, setEffectiveDate] = useState("")
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<StatusActionError | null>(null)
   const mutation = useStatusActionMutation(taxpayerId)
 
   const available = statusActionsFor(status)
@@ -68,7 +77,16 @@ export function StatusActions({
           notify.success(`${chosen.label}: done.`)
           setChosen(null)
         },
-        onError: (e) => setError(normaliseError(e).message),
+        onError: (e) => {
+          const shown = statusActionError(normaliseError(e))
+          if (shown.at === "stale") {
+            // The mutation refetches the taxpayer when it settles.
+            notify.error(shown.message)
+            setChosen(null)
+            return
+          }
+          setError(shown)
+        },
       }
     )
   }
@@ -93,8 +111,9 @@ export function StatusActions({
           <DialogHeader>
             <DialogTitle>{chosen?.label}</DialogTitle>
             <DialogDescription>
-              The reason and the date are kept in the taxpayer&apos;s status
-              history.
+              {chosen?.action === "deregister"
+                ? `Deregister ${name}? They stop being an active taxpayer from ${dayText(effectiveDate)}.`
+                : "The reason and the date are kept in the taxpayer's status history."}
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
@@ -110,6 +129,8 @@ export function StatusActions({
               />
               {reasonMissing ? (
                 <FieldError>A reason is required.</FieldError>
+              ) : error?.at === "reason" ? (
+                <FieldError>{error.message}</FieldError>
               ) : null}
             </Field>
             <Field>
@@ -120,12 +141,17 @@ export function StatusActions({
                 id="status-effective-date"
                 value={effectiveDate}
                 onChange={setEffectiveDate}
-                invalid={!effectiveDate}
+                invalid={!effectiveDate || error?.at === "effectiveDate"}
                 placeholder="Pick a date"
                 disableFuture
               />
+              {error?.at === "effectiveDate" ? (
+                <FieldError>{error.message}</FieldError>
+              ) : null}
             </Field>
-            {error ? <FieldError>{error}</FieldError> : null}
+            {error?.at === "dialog" ? (
+              <FieldError>{error.message}</FieldError>
+            ) : null}
           </FieldGroup>
           <DialogFooter>
             <Button

@@ -7,9 +7,12 @@ import {
 } from "@/features/taxpayers/lib/list-params"
 import type {
   DuplicateOverride,
+  StatusChange,
   TaxAccount,
   TaxpayerCategory,
   TaxpayerSummary,
+  TaxpayerVersion,
+  TaxpayerVersionDetail,
   VerifyIdentityPayload,
   VerifyIdentityResult,
 } from "@/features/taxpayers/types"
@@ -95,6 +98,43 @@ export async function verifyIdentity(
   const res = await apiClient.post<ApiResponse<VerifyIdentityResult>>(
     apiPaths.taxpayers.verify,
     payload
+  )
+  return unwrapApiPayload(res.data)
+}
+
+/** A taxpayer's status changes, newest first. */
+export async function fetchStatusHistory(
+  id: string,
+  page: number,
+  size: number
+): Promise<PaginatedListResponse<StatusChange>> {
+  const res = await apiClient.get<PaginatedListResponse<StatusChange>>(
+    apiPaths.taxpayers.statusHistory(id),
+    { params: { page, size } }
+  )
+  return res.data
+}
+
+/** An approved taxpayer's versions of its particulars, newest first. */
+export async function fetchVersions(
+  id: string,
+  page: number,
+  size: number
+): Promise<PaginatedListResponse<TaxpayerVersion>> {
+  const res = await apiClient.get<PaginatedListResponse<TaxpayerVersion>>(
+    apiPaths.taxpayers.history(id),
+    { params: { page, size } }
+  )
+  return res.data
+}
+
+/** One version in full, with its particulars. */
+export async function fetchVersion(
+  id: string,
+  version: number
+): Promise<TaxpayerVersionDetail> {
+  const res = await apiClient.get<ApiResponse<TaxpayerVersionDetail>>(
+    apiPaths.taxpayers.version(id, version)
   )
   return unwrapApiPayload(res.data)
 }

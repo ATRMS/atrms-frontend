@@ -1,4 +1,7 @@
-import type { TaxpayerRecordBase } from "@/features/taxpayers/types"
+import type {
+  ChangeInfoPayload,
+  TaxpayerRecordBase,
+} from "@/features/taxpayers/types"
 
 /**
  * `GET`, `POST` and `PUT` on `/taxpayers/state-agencies` (TASK-F806). The agency's code, name,
@@ -25,4 +28,5 @@ export interface RegisterStateAgencyPayload {
 /** `PUT /taxpayers/state-agencies/{id}`: only the fields sent change; the agency itself never does. */
 export type UpdateStateAgencyTaxpayerPayload = Partial<
   Omit<RegisterStateAgencyPayload, "stateAgencyId">
->
+> &
+  ChangeInfoPayload

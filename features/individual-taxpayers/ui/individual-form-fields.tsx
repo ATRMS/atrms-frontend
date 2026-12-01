@@ -14,6 +14,7 @@ import {
   RegistryCheckResult,
   useRegistryCheck,
 } from "@/features/taxpayers/ui/registry-check"
+import { IdentityLock } from "@/features/taxpayers/ui/change-info-fields"
 import { AsyncCommandSelect } from "@/components/shared/async-command-select"
 import { FormField } from "@/components/shared/form-field"
 import { Button } from "@/components/ui/button"
@@ -49,11 +50,14 @@ export function IndividualFormFields({
   professionLabel,
   employerLabel,
   idPrefix,
+  lockIdentity = false,
 }: {
   control: Control<IndividualFormInput>
   professionLabel?: string
   employerLabel?: string
   idPrefix: string
+  /** An approved taxpayer's names and NIN, for a user without taxpayer:change-identity. */
+  lockIdentity?: boolean
 }) {
   const { data: taxOffices = [], isPending: taxOfficesPending } = useQuery(
     taxOfficesActiveReferenceQueryOptions()
@@ -87,11 +91,13 @@ export function IndividualFormFields({
             control={control}
             name="firstName"
             label="First name"
+            labelAddon={lockIdentity ? <IdentityLock /> : undefined}
             required
             render={({ field, fieldState }) => (
               <Input
                 {...field}
                 autoComplete="given-name"
+                disabled={lockIdentity}
                 aria-invalid={fieldState.invalid}
               />
             )}
@@ -100,10 +106,12 @@ export function IndividualFormFields({
             control={control}
             name="middleName"
             label="Middle name"
+            labelAddon={lockIdentity ? <IdentityLock /> : undefined}
             render={({ field, fieldState }) => (
               <Input
                 {...field}
                 autoComplete="additional-name"
+                disabled={lockIdentity}
                 aria-invalid={fieldState.invalid}
               />
             )}
@@ -112,11 +120,13 @@ export function IndividualFormFields({
             control={control}
             name="lastName"
             label="Last name"
+            labelAddon={lockIdentity ? <IdentityLock /> : undefined}
             required
             render={({ field, fieldState }) => (
               <Input
                 {...field}
                 autoComplete="family-name"
+                disabled={lockIdentity}
                 aria-invalid={fieldState.invalid}
               />
             )}
@@ -197,6 +207,7 @@ export function IndividualFormFields({
             control={control}
             name="nin"
             label="NIN"
+            labelAddon={lockIdentity ? <IdentityLock /> : undefined}
             required
             description="11 digits. Checked with the NIN registry when saved; Check asks it now, with the names and date of birth."
             render={({ field, fieldState }) => (
@@ -207,6 +218,7 @@ export function IndividualFormFields({
                     id={field.name}
                     inputMode="numeric"
                     maxLength={11}
+                    disabled={lockIdentity}
                     aria-invalid={fieldState.invalid}
                   />
                   <InputGroupAddon align="inline-end">

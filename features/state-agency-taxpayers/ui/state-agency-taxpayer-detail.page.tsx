@@ -25,6 +25,12 @@ import { useUpdateStateAgencyTaxpayerMutation } from "@/features/state-agency-ta
 import { canEditTaxpayer } from "@/features/taxpayers/lib/taxpayer-permissions"
 import { AcceptedMatches } from "@/features/taxpayers/ui/accepted-matches"
 import { RegistrationActionBar } from "@/features/taxpayers/ui/registration-action-bar"
+import { editRefusal } from "@/features/taxpayers/lib/change-info"
+import {
+  ChangeInfoFields,
+  useChangeInfo,
+} from "@/features/taxpayers/ui/change-info-fields"
+import { TaxpayerDetailTabs } from "@/features/taxpayers/ui/taxpayer-detail-tabs"
 import { TaxpayerHeader } from "@/features/taxpayers/ui/taxpayer-header"
 import { BackLink } from "@/components/shared/back-link"
 import { ProfileReadOnlyField } from "@/components/shared/profile-read-only-field"
@@ -45,6 +51,8 @@ function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
   const updateMutation = useUpdateStateAgencyTaxpayerMutation(detail.id)
   const [editing, setEditing] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const approved = detail.registrationStatus === "APPROVED"
+  const changeInfo = useChangeInfo(approved)
 
   const form = useForm<StateAgencyFormInput, unknown, StateAgencyFormValues>({
     resolver: zodResolver(stateAgencyFormSchema),
@@ -64,14 +72,27 @@ function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
       notify.info("No changes to save.")
       return
     }
+    const about = changeInfo.payload()
+    if (!about) return
     setFormError(null)
-    updateMutation.mutate(patch, {
-      onSuccess: () => setEditing(false),
-      onError: (error) =>
-        setFormError(
-          applyStateAgencyFormError(normaliseError(error), form.setError)
-        ),
-    })
+    updateMutation.mutate(
+      { ...patch, ...about },
+      {
+        onSuccess: () => setEditing(false),
+        onError: (error) => {
+          const err = normaliseError(error)
+          if (changeInfo.applyServerError(err)) return
+          setFormError(
+            editRefusal(err) ?? applyStateAgencyFormError(err, form.setError)
+          )
+        },
+      }
+    )
+  }
+
+  function startEditing() {
+    changeInfo.reset()
+    setEditing(true)
   }
 
   return (
@@ -90,7 +111,7 @@ function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
         actions={
           // A returned registration's Edit is in the action bar, for its maker only.
           editable && detail.registrationStatus === "APPROVED" && !editing ? (
-            <Button type="button" onClick={() => setEditing(true)}>
+            <Button type="button" onClick={startEditing}>
               Edit
             </Button>
           ) : null
@@ -103,7 +124,7 @@ function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
           taxpayerId={detail.id}
           registrationStatus={detail.registrationStatus}
           instanceId={detail.instanceId}
-          onEdit={() => setEditing(true)}
+          onEdit={startEditing}
         />
       </div>
 
@@ -130,55 +151,66 @@ function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
         </dl>
       </section>
 
-      <section className="mt-8 flex flex-col gap-4">
-        <h2 className="text-lg font-semibold tracking-tight">Registration</h2>
+      <TaxpayerDetailTabs taxpayerId={detail.id} approved={approved}>
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold tracking-tight">Registration</h2>
 
-        {editing ? (
-          <form
-            className="flex max-w-xl flex-col gap-6"
-            onSubmit={form.handleSubmit(save)}
-            noValidate
-          >
-            {formError ? (
-              <Alert variant="destructive">
-                <AlertDescription>{formError}</AlertDescription>
-              </Alert>
-            ) : null}
-            <StateAgencyFormFields control={form.control} withAgency={false} />
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  form.reset(stateAgencyToFormValues(detail))
-                  setFormError(null)
-                  setEditing(false)
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? "Saving…" : "Save changes"}
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <dl className="grid gap-6 md:grid-cols-2">
-            <ProfileReadOnlyField
-              label="LGA of the agency's address"
-              value={lgaName ?? "—"}
-            />
-            <ProfileReadOnlyField
-              label="Tax office"
-              value={<TaxOfficeLookup taxOfficeId={detail.taxOfficeId} />}
-            />
-            <ProfileReadOnlyField
-              label="Preferred language"
-              value={detail.language}
-            />
-          </dl>
-        )}
-      </section>
+          {editing ? (
+            <form
+              className="flex max-w-xl flex-col gap-6"
+              onSubmit={form.handleSubmit(save)}
+              noValidate
+            >
+              {formError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{formError}</AlertDescription>
+                </Alert>
+              ) : null}
+              <StateAgencyFormFields
+                control={form.control}
+                withAgency={false}
+              />
+              {approved ? (
+                <ChangeInfoFields
+                  {...changeInfo.fieldsProps}
+                  idPrefix={`${detail.id}-change`}
+                />
+              ) : null}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    form.reset(stateAgencyToFormValues(detail))
+                    setFormError(null)
+                    setEditing(false)
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={updateMutation.isPending}>
+                  {updateMutation.isPending ? "Saving…" : "Save changes"}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <dl className="grid gap-6 md:grid-cols-2">
+              <ProfileReadOnlyField
+                label="LGA of the agency's address"
+                value={lgaName ?? "—"}
+              />
+              <ProfileReadOnlyField
+                label="Tax office"
+                value={<TaxOfficeLookup taxOfficeId={detail.taxOfficeId} />}
+              />
+              <ProfileReadOnlyField
+                label="Preferred language"
+                value={detail.language}
+              />
+            </dl>
+          )}
+        </section>
+      </TaxpayerDetailTabs>
     </>
   )
 }

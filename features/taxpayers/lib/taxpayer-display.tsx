@@ -23,6 +23,11 @@ export function taxpayerHref(row: {
   }
 }
 
+/** Opens a taxpayer by its Tax ID, through the lookup (TASK-F812). */
+export function taxIdHref(taxId: string): string {
+  return `/admin/taxpayers/tax-id/${encodeURIComponent(taxId)}`
+}
+
 /** Opens any taxpayer by its id, whatever its category (inbox rows, lookups). */
 export function openTaxpayerHref(id: string): string {
   return `/admin/taxpayers/open/${encodeURIComponent(id)}`

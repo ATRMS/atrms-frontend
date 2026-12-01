@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
+import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 
@@ -33,6 +34,7 @@ import type {
 import { IndividualFormFields } from "@/features/individual-taxpayers/ui/individual-form-fields"
 import { useUpdateIndividualTaxpayerMutation } from "@/features/individual-taxpayers/usecases/update-individual-taxpayer.usecase"
 import { employerLabel } from "@/features/taxpayers/lib/employer-select"
+import { taxIdHref } from "@/features/taxpayers/lib/taxpayer-display"
 import { canEditTaxpayer } from "@/features/taxpayers/lib/taxpayer-permissions"
 import { registryUnavailable } from "@/features/taxpayers/lib/taxpayer-errors"
 import {
@@ -202,7 +204,7 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
                 lockIdentity={lockIdentity}
                 idPrefix="individual-detail"
                 professionLabel={professionLabel}
-                employerLabel={employerLabel(detail.employer)}
+                employer={detail.employer}
               />
               {approved ? (
                 <ChangeInfoFields
@@ -293,7 +295,18 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
               />
               <ProfileReadOnlyField
                 label="Employer"
-                value={employerLabel(detail.employer) ?? "—"}
+                value={
+                  detail.employer ? (
+                    <Link
+                      href={taxIdHref(detail.employer.taxId)}
+                      className="text-primary underline-offset-4 hover:underline"
+                    >
+                      {employerLabel(detail.employer)}
+                    </Link>
+                  ) : (
+                    "—"
+                  )
+                }
               />
               <ProfileReadOnlyField
                 label="Annual income"

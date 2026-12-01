@@ -472,6 +472,34 @@
       }
     },
     {
+      "id": "taxpayers.employees",
+      "parent": "taxpayers",
+      "title": "Choose an employer, and see a company's employees",
+      "steps": [
+        "Sign in at /login as a Registration Officer and open an approved individual's profile; press Edit.",
+        "Open Employer and look at what it offers; choose a company and save.",
+        "Press Edit again and choose a State Agency instead; save, then press the employer's name on the profile.",
+        "On the employer's page, open the Employees tab and press the employee's Tax ID.",
+        "Back on the individual, press Edit, then No employer, and save."
+      ],
+      "expect": "Employer offers only approved, active companies and State Agencies (\"Name — Tax ID\"), never individuals, registrations awaiting approval or dormant employers. The chosen employer shows in the box, including after switching to another. The profile shows Employer as \"Name — Tax ID\", a link that opens the employer. Its Employees tab lists the individual with Tax ID (a link), Name and Since (the date the change took effect). No employer removes the link: the profile shows \"—\" and the employer's tab says \"No approved individuals name this employer.\" Each change is a version in the Particulars history (\"Employer\").",
+      "open": "/admin/taxpayers/individuals",
+      "tests": ["__tests__/employer-select.test.ts"],
+      "watch": [
+        "features/taxpayers/lib/employer-select.ts",
+        "features/taxpayers/ui/employees.tsx",
+        "features/taxpayers/ui/taxpayer-detail-tabs.tsx",
+        "features/taxpayers/ui/open-taxpayer.page.tsx",
+        "features/individual-taxpayers/ui/individual-form-fields.tsx",
+        "features/individual-taxpayers/ui/individual-taxpayer-detail.page.tsx",
+        "app/(dashboard)/admin/taxpayers/tax-id/[taxId]/page.tsx"
+      ],
+      "added": {
+        "pr": 9,
+        "on": "2026-12-01"
+      }
+    },
+    {
       "id": "masterdata",
       "title": "Master data"
     },

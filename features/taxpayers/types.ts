@@ -129,3 +129,11 @@ export interface ChangeInfoPayload {
   reportedOn?: string
   remarks?: string
 }
+
+/** `GET /taxpayers/{taxId}/employees`: an approved individual whose employer this is (TASK-F812). */
+export interface Employee {
+  taxId: string
+  name: string
+  /** The effective date of the change that linked them, or their approval date. */
+  since: string
+}

@@ -7,7 +7,10 @@ import { getLanguages } from "@/features/authentication/actions/session.actions"
 import type { IndividualFormInput } from "@/features/individual-taxpayers/schemas"
 import { DobPicker } from "@/features/individual-taxpayers/ui/dob-picker"
 import { loadActiveProfessionsAsyncOptions } from "@/features/professions/lib/async-command-select-options"
-import { loadEmployerOptions } from "@/features/taxpayers/lib/employer-select"
+import {
+  employerLabel,
+  loadEmployerOptions,
+} from "@/features/taxpayers/lib/employer-select"
 import { ninCheckRequest } from "@/features/taxpayers/lib/registry-check"
 import {
   RegistryCheckButton,
@@ -43,18 +46,19 @@ const DEFAULT_LANGUAGE = "__default__"
 
 /**
  * Every field of an individual's particulars (TASK-F804), shared by the register sheet and the
- * edit form. `professionLabel` and `employerLabel` name the current choice before the options load.
+ * edit form. `professionLabel` and `employer` name the current choice before the options load; the
+ * saved employer keeps its name even when it is no longer active (TASK-F812).
  */
 export function IndividualFormFields({
   control,
   professionLabel,
-  employerLabel,
+  employer,
   idPrefix,
   lockIdentity = false,
 }: {
   control: Control<IndividualFormInput>
   professionLabel?: string
-  employerLabel?: string
+  employer?: { taxId: string; name: string } | null
   idPrefix: string
   /** An approved taxpayer's names and NIN, for a user without taxpayer:change-identity. */
   lockIdentity?: boolean
@@ -442,7 +446,12 @@ export function IndividualFormFields({
                     "employer-select",
                   ]}
                   loadOptions={loadEmployerOptions}
-                  displayLabel={field.value ? employerLabel : undefined}
+                  // The saved employer's name, only while it is still the one chosen.
+                  displayLabel={
+                    employer && field.value === employer.taxId
+                      ? employerLabel(employer)
+                      : undefined
+                  }
                   aria-invalid={fieldState.invalid}
                 />
               </div>

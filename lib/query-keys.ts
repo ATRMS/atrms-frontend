@@ -89,22 +89,26 @@ export const queryKeys = {
 
   taxpayers: {
     all: ["taxpayers"] as const,
-    tinRequestsRoot: () =>
-      [...queryKeys.taxpayers.all, "tin-requests"] as const,
-    tinRequestsLists: () =>
-      [...queryKeys.taxpayers.tinRequestsRoot(), "list"] as const,
-    individualsLists: () =>
-      [...queryKeys.taxpayers.all, "individuals", "list"] as const,
-    corporatesLists: () =>
-      [...queryKeys.taxpayers.all, "corporates", "list"] as const,
-    unifiedLists: () =>
-      [...queryKeys.taxpayers.all, "unified", "list"] as const,
-    taxpayerLookup: (tin: string) =>
-      [...queryKeys.taxpayers.all, "lookup", tin] as const,
-    taxpayerDetail: (id: string) =>
-      [...queryKeys.taxpayers.all, "detail", id] as const,
-    corporateTaxpayerDetail: (id: string) =>
-      [...queryKeys.taxpayers.all, "corporate", "detail", id] as const,
+    /** Every taxpayer list, all categories; invalidate after any taxpayer write. */
+    lists: () => [...queryKeys.taxpayers.all, "list"] as const,
+    lookup: (taxId: string) =>
+      [...queryKeys.taxpayers.all, "lookup", taxId] as const,
+    /** Prefix for everything about one taxpayer. */
+    detail: (id: string) => [...queryKeys.taxpayers.all, "detail", id] as const,
+    record: (id: string) =>
+      [...queryKeys.taxpayers.detail(id), "record"] as const,
+    summary: (id: string) =>
+      [...queryKeys.taxpayers.detail(id), "summary"] as const,
+    statusHistory: (id: string) =>
+      [...queryKeys.taxpayers.detail(id), "status-history"] as const,
+    taxAccount: (id: string) =>
+      [...queryKeys.taxpayers.detail(id), "tax-account"] as const,
+    duplicateOverrides: (id: string) =>
+      [...queryKeys.taxpayers.detail(id), "duplicate-overrides"] as const,
+    history: (id: string) =>
+      [...queryKeys.taxpayers.detail(id), "history"] as const,
+    employees: (taxId: string) =>
+      [...queryKeys.taxpayers.all, "employees", taxId] as const,
   },
 
   system: {

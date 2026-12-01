@@ -21,9 +21,10 @@ export const PermissionCodes = {
 
   systemRead: "system:read",
   systemWrite: "system:write",
-  taxpayerApproveTin: "taxpayer:approve-tin",
+  taxpayerApproveRegistration: "taxpayer:approve-registration",
+  taxpayerChangeIdentity: "taxpayer:change-identity",
+  taxpayerChangeStatus: "taxpayer:change-status",
   taxpayerCreate: "taxpayer:create",
-  taxpayerDelete: "taxpayer:delete",
   taxpayerRead: "taxpayer:read",
   taxpayerUpdate: "taxpayer:update",
 

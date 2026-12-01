@@ -1,129 +1,103 @@
-import { differenceInCalendarDays, isValid, parse } from "date-fns"
+import { isValid, parse } from "date-fns"
 import { z } from "zod"
 
-import type { CorporateCompanyType } from "@/features/corporate-taxpayers/types"
-
-export const CORPORATE_COMPANY_TYPES = [
-  "LIMITED_LIABILITY",
-  "PUBLIC_LIMITED_COMPANY",
-  "PARTNERSHIP",
-  "SOLE_PROPRIETORSHIP",
-  "NGO",
-  "GOVERNMENT",
-] as const satisfies readonly CorporateCompanyType[]
-
-const turnoverString = z
+const decimalAmount = /^\d+(\.\d{1,2})?$/
+const isoDate = (v: string) => !v || isValid(parse(v, "yyyy-MM-dd", new Date()))
+const optionalEmail = z
   .string()
   .trim()
-  .transform((s) => s.replace(/,/g, ""))
-  .refine((s) => s.length > 0, "Annual turnover is required")
-  .refine((s) => {
-    const n = Number(s)
-    return Number.isFinite(n) && n >= 0
-  }, "Annual turnover must be zero or positive")
+  .refine(
+    (v) => !v || z.string().email().safeParse(v).success,
+    "Enter a valid email"
+  )
 
-const optionalEmployeeCountString = z
-  .string()
-  .trim()
-  .optional()
-  .default("")
-  .superRefine((val, ctx) => {
-    if (!val) return
-    if (!/^\d+$/.test(val)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Employee count must be a whole number",
-      })
-    }
-  })
+export const directorSchema = z.object({
+  fullName: z.string().trim().min(1, "Full name is required"),
+  position: z.string().trim().min(1, "Position is required"),
+  nin: z
+    .string()
+    .trim()
+    .refine(
+      (v) => !v || /^[0-9]{11}$/.test(v),
+      "NIN must be exactly 11 digits"
+    ),
+  phone: z.string().trim(),
+  email: optionalEmail,
+  appointedOn: z.string().trim().refine(isoDate, "Invalid date"),
+})
 
-export const registerCorporateFormSchema = z
-  .object({
-    tin: z.string().trim().min(1, "TIN is required"),
-    taxOfficeId: z.string().uuid("Select a tax office"),
-    companyName: z.string().trim().min(1, "Company name is required"),
-    regNumber: z.string().trim().min(1, "CAC registration number is required"),
-    dateOfIncorporation: z
-      .string()
-      .trim()
-      .min(1, "Date of incorporation is required")
-      .refine((v) => {
-        const d = parse(v, "yyyy-MM-dd", new Date())
-        return isValid(d)
-      }, "Invalid date"),
-    companyType: z.enum(CORPORATE_COMPANY_TYPES),
-    businessLineId: z.string().uuid("Select a business line"),
-    phone: z.string().trim().min(1, "Phone is required"),
-    email: z.string().trim().email("Valid email required"),
-    registeredAddress: z
-      .string()
-      .trim()
-      .min(1, "Registered address is required"),
-    operatingAddress: z.string().trim().min(1, "Operating address is required"),
-    annualTurnover: turnoverString,
-    employeeCount: optionalEmployeeCountString,
-  })
-  .superRefine((data, ctx) => {
-    const inc = parse(data.dateOfIncorporation, "yyyy-MM-dd", new Date())
-    if (!isValid(inc)) return
-    if (differenceInCalendarDays(inc, new Date()) > 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Date of incorporation cannot be in the future",
-        path: ["dateOfIncorporation"],
-      })
-    }
-  })
+/** A corporate's particulars (TASK-F805); the same rules for a registration and an edit. */
+export const corporateFormSchema = z.object({
+  taxOfficeId: z.string().uuid("Select a tax office"),
+  lgaId: z.string().uuid("Select the LGA of the registered address"),
+  language: z.string().trim(),
+  companyName: z.string().trim().min(1, "Company name is required"),
+  cacNumber: z.string().trim().min(1, "CAC number is required"),
+  businessRegistrationNumber: z.string().trim(),
+  dateOfIncorporation: z.string().trim().refine(isoDate, "Invalid date"),
+  companyType: z.enum([
+    "",
+    "LLC",
+    "PLC",
+    "PARTNERSHIP",
+    "SOLE_PROPRIETORSHIP",
+    "NGO",
+    "GOVERNMENT",
+  ]),
+  businessLineId: z.string().uuid("Select a business line"),
+  phone: z.string().trim(),
+  email: optionalEmail,
+  registeredAddress: z.string().trim().min(1, "Registered address is required"),
+  operatingAddress: z.string().trim(),
+  contactName: z.string().trim().min(1, "Contact person is required"),
+  contactPhone: z.string().trim().min(1, "Contact phone is required"),
+  contactEmail: optionalEmail,
+  annualTurnover: z
+    .string()
+    .trim()
+    .transform((s) => s.replace(/,/g, ""))
+    .refine(
+      (s) => !s || decimalAmount.test(s),
+      "Enter an amount such as 50000000.00"
+    ),
+  employeeCount: z
+    .string()
+    .trim()
+    .refine((s) => !s || /^\d+$/.test(s), "A whole number"),
+  directors: z.array(directorSchema).min(1, "Add at least one director"),
+})
 
-export type RegisterCorporateFormInput = z.input<
-  typeof registerCorporateFormSchema
->
+export type CorporateFormInput = z.input<typeof corporateFormSchema>
+export type CorporateFormValues = z.infer<typeof corporateFormSchema>
+export type DirectorFormValues = z.infer<typeof directorSchema>
 
-export type RegisterCorporateFormValues = z.infer<
-  typeof registerCorporateFormSchema
->
+export const emptyDirector: DirectorFormValues = {
+  fullName: "",
+  position: "",
+  nin: "",
+  phone: "",
+  email: "",
+  appointedOn: "",
+}
 
-export const corporateProfileEditSchema = z
-  .object({
-    companyName: z.string().trim().min(1, "Company name is required"),
-    regNumber: z.string().trim().min(1, "CAC registration number is required"),
-    dateOfIncorporation: z
-      .string()
-      .trim()
-      .min(1, "Date of incorporation is required")
-      .refine((v) => {
-        const d = parse(v, "yyyy-MM-dd", new Date())
-        return isValid(d)
-      }, "Invalid date"),
-    companyType: z.enum(CORPORATE_COMPANY_TYPES),
-    businessLineId: z.uuid("Select a business line"),
-    taxOfficeId: z.uuid("Select a tax office"),
-    phone: z.string().trim().min(1, "Phone is required"),
-    email: z.email("Valid email required").trim(),
-    registeredAddress: z
-      .string()
-      .trim()
-      .min(1, "Registered address is required"),
-    operatingAddress: z.string().trim().min(1, "Operating address is required"),
-    annualTurnover: turnoverString,
-    employeeCount: optionalEmployeeCountString,
-  })
-  .superRefine((data, ctx) => {
-    const inc = parse(data.dateOfIncorporation, "yyyy-MM-dd", new Date())
-    if (!isValid(inc)) return
-    if (differenceInCalendarDays(inc, new Date()) > 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Date of incorporation cannot be in the future",
-        path: ["dateOfIncorporation"],
-      })
-    }
-  })
-
-export type CorporateProfileEditFormValues = z.input<
-  typeof corporateProfileEditSchema
->
-
-export type CorporateProfileEditParsed = z.infer<
-  typeof corporateProfileEditSchema
->
+export const emptyCorporateForm: CorporateFormInput = {
+  taxOfficeId: "",
+  lgaId: "",
+  language: "",
+  companyName: "",
+  cacNumber: "",
+  businessRegistrationNumber: "",
+  dateOfIncorporation: "",
+  companyType: "",
+  businessLineId: "",
+  phone: "",
+  email: "",
+  registeredAddress: "",
+  operatingAddress: "",
+  contactName: "",
+  contactPhone: "",
+  contactEmail: "",
+  annualTurnover: "",
+  employeeCount: "",
+  directors: [emptyDirector],
+}

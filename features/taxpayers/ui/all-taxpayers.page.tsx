@@ -4,11 +4,12 @@ import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
-import { fetchAllTaxpayersList } from "@/features/taxpayers/api/taxpayers-registry-api"
+import { fetchTaxpayers } from "@/features/taxpayers/api/taxpayers-api"
+import { taxpayerColumns } from "@/features/taxpayers/columns/taxpayer-columns"
 import {
-  allTaxpayersColumns,
-  taxpayerRegistryProfileHref,
-} from "@/features/taxpayers/columns/all-taxpayers.columns"
+  TAXPAYER_STATUS_FILTER_OPTIONS,
+  taxpayerHref,
+} from "@/features/taxpayers/lib/taxpayer-display"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
@@ -19,14 +20,16 @@ import {
 import { queryKeys } from "@/lib/query-keys"
 import { taxOfficesActiveReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 
-const STATUS_FILTER_OPTIONS = [
-  { value: "__all__", label: "All statuses" },
-  { value: "ACTIVE", label: "Active" },
-  { value: "INACTIVE", label: "Inactive" },
-  { value: "BLACKLISTED", label: "Blacklisted" },
-  { value: "DECEASED", label: "Deceased" },
+const CATEGORY_FILTER_OPTIONS = [
+  { value: "__all__", label: "All categories" },
+  { value: "INDIVIDUAL", label: "Individual" },
+  { value: "CORPORATE", label: "Corporate" },
+  { value: "STATE_AGENCY", label: "State Agency" },
 ] as const
 
+const columns = taxpayerColumns({ withCategory: true })
+
+/** Approved taxpayers of every category (registrations awaiting approval are on their own tab). */
 export function AllTaxpayersPage() {
   const { data: activeTaxOffices = [] } = useQuery(
     taxOfficesActiveReferenceQueryOptions()
@@ -36,7 +39,16 @@ export function AllTaxpayersPage() {
     () => [
       {
         type: "search",
-        placeholder: "Search by TIN, name, or phone…",
+        placeholder: "Search by Tax ID, name or phone…",
+      },
+      {
+        type: "select",
+        paramKey: "category",
+        label: "Category",
+        placeholder: "Category",
+        widthClass: "w-[170px]",
+        emptyValue: "__all__",
+        options: [...CATEGORY_FILTER_OPTIONS],
       },
       {
         type: "select",
@@ -45,7 +57,7 @@ export function AllTaxpayersPage() {
         placeholder: "Status",
         widthClass: "w-[160px]",
         emptyValue: "__all__",
-        options: [...STATUS_FILTER_OPTIONS],
+        options: [...TAXPAYER_STATUS_FILTER_OPTIONS],
       },
       {
         type: "select",
@@ -76,16 +88,16 @@ export function AllTaxpayersPage() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="All taxpayers"
-          description="Search and open individual or corporate profiles from one list."
+          description="Approved individuals, corporates and State Agencies in one list."
         />
 
         <DataTable
-          columns={allTaxpayersColumns}
-          queryKey={queryKeys.taxpayers.unifiedLists()}
-          queryFn={fetchAllTaxpayersList}
+          columns={columns}
+          queryKey={[...queryKeys.taxpayers.lists(), "all"]}
+          queryFn={fetchTaxpayers}
           filters={filters}
           emptyMessage="No taxpayers match your filters."
-          getRowHref={taxpayerRegistryProfileHref}
+          getRowHref={taxpayerHref}
         />
       </div>
     </PermissionGate>

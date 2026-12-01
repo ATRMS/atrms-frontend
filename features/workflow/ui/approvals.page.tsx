@@ -9,11 +9,13 @@ import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
+import { openTaxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
 import { fetchWorkflowInbox } from "@/features/workflow/api/workflow-api"
 import type { InboxItem } from "@/features/workflow/types"
 import { queryKeys } from "@/lib/query-keys"
 
-function inboxHref(item: InboxItem): string | null {
+export function inboxHref(item: InboxItem): string | null {
+  if (item.entityType === "TAXPAYER") return openTaxpayerHref(item.entityId)
   const match = item.entityReference.match(/^(.*) v(\d+)$/)
   const code = match?.[1] ?? item.entityReference
   const version = match?.[2] ?? ""
@@ -85,7 +87,7 @@ export function ApprovalsPage() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Approvals awaiting me"
-          description="Review master-data proposals that require your action."
+          description="Review proposals and registrations that need your action."
         />
         <DataTable
           columns={columns}

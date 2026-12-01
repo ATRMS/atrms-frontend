@@ -36,6 +36,12 @@ import {
   useDuplicateDialog,
 } from "@/features/taxpayers/ui/duplicate-matches-dialog"
 import { RegistryUnavailableAlert } from "@/features/taxpayers/ui/registry-check"
+import { editRefusal } from "@/features/taxpayers/lib/change-info"
+import {
+  ChangeInfoFields,
+  useChangeInfo,
+} from "@/features/taxpayers/ui/change-info-fields"
+import { TaxpayerDetailTabs } from "@/features/taxpayers/ui/taxpayer-detail-tabs"
 import { TaxpayerHeader } from "@/features/taxpayers/ui/taxpayer-header"
 import { AcceptedMatches } from "@/features/taxpayers/ui/accepted-matches"
 import { RegistrationActionBar } from "@/features/taxpayers/ui/registration-action-bar"
@@ -64,6 +70,9 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
   const [formError, setFormError] = useState<string | null>(null)
   const [registryDown, setRegistryDown] = useState(false)
   const duplicates = useDuplicateDialog()
+  const approved = detail.registrationStatus === "APPROVED"
+  const changeInfo = useChangeInfo(approved)
+  const lockIdentity = approved && !can(PermissionCodes.taxpayerChangeIdentity)
 
   const form = useForm<CorporateFormInput, unknown, CorporateFormValues>({
     resolver: zodResolver(corporateFormSchema),
@@ -88,7 +97,14 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
       notify.info("No changes to save.")
       return
     }
-    send(patch)
+    const about = changeInfo.payload()
+    if (!about) return
+    send({ ...patch, ...about })
+  }
+
+  function startEditing() {
+    changeInfo.reset()
+    setEditing(true)
   }
 
   /** Saves the edit; a duplicate opens the dialog, which can save it again with a reason. */
@@ -105,6 +121,12 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
         const resend = (reason: string) =>
           send({ ...patch, duplicateOverride: { reason } })
         if (duplicates.handleError(err, resend)) return
+        if (changeInfo.applyServerError(err)) return
+        const refusal = editRefusal(err)
+        if (refusal) {
+          setFormError(refusal)
+          return
+        }
         setRegistryDown(registryUnavailable(err))
         setFormError(applyCorporateFormError(err, form.setError))
       },
@@ -127,7 +149,7 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
         actions={
           // A returned registration's Edit is in the action bar, for its maker only.
           editable && detail.registrationStatus === "APPROVED" && !editing ? (
-            <Button type="button" onClick={() => setEditing(true)}>
+            <Button type="button" onClick={startEditing}>
               Edit
             </Button>
           ) : null
@@ -140,7 +162,7 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
           taxpayerId={detail.id}
           registrationStatus={detail.registrationStatus}
           instanceId={detail.instanceId}
-          onEdit={() => setEditing(true)}
+          onEdit={startEditing}
           acceptMatches={(reason) =>
             updateCorporateTaxpayer(detail.id, {
               duplicateOverride: { reason },
@@ -149,157 +171,168 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
         />
       </div>
 
-      <section className="mt-8 flex flex-col gap-4">
-        <h2 className="text-lg font-semibold tracking-tight">Particulars</h2>
+      <TaxpayerDetailTabs taxpayerId={detail.id} approved={approved}>
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold tracking-tight">Particulars</h2>
 
-        {editing ? (
-          <form
-            className="flex flex-col gap-8"
-            onSubmit={form.handleSubmit(save)}
-            noValidate
-          >
-            {formError ? (
-              <Alert variant="destructive">
-                <AlertDescription>{formError}</AlertDescription>
-              </Alert>
-            ) : null}
-            {registryDown ? (
-              <RegistryUnavailableAlert pending={updateMutation.isPending} />
-            ) : null}
-            <CorporateFormFields
-              control={form.control}
-              idPrefix="corporate-detail"
-              businessLineLabel={businessLineLabel}
-              directorsError={
-                form.formState.errors.directors?.root?.message ??
-                form.formState.errors.directors?.message
-              }
-            />
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  form.reset(corporateToFormValues(detail))
-                  setFormError(null)
-                  setRegistryDown(false)
-                  setEditing(false)
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? "Saving…" : "Save changes"}
-              </Button>
+          {editing ? (
+            <form
+              className="flex flex-col gap-8"
+              onSubmit={form.handleSubmit(save)}
+              noValidate
+            >
+              {formError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{formError}</AlertDescription>
+                </Alert>
+              ) : null}
+              {registryDown ? (
+                <RegistryUnavailableAlert pending={updateMutation.isPending} />
+              ) : null}
+              <CorporateFormFields
+                control={form.control}
+                lockIdentity={lockIdentity}
+                idPrefix="corporate-detail"
+                businessLineLabel={businessLineLabel}
+                directorsError={
+                  form.formState.errors.directors?.root?.message ??
+                  form.formState.errors.directors?.message
+                }
+              />
+              {approved ? (
+                <ChangeInfoFields
+                  {...changeInfo.fieldsProps}
+                  idPrefix={`${detail.id}-change`}
+                />
+              ) : null}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    form.reset(corporateToFormValues(detail))
+                    setFormError(null)
+                    setRegistryDown(false)
+                    setEditing(false)
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={updateMutation.isPending}>
+                  {updateMutation.isPending ? "Saving…" : "Save changes"}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex flex-col gap-8">
+              <dl className="grid gap-6 md:grid-cols-2">
+                <ProfileReadOnlyField
+                  label="Company name"
+                  value={detail.companyName}
+                />
+                <ProfileReadOnlyField
+                  label="CAC number"
+                  value={detail.cacNumber || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Business registration number"
+                  value={detail.businessRegistrationNumber || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Company type"
+                  value={companyTypeLabel(detail.companyType)}
+                />
+                <ProfileReadOnlyField
+                  label="Date of incorporation"
+                  value={detail.dateOfIncorporation || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Business line"
+                  value={businessLineLabel ?? "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Annual turnover"
+                  value={formatNaira(detail.annualTurnover)}
+                />
+                <ProfileReadOnlyField
+                  label="Number of employees"
+                  value={
+                    detail.employeeCount == null
+                      ? "—"
+                      : String(detail.employeeCount)
+                  }
+                />
+                <ProfileReadOnlyField
+                  label="Registered address"
+                  value={
+                    <span className="whitespace-pre-wrap">
+                      {detail.registeredAddress || "—"}
+                    </span>
+                  }
+                />
+                <ProfileReadOnlyField
+                  label="LGA of the registered address"
+                  value={lgaName ?? "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Operating address"
+                  value={
+                    <span className="whitespace-pre-wrap">
+                      {detail.operatingAddress || "—"}
+                    </span>
+                  }
+                />
+                <ProfileReadOnlyField
+                  label="Company phone"
+                  value={detail.phone || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Company email"
+                  value={detail.email || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Contact person"
+                  value={detail.contactName || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Contact phone"
+                  value={detail.contactPhone || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Contact email"
+                  value={detail.contactEmail || "—"}
+                />
+                <ProfileReadOnlyField
+                  label="Tax office"
+                  value={<TaxOfficeLookup taxOfficeId={detail.taxOfficeId} />}
+                />
+                <ProfileReadOnlyField
+                  label="Preferred language"
+                  value={detail.language}
+                />
+              </dl>
+              <div className="flex flex-col gap-3">
+                <h3 className="text-sm font-semibold">Directors</h3>
+                {detail.directors.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    None recorded.
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {detail.directors.map((d) => (
+                      <li key={d.id ?? d.fullName} className="text-sm">
+                        <span className="font-medium">{d.fullName}</span>,{" "}
+                        {d.position}
+                        {d.appointedOn ? ` (since ${d.appointedOn})` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
-          </form>
-        ) : (
-          <div className="flex flex-col gap-8">
-            <dl className="grid gap-6 md:grid-cols-2">
-              <ProfileReadOnlyField
-                label="Company name"
-                value={detail.companyName}
-              />
-              <ProfileReadOnlyField
-                label="CAC number"
-                value={detail.cacNumber || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Business registration number"
-                value={detail.businessRegistrationNumber || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Company type"
-                value={companyTypeLabel(detail.companyType)}
-              />
-              <ProfileReadOnlyField
-                label="Date of incorporation"
-                value={detail.dateOfIncorporation || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Business line"
-                value={businessLineLabel ?? "—"}
-              />
-              <ProfileReadOnlyField
-                label="Annual turnover"
-                value={formatNaira(detail.annualTurnover)}
-              />
-              <ProfileReadOnlyField
-                label="Number of employees"
-                value={
-                  detail.employeeCount == null
-                    ? "—"
-                    : String(detail.employeeCount)
-                }
-              />
-              <ProfileReadOnlyField
-                label="Registered address"
-                value={
-                  <span className="whitespace-pre-wrap">
-                    {detail.registeredAddress || "—"}
-                  </span>
-                }
-              />
-              <ProfileReadOnlyField
-                label="LGA of the registered address"
-                value={lgaName ?? "—"}
-              />
-              <ProfileReadOnlyField
-                label="Operating address"
-                value={
-                  <span className="whitespace-pre-wrap">
-                    {detail.operatingAddress || "—"}
-                  </span>
-                }
-              />
-              <ProfileReadOnlyField
-                label="Company phone"
-                value={detail.phone || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Company email"
-                value={detail.email || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Contact person"
-                value={detail.contactName || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Contact phone"
-                value={detail.contactPhone || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Contact email"
-                value={detail.contactEmail || "—"}
-              />
-              <ProfileReadOnlyField
-                label="Tax office"
-                value={<TaxOfficeLookup taxOfficeId={detail.taxOfficeId} />}
-              />
-              <ProfileReadOnlyField
-                label="Preferred language"
-                value={detail.language}
-              />
-            </dl>
-            <div className="flex flex-col gap-3">
-              <h3 className="text-sm font-semibold">Directors</h3>
-              {detail.directors.length === 0 ? (
-                <p className="text-sm text-muted-foreground">None recorded.</p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {detail.directors.map((d) => (
-                    <li key={d.id ?? d.fullName} className="text-sm">
-                      <span className="font-medium">{d.fullName}</span>,{" "}
-                      {d.position}
-                      {d.appointedOn ? ` (since ${d.appointedOn})` : ""}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      </TaxpayerDetailTabs>
       <DuplicateMatchesDialog
         {...duplicates.dialogProps}
         pending={updateMutation.isPending}

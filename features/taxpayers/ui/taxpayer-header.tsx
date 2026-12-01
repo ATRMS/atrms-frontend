@@ -116,7 +116,7 @@ export function TaxpayerHeader({
       <div className="flex flex-wrap gap-2">
         {actions}
         {registrationStatus === "APPROVED" ? (
-          <StatusActions taxpayerId={taxpayerId} status={status} />
+          <StatusActions taxpayerId={taxpayerId} name={name} status={status} />
         ) : null}
       </div>
     </header>

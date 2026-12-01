@@ -1,4 +1,7 @@
-import type { TaxpayerRecordBase } from "@/features/taxpayers/types"
+import type {
+  ChangeInfoPayload,
+  TaxpayerRecordBase,
+} from "@/features/taxpayers/types"
 
 /** The backend's company types (TASK-F805). */
 export type CorporateCompanyType =
@@ -83,4 +86,5 @@ export interface RegisterCorporatePayload {
  * `PATCH /taxpayers/corporates/{id}`: only the fields sent change. `directors`, when sent,
  * replaces the whole list.
  */
-export type UpdateCorporateTaxpayerPayload = Partial<RegisterCorporatePayload>
+export type UpdateCorporateTaxpayerPayload = Partial<RegisterCorporatePayload> &
+  ChangeInfoPayload

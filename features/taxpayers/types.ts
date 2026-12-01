@@ -89,3 +89,43 @@ export interface DuplicateOverride {
   acceptedBy: string
   acceptedAt: string
 }
+
+/** `GET /taxpayers/{id}/status-history`: one status change, newest first (TASK-F810). */
+export interface StatusChange {
+  id: string
+  fromStatus: TaxpayerStatus
+  toStatus: TaxpayerStatus
+  reason: string
+  effectiveDate: string
+  /** A user ID. */
+  changedBy: string
+  changedAt: string
+}
+
+export type VersionSource = "REGISTRATION" | "OFFICER" | "EMPLOYER_NOTICE"
+
+/** `GET /taxpayers/{id}/history`: one version of an approved taxpayer's particulars (TASK-F811). */
+export interface TaxpayerVersion {
+  version: number
+  changedFields: string[]
+  effectiveFrom: string
+  source: VersionSource
+  reportedOn: string | null
+  lateNotice: boolean
+  remarks: string | null
+  recordedBy: string
+  recordedAt: string
+}
+
+/** `GET /taxpayers/{id}/history/{version}`: the version with its particulars. */
+export interface TaxpayerVersionDetail extends TaxpayerVersion {
+  particulars: Record<string, unknown>
+}
+
+/** Sent with an edit of an approved taxpayer: how the change is versioned (TASK-F811). */
+export interface ChangeInfoPayload {
+  effectiveFrom?: string
+  source?: "OFFICER" | "EMPLOYER_NOTICE"
+  reportedOn?: string
+  remarks?: string
+}

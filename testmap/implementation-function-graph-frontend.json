@@ -419,19 +419,55 @@
       "steps": [
         "Sign in as a Registration Supervisor and open an approved taxpayer's profile.",
         "Press Mark dormant…, give a reason, keep today's date and confirm.",
-        "Press Reactivate… and confirm with a reason; then Deregister…."
+        "Press Reactivate… and confirm with a reason; then Deregister….",
+        "Open the Status history tab."
       ],
-      "expect": "An active taxpayer offers Mark dormant and Deregister; a dormant one Reactivate and Deregister; a deregistered one only Reactivate. A reason is required, and a future date can't be picked. The status badge changes and the reason shows under the name.",
+      "expect": "An active taxpayer offers Mark dormant and Deregister; a dormant one Reactivate and Deregister; a deregistered one only Reactivate. A reason is required, and a future date can't be picked. The status badge changes and the reason shows under the name. Deregister asks \"Deregister {name}? They stop being an active taxpayer from {date}.\" Each change appears at the top of the Status history tab: From, To, Reason, Effective and Recorded. If someone else changed the status first: \"Someone else changed the status. Reloading.\"",
       "open": "/admin/taxpayers",
-      "tests": ["__tests__/taxpayer-forms.test.ts"],
+      "tests": [
+        "__tests__/taxpayer-forms.test.ts",
+        "__tests__/taxpayer-histories.test.ts"
+      ],
       "watch": [
         "features/taxpayers/ui/status-actions.tsx",
         "features/taxpayers/ui/taxpayer-header.tsx",
         "features/taxpayers/api/taxpayer-actions-api.ts",
-        "features/taxpayers/lib/status-actions.ts"
+        "features/taxpayers/lib/status-actions.ts",
+        "features/taxpayers/ui/status-history.tsx",
+        "features/taxpayers/ui/taxpayer-detail-tabs.tsx"
       ],
       "added": {
         "pr": 3,
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "id": "taxpayers.particulars-history",
+      "parent": "taxpayers",
+      "title": "Change an approved taxpayer, and see its versions",
+      "steps": [
+        "Sign in at /login as a Registration Officer and open an approved individual's profile.",
+        "Press Edit: the names and NIN are locked. Change the address, add a remark in About this change, keep today's date and save.",
+        "Open the Particulars history tab and press the newest version.",
+        "Record a change from an employer notice reported 31 days after it took effect, and another at 30 days.",
+        "Sign in as a Registration Supervisor and press Edit on the same profile."
+      ],
+      "expect": "The officer sees a lock beside First, Middle and Last name and NIN (tooltip \"Needs the change-identity permission\"); the supervisor can edit them. About this change offers Took effect on (today, no future date), Reported by (An officer / An employer notice, which asks for the report date) and Remarks. The history lists each version: Version 1 \"Registered\" from Registration, then each change with What changed (the form's labels), Effective, Source, Reported and Remarks. The 31-day notice shows \"Late notice\"; the 30-day one doesn't. A version opens in a side panel with every particular, names in place of IDs, and the changed fields marked. Saving with nothing changed says \"No changes to save.\"",
+      "open": "/admin/taxpayers/individuals",
+      "tests": ["__tests__/taxpayer-histories.test.ts"],
+      "watch": [
+        "features/taxpayers/ui/particulars-history.tsx",
+        "features/taxpayers/ui/change-info-fields.tsx",
+        "features/taxpayers/lib/change-info.ts",
+        "features/taxpayers/lib/particulars.ts",
+        "features/taxpayers/ui/taxpayer-detail-tabs.tsx",
+        "features/individual-taxpayers/ui/individual-taxpayer-detail.page.tsx",
+        "features/corporate-taxpayers/ui/corporate-taxpayer-detail.page.tsx",
+        "features/state-agency-taxpayers/ui/state-agency-taxpayer-detail.page.tsx",
+        "components/shared/form-field.tsx"
+      ],
+      "added": {
+        "pr": 8,
         "on": "2026-12-01"
       }
     },

@@ -302,24 +302,74 @@
       "title": "Approve, return or reject a registration",
       "steps": [
         "Capture an individual as a Registration Officer (see taxpayers.individual).",
+        "Open its profile as that officer.",
         "Sign in as a Registration Supervisor and open Approvals; press Open on the \"Taxpayer registration\" row.",
-        "Press Return…, give remarks and confirm.",
-        "Sign in as the officer again, open the profile, press Edit, change the address and save, then press Submit again.",
+        "Press Return… and try to confirm with no remarks; then give remarks and confirm.",
+        "Sign in as the officer again, open the profile, press Edit in the action bar, change the address and save, then press Submit again.",
         "As the supervisor, open it again and press Approve."
       ],
-      "expect": "The inbox row opens the registration's profile. After the return the officer sees \"Returned for changes\" with the remarks and the buttons Edit, Submit again and Cancel registration. After approval the profile shows the Tax ID, Active, and \"Registered\" with the date, and the taxpayer appears in the Individuals list. The officer never sees Approve on their own registration.",
+      "expect": "The officer sees \"You captured this registration. A Registration Supervisor must approve it.\" and no Approve button. Return stays disabled until remarks are typed. After the return the officer sees \"Returned for changes\" with the remarks and the buttons Edit, Submit again and Cancel registration (one Edit only). Approving shows \"Approved. Tax ID … issued.\"; the profile then shows the Tax ID, Active, \"Registered\" with the date and \"Tax Account: open since\" the date, and the taxpayer appears in the Individuals list. A supervisor of another tax office sees no approval buttons.",
       "open": "/approvals",
       "tests": [
         "__tests__/registration-bar.test.ts"
       ],
       "watch": [
-        "features/taxpayers/ui/registration-action-bar.tsx",
+        "features/taxpayers/api/taxpayers-api.ts",
         "features/taxpayers/lib/registration-bar.ts",
         "features/taxpayers/ui/open-taxpayer.page.tsx",
+        "features/taxpayers/ui/registration-action-bar.tsx",
+        "features/taxpayers/ui/taxpayer-header.tsx",
         "features/workflow/ui/approvals.page.tsx"
       ],
       "added": {
         "pr": 3,
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "id": "taxpayers.registrations",
+      "parent": "taxpayers",
+      "title": "Follow registrations not yet approved",
+      "steps": [
+        "Capture an individual as a Registration Officer.",
+        "Open Taxpayers → Registrations.",
+        "Change Registration to Returned, then Rejected, then Cancelled.",
+        "Have a supervisor approve the registration, then open Registrations again."
+      ],
+      "expect": "Registrations opens on \"Awaiting approval\" and lists the capture with its category, tax office and \"Awaiting approval\"; a row opens its profile. Each status shows only registrations in it. Once approved it leaves the list and appears in its category's list with its Tax ID.",
+      "open": "/admin/taxpayers/registrations",
+      "tests": [],
+      "watch": [
+        "features/taxpayers/ui/registrations.page.tsx",
+        "features/taxpayers/columns/taxpayer-columns.tsx",
+        "features/taxpayers/api/taxpayers-api.ts"
+      ],
+      "added": {
+        "pr": 6,
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "id": "taxpayers.accepted-matches",
+      "parent": "taxpayers",
+      "title": "See the matches an officer accepted",
+      "steps": [
+        "Register an individual with phone 08031234567.",
+        "Register another individual with phone +2348031234567; when the phone match is shown, give a reason of 10 characters or more and register it anyway.",
+        "As a Registration Supervisor, open the second registration."
+      ],
+      "expect": "Above the approval buttons: \"Accepted matches\", with \"Phone matches\" the other registration (a link that opens it), when it was accepted, and the reason. A taxpayer with no accepted match shows nothing there.",
+      "open": "/admin/taxpayers/registrations",
+      "tests": [
+        "__tests__/registration-bar.test.ts"
+      ],
+      "watch": [
+        "features/taxpayers/ui/accepted-matches.tsx",
+        "features/taxpayers/lib/taxpayer-errors.ts"
+      ],
+      "note": "Until the duplicate dialog (TASK-F808) is built, the override is sent through the API; the dialog comes in the next PR.",
+      "added": {
+        "pr": 6,
         "on": "2026-12-01"
       }
     },

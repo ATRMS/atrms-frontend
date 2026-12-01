@@ -2,10 +2,29 @@ import { describe, expect, it } from "vitest"
 
 import {
   latestReturnRemarks,
+  registrationActionError,
+  registrationActionSuccess,
   registrationBarMode,
   registrationMaker,
 } from "@/features/taxpayers/lib/registration-bar"
+import { duplicateFieldTitle } from "@/features/taxpayers/lib/taxpayer-errors"
 import type { WorkflowHistoryItem } from "@/features/workflow/types"
+import type { ApiError } from "@/types/api"
+
+function apiError(over: Partial<ApiError>): ApiError {
+  return {
+    status: 403,
+    error: "Forbidden",
+    message: "server words",
+    timestamp: "",
+    path: "",
+    traceId: "",
+    code: null,
+    messageKey: null,
+    fieldErrors: [],
+    ...over,
+  }
+}
 
 function entry(
   actorId: string,
@@ -124,5 +143,74 @@ describe("history helpers", () => {
     expect(registrationMaker(h)).toBe("officer")
     expect(latestReturnRemarks(h)).toBe("Second")
     expect(latestReturnRemarks(submitted)).toBeNull()
+  })
+})
+
+describe("registration action refusals (TASK-F807)", () => {
+  it("hides the bar for a supervisor of another office", () => {
+    expect(
+      registrationActionError(
+        apiError({ code: "WORKFLOW_PERMISSION_REQUIRED" }),
+        "finalize"
+      )
+    ).toEqual({
+      message: "You can't approve registrations for this office.",
+      hideBar: true,
+    })
+  })
+
+  it("tells someone other than the maker that only the maker can resubmit", () => {
+    expect(
+      registrationActionError(
+        apiError({ code: "WORKFLOW_NOT_THE_MAKER" }),
+        "submit"
+      ).message
+    ).toBe("Only the officer who captured this registration can do this.")
+  })
+
+  it("says a registration was already decided", () => {
+    expect(
+      registrationActionError(
+        apiError({ status: 409, messageKey: "taxpayer.registration.not-open" }),
+        "return"
+      )
+    ).toEqual({
+      message: "This registration was already decided.",
+      hideBar: false,
+    })
+  })
+
+  it("explains a duplicate approved first, only on Approve", () => {
+    const err = apiError({ status: 409, messageKey: "error.data.duplicate" })
+    expect(registrationActionError(err, "finalize").message).toBe(
+      "Another registration with the same details was approved first."
+    )
+    expect(registrationActionError(err, "submit").message).toBe("server words")
+  })
+
+  it("shows the server's message for segregation of duties", () => {
+    expect(
+      registrationActionError(
+        apiError({
+          code: "WORKFLOW_SEGREGATION_OF_DUTIES",
+          message: "You captured this; someone else must approve it",
+        }),
+        "finalize"
+      ).message
+    ).toBe("You captured this; someone else must approve it")
+  })
+
+  it("names the issued Tax ID after an approval", () => {
+    expect(registrationActionSuccess("finalize", "PU-AGY-2026-000002-83")).toBe(
+      "Approved. Tax ID PU-AGY-2026-000002-83 issued."
+    )
+    expect(registrationActionSuccess("return", null)).toBe(
+      "Returned to the officer who captured it."
+    )
+  })
+
+  it("titles the matched field for the accepted matches list", () => {
+    expect(duplicateFieldTitle("cacNumber")).toBe("CAC number")
+    expect(duplicateFieldTitle("phone")).toBe("Phone")
   })
 })

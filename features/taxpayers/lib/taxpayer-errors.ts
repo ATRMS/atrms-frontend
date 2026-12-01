@@ -24,6 +24,18 @@ const FIELD_LABEL: Record<DuplicateMatch["field"], string> = {
   email: "email",
 }
 
+const FIELD_TITLE: Record<DuplicateMatch["field"], string> = {
+  nin: "NIN",
+  cacNumber: "CAC number",
+  phone: "Phone",
+  email: "Email",
+}
+
+/** "Matches on" in a list of matches: NIN, CAC number, Phone or Email. */
+export function duplicateFieldTitle(field: DuplicateMatch["field"]): string {
+  return FIELD_TITLE[field] ?? field
+}
+
 /**
  * The matches as one sentence, until the duplicate dialog (TASK-F808) is built:
  * "Matches Ngozi Eze (phone, email; awaiting approval)."

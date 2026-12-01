@@ -12,7 +12,7 @@ import {
 import { extractVariablesFromBody } from "@/features/notification-templates/lib/template-body"
 import type { NotificationChannel } from "@/features/notification-templates/types"
 import { useCreateNotificationTemplateMutation } from "@/features/notification-templates/usecases/create-notification-template.usecase"
-import { getLanguages } from "@/features/authentication/actions/session.actions"
+import { loadLanguages } from "@/features/authentication/lib/auth-errors"
 import { FormField } from "@/components/shared/form-field"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
@@ -57,7 +57,7 @@ export function NotificationTemplateCreateSheet({
   const createMutation = useCreateNotificationTemplateMutation()
   const { data: languages } = useQuery({
     queryKey: queryKeys.languages.all,
-    queryFn: getLanguages,
+    queryFn: loadLanguages,
     staleTime: 5 * 60 * 1000,
   })
 

@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { ApiErrorAlert } from "@/components/shared/api-error-alert"
 import { requestPasswordReset } from "@/features/authentication/actions/session.actions"
+import { forgotPasswordProblem } from "@/features/authentication/lib/auth-errors"
 import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
@@ -20,6 +22,7 @@ import { PreLoginLanguageSelect } from "@/features/authentication/ui/pre-login-l
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -27,9 +30,12 @@ export default function ForgotPasswordPage() {
   })
 
   function onSubmit(values: ForgotPasswordValues) {
+    setProblem(null)
     startTransition(async () => {
-      await requestPasswordReset(values.email).catch(() => undefined)
-      setSent(true)
+      const result = await requestPasswordReset(values.email)
+      const message = result.ok ? null : forgotPasswordProblem(result.error)
+      if (message) setProblem(message)
+      else setSent(true)
     })
   }
 
@@ -55,7 +61,7 @@ export default function ForgotPasswordPage() {
             </AlertDescription>
           </Alert>
         ) : (
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
               <FormField
                 control={form.control}
@@ -72,6 +78,12 @@ export default function ForgotPasswordPage() {
                   />
                 )}
               />
+              {problem ? (
+                <ApiErrorAlert
+                  error={{ message: problem, traceId: "" }}
+                  title="Reset link not sent"
+                />
+              ) : null}
               <Button type="submit" disabled={isPending}>
                 {isPending ? <Spinner data-icon="inline-start" /> : null}
                 Send reset link

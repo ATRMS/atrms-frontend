@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { PlusIcon, TrashIcon } from "lucide-react"
 import { useFieldArray, useWatch, type Control } from "react-hook-form"
 
-import { getLanguages } from "@/features/authentication/actions/session.actions"
+import { loadLanguages } from "@/features/authentication/lib/auth-errors"
 import { loadActiveBusinessLinesAsyncOptions } from "@/features/business-lines/lib/async-command-select-options"
 import { COMPANY_TYPES } from "@/features/corporate-taxpayers/lib/corporate-taxpayer-display"
 import {
@@ -72,7 +72,7 @@ export function CorporateFormFields({
   )
   const { data: languages } = useQuery({
     queryKey: queryKeys.languages.all,
-    queryFn: getLanguages,
+    queryFn: loadLanguages,
     staleTime: 5 * 60 * 1000,
   })
   const [cacNumber, companyName] = useWatch({

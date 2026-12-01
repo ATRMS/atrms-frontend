@@ -5,11 +5,16 @@ import { fetchPublicBrandingOnServer } from "@/features/authority-profile/api/pu
 export default async function LoginRoutePage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>
+  searchParams: Promise<{ next?: string; passwordChanged?: string }>
 }) {
-  const { next } = await searchParams
+  const { next, passwordChanged } = await searchParams
   const branding = await fetchPublicBrandingOnServer()
   return (
-    <LoginPage appName={publicEnv.appName} next={next} branding={branding} />
+    <LoginPage
+      appName={publicEnv.appName}
+      next={next}
+      branding={branding}
+      passwordChanged={passwordChanged === "1"}
+    />
   )
 }

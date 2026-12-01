@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { useTransition } from "react"
+import { toast } from "sonner"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -28,10 +29,8 @@ import {
   LanguagesIcon,
   LogOutIcon,
 } from "lucide-react"
-import {
-  getLanguages,
-  updateLanguage,
-} from "@/features/authentication/actions/session.actions"
+import { updateLanguage } from "@/features/authentication/actions/session.actions"
+import { loadLanguages } from "@/features/authentication/lib/auth-errors"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -50,7 +49,7 @@ export function NavUser({
   const [isPending, startTransition] = useTransition()
   const languages = useQuery({
     queryKey: queryKeys.languages.all,
-    queryFn: getLanguages,
+    queryFn: loadLanguages,
     staleTime: 5 * 60 * 1000,
   })
 
@@ -122,7 +121,14 @@ export function NavUser({
                 <DropdownMenuItem
                   key={language.code}
                   onSelect={() => {
-                    startTransition(() => updateLanguage(language.code))
+                    startTransition(async () => {
+                      const result = await updateLanguage(language.code)
+                      if (!result.ok) {
+                        toast.error("Language not changed", {
+                          description: result.error.message,
+                        })
+                      }
+                    })
                   }}
                 >
                   {language.nativeName}

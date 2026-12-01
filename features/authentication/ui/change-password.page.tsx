@@ -16,13 +16,16 @@ import {
   changePasswordSchema,
   type ChangePasswordValues,
 } from "@/features/authentication/schemas"
+import { CHANGE_PASSWORD_FIELD_KEYS } from "@/features/authentication/lib/auth-errors"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { applyApiFieldErrors } from "@/lib/form-errors"
+import type { ApiError } from "@/types/api"
 
 export function ChangePasswordPage() {
   const router = useRouter()
   const setSession = useAuthStore((state) => state.setSession)
   const [isPending, startTransition] = useTransition()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ApiError | null>(null)
   const form = useForm<ChangePasswordValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: {
@@ -35,22 +38,21 @@ export function ChangePasswordPage() {
   function onSubmit(values: ChangePasswordValues) {
     setError(null)
     startTransition(async () => {
-      try {
-        const session = await changePassword(
-          values.currentPassword,
-          values.newPassword
+      const result = await changePassword(
+        values.currentPassword,
+        values.newPassword
+      )
+      if (!result.ok) {
+        const onField = applyApiFieldErrors(
+          result.error,
+          form.setError,
+          CHANGE_PASSWORD_FIELD_KEYS
         )
-        setSession(session)
-        router.replace("/dashboard")
-      } catch (caught) {
-        const message =
-          caught instanceof Error ? caught.message : "Password change failed."
-        if (message.toLowerCase().includes("current")) {
-          form.setError("currentPassword", { type: "server", message })
-        } else {
-          setError(message)
-        }
+        if (!onField) setError(result.error)
+        return
       }
+      setSession(result.data)
+      router.replace("/dashboard")
     })
   }
 
@@ -65,7 +67,7 @@ export function ChangePasswordPage() {
             Choose a private password before continuing to ATRMS.
           </p>
         </div>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
             <FormField
               control={form.control}
@@ -113,10 +115,7 @@ export function ChangePasswordPage() {
               )}
             />
             {error ? (
-              <ApiErrorAlert
-                error={{ message: error, traceId: "" }}
-                title="Password not changed"
-              />
+              <ApiErrorAlert error={error} title="Password not changed" />
             ) : null}
             <Button type="submit" disabled={isPending}>
               {isPending ? <Spinner data-icon="inline-start" /> : null}

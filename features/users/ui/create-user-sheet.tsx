@@ -7,9 +7,12 @@ import { useForm } from "react-hook-form"
 import { useCreateUser } from "@/features/users/usecases/create-user.usecase"
 import {
   createUserFormSchema,
+  emptyRoleAssignment,
   OPTIONAL_SELECT_NONE,
   type CreateUserFormValues,
 } from "@/features/users/schemas"
+import { toRolesPayload } from "@/features/users/lib/role-payload"
+import { RoleAssignmentsField } from "@/features/users/ui/role-assignments-field"
 import type { CreateUserPayload } from "@/features/users/types"
 import { USER_TITLE_VALUES } from "@/features/users/types"
 import { UserCreatedPasswordDialog } from "@/features/users/ui/user-created-password-dialog"
@@ -34,10 +37,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-import {
-  rolesReferenceSelectQueryOptions,
-  taxOfficesReferenceSelectQueryOptions,
-} from "@/lib/query/admin-reference-select-queries"
+import { taxOfficesReferenceSelectQueryOptions } from "@/lib/query/admin-reference-select-queries"
 
 const initialCreateValues: CreateUserFormValues = {
   title: OPTIONAL_SELECT_NONE,
@@ -48,7 +48,7 @@ const initialCreateValues: CreateUserFormValues = {
   email: "",
   username: "",
   phone: "",
-  roleCode: "",
+  roles: [emptyRoleAssignment],
   taxOfficeId: OPTIONAL_SELECT_NONE,
 }
 
@@ -63,7 +63,7 @@ function toCreatePayload(values: CreateUserFormValues): CreateUserPayload {
     username: values.username?.trim() || localPart,
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
-    roleCode: values.roleCode.trim(),
+    roles: toRolesPayload(values.roles),
   }
 
   const middleName = values.middleName?.trim()
@@ -106,7 +106,6 @@ export function CreateUserSheet({ open, onOpenChange }: CreateUserSheetProps) {
     null
   )
 
-  const { data: roles = [] } = useQuery(rolesReferenceSelectQueryOptions())
   const { data: taxOffices = [] } = useQuery(
     taxOfficesReferenceSelectQueryOptions()
   )
@@ -298,30 +297,12 @@ export function CreateUserSheet({ open, onOpenChange }: CreateUserSheetProps) {
                   )}
                 />
 
-                <FormField
+                <RoleAssignmentsField
                   control={form.control}
-                  name="roleCode"
-                  label="Role"
-                  required
-                  render={({ field, fieldState }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger
-                        id={field.name}
-                        aria-invalid={fieldState.invalid}
-                      >
-                        <SelectValue placeholder="Select role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {roles.map((role) => (
-                            <SelectItem key={role.id} value={role.code}>
-                              {role.name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  )}
+                  error={
+                    form.formState.errors.roles?.root?.message ??
+                    form.formState.errors.roles?.message
+                  }
                 />
 
                 <FormField

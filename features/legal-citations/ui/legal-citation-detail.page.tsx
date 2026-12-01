@@ -72,9 +72,7 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
   })
   return (
     <div className="flex flex-col gap-6">
-      <BackLink href="/admin/legal-citations">
-        Back to legal citations
-      </BackLink>
+      <BackLink href="/admin/legal-citations">Back to legal citations</BackLink>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{code}</h1>
@@ -126,6 +124,7 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
             <VersionActionBar
               status={current.status}
               proposedBy={current.proposedBy}
+              instanceId={current.instanceId}
               pending={action.isPending}
               onEdit={() => setOpen(true)}
               onAction={(next, remarks) => action.mutate({ next, remarks })}

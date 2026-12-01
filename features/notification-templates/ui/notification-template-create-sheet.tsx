@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQuery } from "@tanstack/react-query"
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 
@@ -11,6 +12,7 @@ import {
 import { extractVariablesFromBody } from "@/features/notification-templates/lib/template-body"
 import type { NotificationChannel } from "@/features/notification-templates/types"
 import { useCreateNotificationTemplateMutation } from "@/features/notification-templates/usecases/create-notification-template.usecase"
+import { getLanguages } from "@/features/authentication/actions/session.actions"
 import { FormField } from "@/components/shared/form-field"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
@@ -32,10 +34,12 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
+import { queryKeys } from "@/lib/query-keys"
 
 const emptyDefaults: CreateNotificationTemplateFormValues = {
   code: "",
   channel: "EMAIL",
+  locale: "en",
   subject: "",
   body: "",
   availableVariables: [],
@@ -51,6 +55,11 @@ export function NotificationTemplateCreateSheet({
   onOpenChange,
 }: NotificationTemplateCreateSheetProps) {
   const createMutation = useCreateNotificationTemplateMutation()
+  const { data: languages } = useQuery({
+    queryKey: queryKeys.languages.all,
+    queryFn: getLanguages,
+    staleTime: 5 * 60 * 1000,
+  })
 
   const form = useForm({
     resolver: zodResolver(createNotificationTemplateSchema),
@@ -72,6 +81,7 @@ export function NotificationTemplateCreateSheet({
       {
         code: values.code.trim(),
         channel: values.channel as NotificationChannel,
+        locale: values.locale,
         subject:
           values.channel === "EMAIL" ? values.subject.trim() || null : null,
         body: values.body,
@@ -131,6 +141,35 @@ export function NotificationTemplateCreateSheet({
                     <SelectContent>
                       <SelectItem value="EMAIL">EMAIL</SelectItem>
                       <SelectItem value="SMS">SMS</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="locale"
+                label="Language"
+                required
+                description="One template per code and language; a recipient without their language gets English."
+                render={({ field, fieldState }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger aria-invalid={fieldState.invalid}>
+                      <SelectValue placeholder="Language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(
+                        languages?.languages ?? [
+                          {
+                            code: "en",
+                            name: "English",
+                            nativeName: "English",
+                          },
+                        ]
+                      ).map((l) => (
+                        <SelectItem key={l.code} value={l.code}>
+                          {l.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}

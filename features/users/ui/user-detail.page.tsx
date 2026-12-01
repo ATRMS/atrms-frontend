@@ -13,6 +13,7 @@ import {
 import {
   formatRoleLabel,
   formatUserFullName,
+  roleScopeLabel,
   UserRoleBadge,
   UserStatusBadge,
 } from "@/features/users/lib/user-display"
@@ -40,7 +41,10 @@ import {
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { queryKeys } from "@/lib/query-keys"
-import { taxOfficesReferenceSelectQueryOptions } from "@/lib/query/admin-reference-select-queries"
+import {
+  regionsReferenceQueryOptions,
+  taxOfficesReferenceSelectQueryOptions,
+} from "@/lib/query/admin-reference-select-queries"
 
 /** Calendar date string `yyyy-MM-dd` from the API (avoid UTC midnight shifts). */
 function formatEffectiveDateOnly(value: string | null | undefined): string {
@@ -90,6 +94,12 @@ function UserDetailLoaded({
     queryFn: () => fetchUserTransfers(userId),
   })
 
+  const { data: regions = [] } = useQuery(regionsReferenceQueryOptions())
+  const scopeNames = {
+    regions: new Map(regions.map((r) => [r.id, r.name])),
+    offices: new Map(taxOffices.map((o) => [o.id, o.name])),
+  }
+
   const taxOfficeName = (taxOfficeId: string) =>
     taxOffices.find((o) => o.id === taxOfficeId)?.name ?? "—"
 
@@ -128,7 +138,12 @@ function UserDetailLoaded({
             <h1 className="text-2xl font-semibold tracking-tight">
               {fullName}
             </h1>
-            <UserRoleBadge code={user.role} />
+            {user.roles.map((r) => (
+              <UserRoleBadge
+                key={`${r.roleCode}-${r.scopeType}-${r.scopeId ?? ""}`}
+                role={r}
+              />
+            ))}
             <UserStatusBadge status={user.status} />
           </div>
           <p className="text-sm text-muted-foreground">{user.email}</p>
@@ -221,8 +236,20 @@ function UserDetailLoaded({
             />
             <ProfileReadOnlyField label="Phone" value={user.phone ?? "—"} />
             <ProfileReadOnlyField
-              label="Role"
-              value={formatRoleLabel(user.role)}
+              label="Roles"
+              value={
+                <ul className="flex flex-col gap-1">
+                  {user.roles.map((r) => (
+                    <li key={`${r.roleCode}-${r.scopeType}-${r.scopeId ?? ""}`}>
+                      {r.roleName || formatRoleLabel(r.roleCode)}
+                      <span className="text-muted-foreground">
+                        {" · "}
+                        {roleScopeLabel(r, scopeNames)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              }
             />
             <ProfileReadOnlyField
               label="Tax office"

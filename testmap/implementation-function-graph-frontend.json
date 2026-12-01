@@ -132,13 +132,22 @@
         "Sign in as a second user with master-data:approve and open Approvals.",
         "Press Open on the row, then Approve (or Return for changes / Reject proposal with Remarks)."
       ],
-      "expect": "The proposal is listed with its Type, Reference, Maker and Submitted date; Return and Reject need Remarks (\"Remarks are required.\"); after acting it leaves the list. With nothing waiting: \"No approvals are waiting for you.\"",
+      "expect": "The proposal is listed with its Type, Reference, Maker and Submitted date; Return and Reject need Remarks (\"Remarks are required.\"); after acting it leaves the list. With nothing waiting: \"No approvals are waiting for you.\" The proposer sees \"You proposed this. Another approver has to approve it.\" instead of Approve; an approver who already approved sees \"You've already approved this.\"; an approver who returned it gets Approve again after it is resubmitted.",
       "open": "/approvals",
       "watch": [
         "app/(dashboard)/approvals/page.tsx",
         "features/workflow/ui/approvals.page.tsx",
-        "features/workflow/ui/remarks-dialog.tsx"
-      ]
+        "features/workflow/ui/remarks-dialog.tsx",
+        "features/workflow/ui/version-action-bar.tsx",
+        "features/workflow/lib/acted.ts"
+      ],
+      "tests": [
+        "__tests__/workflow-acted.test.ts"
+      ],
+      "added": {
+        "pr": 4,
+        "on": "2026-12-01"
+      }
     },
     {
       "id": "home.reports",
@@ -634,12 +643,19 @@
         "Open System → Notification templates and press Add template (Create template).",
         "Preview it; Edit it; for a system template use Save changes to system template."
       ],
-      "expect": "The template is listed with its Code and Channel (EMAIL or SMS); the preview shows the filled-in text.",
+      "expect": "The template is listed with its Code, Channel (EMAIL or SMS) and Language; a new one is created in the language picked (English by default); the preview fills in variables such as {{taxId}}.",
       "open": "/admin/notification-templates",
       "watch": [
         "app/(dashboard)/admin/notification-templates/page.tsx",
-        "features/notification-templates/ui/notification-templates.page.tsx"
-      ]
+        "features/notification-templates/ui/notification-templates.page.tsx",
+        "features/notification-templates/ui/notification-template-create-sheet.tsx",
+        "features/notification-templates/columns/notification-templates.columns.tsx",
+        "features/notification-templates/lib/template-preview.ts"
+      ],
+      "added": {
+        "pr": 4,
+        "on": "2026-12-01"
+      }
     },
     {
       "id": "system.number-formats",
@@ -720,22 +736,34 @@
       "title": "Create and edit users",
       "steps": [
         "Sign in at /login as the administrator.",
-        "Open Access → Users and press Create user; give roles and scopes.",
-        "Open the user and Edit user."
+        "Open Administration → Users and press Create user.",
+        "Fill the names and email; under Roles keep the first role as Registration Officer applying to One tax office and pick the office; press Add role and add Approving Officer for The whole state; save.",
+        "Open the new user and press Edit; remove one role and save."
       ],
-      "expect": "\"User created\" with the temporary password shown once; the user is listed with readable role names; the edit is saved.",
+      "expect": "\"User created\" with the temporary password shown once. The list shows both roles' names; the profile lists each role with where it applies (\"Office: …\", \"Whole state\"). An office role without an office is stopped in the form (\"Select the tax office\"), and the last role can't be removed. The edit is saved.",
       "open": "/admin/users",
       "tests": [
         "__tests__/user-display.test.ts",
-        "__tests__/form-errors.test.ts"
+        "__tests__/form-errors.test.ts",
+        "__tests__/user-roles.test.ts"
       ],
       "watch": [
         "app/(dashboard)/admin/users/page.tsx",
         "app/(dashboard)/admin/users/[id]/page.tsx",
         "features/users/ui/users.page.tsx",
         "features/users/ui/user-detail.page.tsx",
-        "features/users/ui/user-created-password-dialog.tsx"
-      ]
+        "features/users/ui/user-created-password-dialog.tsx",
+        "features/users/ui/role-assignments-field.tsx",
+        "features/users/ui/create-user-sheet.tsx",
+        "features/users/ui/edit-user-sheet.tsx",
+        "features/users/lib/role-payload.ts",
+        "features/users/schemas.ts"
+      ],
+      "added": {
+        "pr": 4,
+        "on": "2026-12-01"
+      },
+      "note": "Users hold several roles, each scoped to the state, a region or an office (backend Epic 06E); the form used to send one roleCode, which the backend refused."
     },
     {
       "id": "access.users-transfer",

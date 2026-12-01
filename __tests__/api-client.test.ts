@@ -120,4 +120,42 @@ describe("apiClient", () => {
       traceId: "trace-2",
     })
   })
+
+  it("keeps the server's message when a screen normalises the error the client already rejected with", async () => {
+    const adapter: AxiosAdapter = async (config) =>
+      Promise.reject({
+        config,
+        isAxiosError: true,
+        message: "Request failed with status code 409",
+        response: {
+          config,
+          data: {
+            error: "Conflict",
+            message: "This State Agency is already registered as a taxpayer",
+            messageKey: "taxpayer.state-agency.registered",
+            path: "/api/v1/taxpayers/state-agencies",
+            status: 409,
+            timestamp: "2026-12-01T00:00:00.000Z",
+            traceId: "trace-3",
+            fieldErrors: [],
+          },
+          headers: {},
+          status: 409,
+          statusText: "Conflict",
+        },
+      })
+    apiClient.defaults.adapter = adapter
+    getAccessTokenMock.mockResolvedValue("token-123")
+
+    const caught = await apiClient
+      .post("/taxpayers/state-agencies")
+      .catch((e: unknown) => e)
+
+    expect(normaliseError(caught)).toMatchObject({
+      status: 409,
+      message: "This State Agency is already registered as a taxpayer",
+      messageKey: "taxpayer.state-agency.registered",
+      traceId: "trace-3",
+    })
+  })
 })

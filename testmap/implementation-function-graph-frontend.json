@@ -267,6 +267,36 @@
       }
     },
     {
+      "id": "taxpayers.state-agency",
+      "parent": "taxpayers",
+      "title": "Register a State Agency",
+      "steps": [
+        "Sign in at /login as a Registration Officer.",
+        "Open Taxpayers → State Agencies and press Register State Agency.",
+        "Choose a State Agency, its LGA and a tax office; press Capture registration.",
+        "Go back to State Agencies, press Register State Agency again and choose the same agency.",
+        "As a Registration Supervisor, approve the registration from Approvals, then open it and press Edit; change the tax office and press Save changes."
+      ],
+      "expect": "The registration opens on its profile with the agency's code and name, its accounting officer and address from the directory, and \"Awaiting approval\". It is listed under State Agencies with Registration \"Awaiting approval\". Choosing the same agency again shows \"This agency is already registered as a taxpayer.\" under State Agency. Once approved it has a Tax ID with the agency sequence (…-AGY-… in the default format); the edit changes only the tax office.",
+      "open": "/admin/taxpayers/state-agencies",
+      "tests": [
+        "__tests__/state-agency-taxpayers.test.ts"
+      ],
+      "watch": [
+        "features/state-agency-taxpayers/ui/state-agency-taxpayers.page.tsx",
+        "features/state-agency-taxpayers/ui/register-state-agency-dialog.tsx",
+        "features/state-agency-taxpayers/ui/state-agency-form-fields.tsx",
+        "features/state-agency-taxpayers/ui/state-agency-taxpayer-detail.page.tsx",
+        "features/state-agency-taxpayers/lib/payload.ts",
+        "features/state-agency-taxpayers/lib/form-errors.ts",
+        "features/state-agency-taxpayers/api/state-agency-taxpayers-api.ts"
+      ],
+      "added": {
+        "pr": 5,
+        "on": "2026-12-01"
+      }
+    },
+    {
       "id": "taxpayers.registration-approve",
       "parent": "taxpayers",
       "title": "Approve, return or reject a registration",

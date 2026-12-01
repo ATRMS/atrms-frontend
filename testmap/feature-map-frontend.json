@@ -99,16 +99,17 @@
         "taxpayers.list",
         "taxpayers.lookup",
         "taxpayers.individual",
-        "taxpayers.corporate"
+        "taxpayers.corporate",
+        "taxpayers.state-agency"
       ],
-      "note": "Reworked in PR #3 for Epic 08."
+      "note": "Reworked in PR #3 for Epic 08; State Agency taxpayers added in PR #5."
     },
     {
       "id": "taxpayers.rework",
       "parent": "taxpayers",
       "title": "08I: taxId, categories, registration approval, status actions",
       "status": "building",
-      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions (plain design). The rest of 08I (State Agency taxpayers, duplicate dialog, NIN/CAC check button, histories, Employees tab) follows the mockups.",
+      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions. PR #5: State Agency taxpayers. Still to come: the Tax Account panel, the duplicate dialog, the NIN and CAC check, status and particulars history, dated changes, and the employer and employee screens. The screens keep the current design; the mockups are applied later.",
       "checks": [
         "taxpayers.registration-approve",
         "taxpayers.status-actions"

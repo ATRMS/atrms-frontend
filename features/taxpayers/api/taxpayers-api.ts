@@ -1,6 +1,4 @@
-import axios from "axios"
-
-import { apiClient } from "@/lib/api/client"
+import { apiClient, normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import {
@@ -52,7 +50,7 @@ export async function fetchTaxpayerByTaxId(
     )
     return unwrapApiPayload(res.data)
   } catch (e) {
-    if (axios.isAxiosError(e) && e.response?.status === 404) return null
+    if (normaliseError(e).status === 404) return null
     throw e
   }
 }

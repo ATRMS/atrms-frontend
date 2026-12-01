@@ -151,7 +151,11 @@ function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
         </dl>
       </section>
 
-      <TaxpayerDetailTabs taxpayerId={detail.id} approved={approved}>
+      <TaxpayerDetailTabs
+        taxpayerId={detail.id}
+        approved={approved}
+        employerTaxId={detail.taxId}
+      >
         <section className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold tracking-tight">Registration</h2>
 

@@ -7,6 +7,7 @@ import {
 } from "@/features/taxpayers/lib/list-params"
 import type {
   DuplicateOverride,
+  Employee,
   StatusChange,
   TaxAccount,
   TaxpayerCategory,
@@ -137,4 +138,17 @@ export async function fetchVersion(
     apiPaths.taxpayers.version(id, version)
   )
   return unwrapApiPayload(res.data)
+}
+
+/** The approved individuals who name this employer; the path takes the employer's Tax ID. */
+export async function fetchEmployees(
+  employerTaxId: string,
+  page: number,
+  size: number
+): Promise<PaginatedListResponse<Employee>> {
+  const res = await apiClient.get<PaginatedListResponse<Employee>>(
+    apiPaths.taxpayers.employees(employerTaxId),
+    { params: { page, size } }
+  )
+  return res.data
 }

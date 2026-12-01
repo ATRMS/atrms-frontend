@@ -4,7 +4,10 @@ import { useQuery } from "@tanstack/react-query"
 import { format, isValid, parseISO } from "date-fns"
 import type { ReactNode } from "react"
 
-import { fetchTaxpayerSummary } from "@/features/taxpayers/api/taxpayers-api"
+import {
+  fetchTaxAccount,
+  fetchTaxpayerSummary,
+} from "@/features/taxpayers/api/taxpayers-api"
 import {
   RegistrationStatusBadge,
   TaxIdText,
@@ -24,9 +27,13 @@ function when(raw: string | null): string | null {
   return isValid(d) ? format(d, "MMM d, yyyy") : raw
 }
 
+function taxAccountStatusLabel(status: string): string {
+  return status === "OPEN" ? "open" : status.toLowerCase()
+}
+
 /**
  * The top of every taxpayer detail page: name, Tax ID, status and its reason, the stored
- * registry check, and the status actions of an approved taxpayer (TASK-F810).
+ * registry check, the Tax Account, and the status actions of an approved taxpayer (TASK-F810).
  */
 export function TaxpayerHeader({
   taxpayerId,
@@ -49,6 +56,12 @@ export function TaxpayerHeader({
   const { data: summary } = useQuery({
     queryKey: queryKeys.taxpayers.summary(taxpayerId),
     queryFn: () => fetchTaxpayerSummary(taxpayerId),
+  })
+  // Only an approved taxpayer has a Tax Account; before that it is 404.
+  const { data: taxAccount } = useQuery({
+    queryKey: queryKeys.taxpayers.taxAccount(taxpayerId),
+    queryFn: () => fetchTaxAccount(taxpayerId),
+    enabled: registrationStatus === "APPROVED",
   })
   const registered = when(registeredAt)
 
@@ -75,6 +88,12 @@ export function TaxpayerHeader({
             : "The Tax ID is issued when the registration is approved."}
           {summary?.statusReason ? ` · ${summary.statusReason}` : ""}
         </p>
+        {taxAccount ? (
+          <p className="text-sm text-muted-foreground">
+            Tax Account: {taxAccountStatusLabel(taxAccount.status)} since{" "}
+            {when(taxAccount.openedAt)}
+          </p>
+        ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
         {actions}

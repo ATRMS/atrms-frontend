@@ -6,6 +6,8 @@ import {
   type TaxpayersListParams,
 } from "@/features/taxpayers/lib/list-params"
 import type {
+  DuplicateOverride,
+  TaxAccount,
   TaxpayerCategory,
   TaxpayerSummary,
 } from "@/features/taxpayers/types"
@@ -28,6 +30,17 @@ export async function fetchTaxpayers(
 export function taxpayersOfCategory(category: TaxpayerCategory) {
   return (params: TaxpayersListParams) =>
     fetchTaxpayers({ ...params, category })
+}
+
+/**
+ * The Registrations tab: registrations not yet approved, of one registration status
+ * (awaiting approval when the filter is left at its default).
+ */
+export function fetchRegistrations(params: TaxpayersListParams) {
+  return fetchTaxpayers({
+    ...params,
+    registrationStatus: params.registrationStatus || "PENDING",
+  })
 }
 
 export async function fetchTaxpayerSummary(
@@ -53,4 +66,22 @@ export async function fetchTaxpayerByTaxId(
     if (normaliseError(e).status === 404) return null
     throw e
   }
+}
+
+/** Only an approved taxpayer has one; before approval it is 404. */
+export async function fetchTaxAccount(id: string): Promise<TaxAccount> {
+  const res = await apiClient.get<ApiResponse<TaxAccount>>(
+    apiPaths.taxpayers.taxAccount(id)
+  )
+  return unwrapApiPayload(res.data)
+}
+
+/** The phone or email matches accepted with a reason; unpaged. */
+export async function fetchDuplicateOverrides(
+  id: string
+): Promise<DuplicateOverride[]> {
+  const res = await apiClient.get<ApiResponse<DuplicateOverride[]>>(
+    apiPaths.taxpayers.duplicateOverrides(id)
+  )
+  return unwrapApiPayload(res.data)
 }

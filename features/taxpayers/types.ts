@@ -50,3 +50,22 @@ export interface TaxpayerRecordBase {
   registrationStatus: RegistrationStatus
   instanceId: string | null
 }
+
+/** `GET /taxpayers/{id}/tax-account`: opened on approval; no balance until Epic 09 (TASK-F807). */
+export interface TaxAccount {
+  id: string
+  openedAt: string
+  status: string
+}
+
+/** `GET /taxpayers/{id}/duplicate-overrides`: a phone or email match an officer accepted (TASK-F808). */
+export interface DuplicateOverride {
+  id: string
+  field: "nin" | "cacNumber" | "phone" | "email"
+  matchedTaxpayerId: string
+  /** Null while the matched registration awaits approval. */
+  matchedTaxId: string | null
+  reason: string
+  acceptedBy: string
+  acceptedAt: string
+}

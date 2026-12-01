@@ -5,6 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import type { TaxpayerSummary } from "@/features/taxpayers/types"
 import {
   formatTaxpayerDate,
+  RegistrationStatusBadge,
   TaxIdText,
   TaxpayerCategoryBadge,
   TaxpayerStatusBadge,
@@ -64,4 +65,38 @@ export function taxpayerColumns({
     }
   )
   return columns
+}
+
+/** Columns for registrations not yet approved: they have no Tax ID or status yet (TASK-F807). */
+export function registrationColumns(): ColumnDef<TaxpayerSummary>[] {
+  return [
+    {
+      accessorKey: "displayName",
+      header: "Name",
+      cell: ({ row }) => (
+        <span className="font-medium">{row.original.displayName}</span>
+      ),
+    },
+    {
+      accessorKey: "category",
+      header: "Category",
+      cell: ({ row }) => (
+        <TaxpayerCategoryBadge category={row.original.category} />
+      ),
+    },
+    {
+      accessorKey: "taxOfficeId",
+      header: "Tax office",
+      cell: ({ row }) => (
+        <TaxOfficeNameCell taxOfficeId={row.original.taxOfficeId} />
+      ),
+    },
+    {
+      accessorKey: "registrationStatus",
+      header: "Registration",
+      cell: ({ row }) => (
+        <RegistrationStatusBadge status={row.original.registrationStatus} />
+      ),
+    },
+  ]
 }

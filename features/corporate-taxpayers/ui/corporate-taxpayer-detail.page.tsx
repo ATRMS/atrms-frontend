@@ -25,6 +25,7 @@ import { useUpdateCorporateTaxpayerMutation } from "@/features/corporate-taxpaye
 import { formatNaira } from "@/features/individual-taxpayers/lib/individual-taxpayer-display"
 import { canEditTaxpayer } from "@/features/taxpayers/lib/taxpayer-permissions"
 import { TaxpayerHeader } from "@/features/taxpayers/ui/taxpayer-header"
+import { AcceptedMatches } from "@/features/taxpayers/ui/accepted-matches"
 import { RegistrationActionBar } from "@/features/taxpayers/ui/registration-action-bar"
 import { BackLink } from "@/components/shared/back-link"
 import { ProfileReadOnlyField } from "@/components/shared/profile-read-only-field"
@@ -97,7 +98,8 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
         registrationStatus={detail.registrationStatus}
         registeredAt={detail.registeredAt}
         actions={
-          editable && !editing ? (
+          // A returned registration's Edit is in the action bar, for its maker only.
+          editable && detail.registrationStatus === "APPROVED" && !editing ? (
             <Button type="button" onClick={() => setEditing(true)}>
               Edit
             </Button>
@@ -105,7 +107,8 @@ function DetailLoaded({ detail }: { detail: CorporateTaxpayer }) {
         }
       />
 
-      <div className="mt-4">
+      <div className="mt-4 flex flex-col gap-4">
+        <AcceptedMatches taxpayerId={detail.id} />
         <RegistrationActionBar
           taxpayerId={detail.id}
           registrationStatus={detail.registrationStatus}

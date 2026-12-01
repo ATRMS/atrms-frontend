@@ -109,10 +109,12 @@
       "parent": "taxpayers",
       "title": "08I: taxId, categories, registration approval, status actions",
       "status": "building",
-      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions. PR #5: State Agency taxpayers. Still to come: the Tax Account panel, the duplicate dialog, the NIN and CAC check, status and particulars history, dated changes, and the employer and employee screens. The screens keep the current design; the mockups are applied later.",
+      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions. PR #5: State Agency taxpayers. PR #6: the Tax Account, the Registrations tab, approval refusals in plain words, accepted matches. Still to come: the duplicate dialog, the NIN and CAC check, status and particulars history, dated changes, and the employer and employee screens. The screens keep the current design; the mockups are applied later.",
       "checks": [
         "taxpayers.registration-approve",
-        "taxpayers.status-actions"
+        "taxpayers.status-actions",
+        "taxpayers.registrations",
+        "taxpayers.accepted-matches"
       ]
     },
     {

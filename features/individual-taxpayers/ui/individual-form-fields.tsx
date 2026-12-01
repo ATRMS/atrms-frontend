@@ -1,18 +1,29 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import type { Control } from "react-hook-form"
+import { useWatch, type Control } from "react-hook-form"
 
 import { getLanguages } from "@/features/authentication/actions/session.actions"
 import type { IndividualFormInput } from "@/features/individual-taxpayers/schemas"
 import { DobPicker } from "@/features/individual-taxpayers/ui/dob-picker"
 import { loadActiveProfessionsAsyncOptions } from "@/features/professions/lib/async-command-select-options"
 import { loadEmployerOptions } from "@/features/taxpayers/lib/employer-select"
+import { ninCheckRequest } from "@/features/taxpayers/lib/registry-check"
+import {
+  RegistryCheckButton,
+  RegistryCheckResult,
+  useRegistryCheck,
+} from "@/features/taxpayers/ui/registry-check"
 import { AsyncCommandSelect } from "@/components/shared/async-command-select"
 import { FormField } from "@/components/shared/form-field"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group"
 import {
   Select,
   SelectContent,
@@ -55,6 +66,13 @@ export function IndividualFormFields({
     queryFn: getLanguages,
     staleTime: 5 * 60 * 1000,
   })
+  const [nin, firstName, lastName, dateOfBirth] = useWatch({
+    control,
+    name: ["nin", "firstName", "lastName", "dateOfBirth"],
+  })
+  const ninCheck = useRegistryCheck(
+    ninCheckRequest({ nin, firstName, lastName, dateOfBirth })
+  )
   const sortedOffices = [...taxOffices].sort((a, b) =>
     a.name.localeCompare(b.name)
   )
@@ -180,14 +198,26 @@ export function IndividualFormFields({
             name="nin"
             label="NIN"
             required
-            description="11 digits. Checked with the NIN registry when saved."
+            description="11 digits. Checked with the NIN registry when saved; Check asks it now, with the names and date of birth."
             render={({ field, fieldState }) => (
-              <Input
-                {...field}
-                inputMode="numeric"
-                maxLength={11}
-                aria-invalid={fieldState.invalid}
-              />
+              <div className="flex flex-col gap-2">
+                <InputGroup>
+                  <InputGroupInput
+                    {...field}
+                    id={field.name}
+                    inputMode="numeric"
+                    maxLength={11}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <RegistryCheckButton
+                      state={ninCheck}
+                      label="Check the NIN with the registry"
+                    />
+                  </InputGroupAddon>
+                </InputGroup>
+                <RegistryCheckResult state={ninCheck} />
+              </div>
             )}
           />
           <FormField

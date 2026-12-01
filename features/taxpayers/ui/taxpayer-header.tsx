@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { format, isValid, parseISO } from "date-fns"
+import { CheckIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import {
@@ -19,6 +20,11 @@ import type {
 } from "@/features/taxpayers/types"
 import { StatusActions } from "@/features/taxpayers/ui/status-actions"
 import { Badge } from "@/components/ui/badge"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { queryKeys } from "@/lib/query-keys"
 
 function when(raw: string | null): string | null {
@@ -77,9 +83,21 @@ export function TaxpayerHeader({
             <RegistrationStatusBadge status={registrationStatus} />
           )}
           {summary?.verification ? (
-            <Badge variant="outline">
-              {summary.verification.kind} verified
-            </Badge>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge variant="success" tabIndex={0}>
+                  <CheckIcon data-icon="inline-start" aria-hidden="true" />
+                  {summary.verification.kind} verified
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>
+                Checked with the registry on{" "}
+                {when(summary.verification.checkedAt)}
+                {summary.verification.provider === "stub"
+                  ? " (simulated; QoreID not connected)"
+                  : ""}
+              </TooltipContent>
+            </Tooltip>
           ) : null}
         </div>
         <p className="text-sm text-muted-foreground">

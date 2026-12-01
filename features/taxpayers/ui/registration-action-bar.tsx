@@ -11,7 +11,12 @@ import {
   registrationActionSuccess,
   registrationBarMode,
 } from "@/features/taxpayers/lib/registration-bar"
+import { duplicateMatches } from "@/features/taxpayers/lib/taxpayer-errors"
 import type { RegistrationStatus } from "@/features/taxpayers/types"
+import {
+  DuplicateMatchesDialog,
+  useDuplicateDialog,
+} from "@/features/taxpayers/ui/duplicate-matches-dialog"
 import { useRegistrationActionMutation } from "@/features/taxpayers/usecases/taxpayer-actions.usecase"
 import { fetchWorkflowInstance } from "@/features/workflow/api/workflow-api"
 import { RemarksDialog } from "@/features/workflow/ui/remarks-dialog"
@@ -24,18 +29,22 @@ import { queryKeys } from "@/lib/query-keys"
 
 /**
  * The approval of a registration (TASK-F807): a supervisor approves, returns or rejects it; the
- * officer who captured a returned one fixes it (`onEdit`), submits it again or cancels it.
+ * officer who captured a returned one fixes it (`onEdit`), submits it again or cancels it. A
+ * resubmission refused for a phone or email match opens the duplicate dialog (TASK-F808):
+ * `acceptMatches` saves the officer's reason, then it is submitted again.
  */
 export function RegistrationActionBar({
   taxpayerId,
   registrationStatus,
   instanceId,
   onEdit,
+  acceptMatches,
 }: {
   taxpayerId: string
   registrationStatus: RegistrationStatus
   instanceId: string | null
   onEdit: () => void
+  acceptMatches?: (reason: string) => Promise<unknown>
 }) {
   const meId = useAuthStore((s) => s.user?.id ?? null)
   const canApprove = useAuthStore((s) =>
@@ -53,6 +62,8 @@ export function RegistrationActionBar({
   const mutation = useRegistrationActionMutation(taxpayerId)
   const [remarksFor, setRemarksFor] = useState<"return" | "reject" | null>(null)
   const [barHidden, setBarHidden] = useState(false)
+  const duplicates = useDuplicateDialog()
+  const [accepting, setAccepting] = useState(false)
 
   if (!open || !instance) return null
   const history = instance.history
@@ -69,10 +80,21 @@ export function RegistrationActionBar({
       {
         onSuccess: (summary) => {
           setRemarksFor(null)
+          duplicates.close()
           notify.success(registrationActionSuccess(action, summary.taxId))
         },
         onError: (error) => {
-          const shown = registrationActionError(normaliseError(error), action)
+          const err = normaliseError(error)
+          if (
+            action === "submit" &&
+            acceptMatches &&
+            duplicateMatches(err) &&
+            duplicates.handleError(err, submitWithReason)
+          ) {
+            return
+          }
+          duplicates.close()
+          const shown = registrationActionError(err, action)
           setRemarksFor(null)
           // A toast, not an alert: the refetch that follows may remove the bar.
           notify.error(shown.message)
@@ -80,6 +102,23 @@ export function RegistrationActionBar({
         },
       }
     )
+  }
+
+  /** Saves the reason for the accepted matches as an edit, then submits again. */
+  function submitWithReason(reason: string) {
+    if (!acceptMatches) return
+    setAccepting(true)
+    acceptMatches(reason)
+      .then(
+        () => act("submit"),
+        (error: unknown) => {
+          const err = normaliseError(error)
+          if (!duplicates.handleError(err, submitWithReason)) {
+            notify.error(err.message)
+          }
+        }
+      )
+      .finally(() => setAccepting(false))
   }
 
   const returnRemarks =
@@ -170,6 +209,10 @@ export function RegistrationActionBar({
           onConfirm={(remarks) => act(remarksFor, remarks)}
         />
       ) : null}
+      <DuplicateMatchesDialog
+        {...duplicates.dialogProps}
+        pending={mutation.isPending || accepting}
+      />
     </div>
   )
 }

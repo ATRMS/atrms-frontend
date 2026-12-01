@@ -16,6 +16,13 @@ import {
 import { CorporateFormFields } from "@/features/corporate-taxpayers/ui/corporate-form-fields"
 import { useRegisterCorporateTaxpayerMutation } from "@/features/corporate-taxpayers/usecases/register-corporate-taxpayer.usecase"
 import { taxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
+import { registryUnavailable } from "@/features/taxpayers/lib/taxpayer-errors"
+import {
+  DuplicateMatchesDialog,
+  useDuplicateDialog,
+} from "@/features/taxpayers/ui/duplicate-matches-dialog"
+import { RegistryUnavailableAlert } from "@/features/taxpayers/ui/registry-check"
+import type { RegisterCorporatePayload } from "@/features/corporate-taxpayers/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -42,6 +49,8 @@ export function RegisterCorporateSheet({
   const router = useRouter()
   const registerMutation = useRegisterCorporateTaxpayerMutation()
   const [formError, setFormError] = useState<string | null>(null)
+  const [registryDown, setRegistryDown] = useState(false)
+  const duplicates = useDuplicateDialog()
 
   const form = useForm<CorporateFormInput, unknown, CorporateFormValues>({
     resolver: zodResolver(corporateFormSchema),
@@ -55,23 +64,36 @@ export function RegisterCorporateSheet({
   }, [open, form])
 
   function handleOpenChange(next: boolean) {
-    if (!next) setFormError(null)
+    if (!next) {
+      setFormError(null)
+      setRegistryDown(false)
+      duplicates.close()
+    }
     onOpenChange(next)
   }
 
-  function onSubmit(values: CorporateFormValues) {
+  /** Sends the registration; a duplicate opens the dialog, which can send it again with a reason. */
+  function send(payload: RegisterCorporatePayload) {
     setFormError(null)
-    registerMutation.mutate(toRegisterCorporatePayload(values), {
+    setRegistryDown(false)
+    registerMutation.mutate(payload, {
       onSuccess: (created) => {
         handleOpenChange(false)
         router.push(taxpayerHref(created))
       },
       onError: (error) => {
-        setFormError(
-          applyCorporateFormError(normaliseError(error), form.setError)
-        )
+        const err = normaliseError(error)
+        const resend = (reason: string) =>
+          send({ ...payload, duplicateOverride: { reason } })
+        if (duplicates.handleError(err, resend)) return
+        setRegistryDown(registryUnavailable(err))
+        setFormError(applyCorporateFormError(err, form.setError))
       },
     })
+  }
+
+  function onSubmit(values: CorporateFormValues) {
+    send(toRegisterCorporatePayload(values))
   }
 
   return (
@@ -100,6 +122,9 @@ export function RegisterCorporateSheet({
                 <AlertDescription>{formError}</AlertDescription>
               </Alert>
             ) : null}
+            {registryDown ? (
+              <RegistryUnavailableAlert pending={registerMutation.isPending} />
+            ) : null}
             <CorporateFormFields
               control={form.control}
               idPrefix="register-corporate"
@@ -121,6 +146,10 @@ export function RegisterCorporateSheet({
             </Button>
           </SheetFooter>
         </form>
+        <DuplicateMatchesDialog
+          {...duplicates.dialogProps}
+          pending={registerMutation.isPending}
+        />
       </SheetContent>
     </Sheet>
   )

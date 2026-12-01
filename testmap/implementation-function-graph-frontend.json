@@ -18,9 +18,7 @@
       ],
       "expect": "The right password opens the Dashboard; the wrong one shows an error and stays on the sign-in page.",
       "open": "/login",
-      "tests": [
-        "__tests__/api-client.test.ts"
-      ],
+      "tests": ["__tests__/api-client.test.ts"],
       "watch": [
         "app/(auth)/login/page.tsx",
         "features/authentication/ui/login.page.tsx"
@@ -51,9 +49,7 @@
       ],
       "expect": "The menu lists English, Hausa, Igbo, Nigerian Pidgin and Yorùbá, and the choice is kept.",
       "open": "/login",
-      "watch": [
-        "features/authentication/ui/pre-login-language-select.tsx"
-      ]
+      "watch": ["features/authentication/ui/pre-login-language-select.tsx"]
     },
     {
       "id": "auth.change-password",
@@ -98,12 +94,8 @@
       ],
       "expect": "Requests keep working after the token expires (it refreshes once); when the refresh fails, you are sent back to sign in.",
       "open": "/dashboard",
-      "tests": [
-        "__tests__/api-client.test.ts"
-      ],
-      "watch": [
-        "lib/api/client.ts"
-      ]
+      "tests": ["__tests__/api-client.test.ts"],
+      "watch": ["lib/api/client.ts"]
     },
     {
       "id": "home",
@@ -113,15 +105,10 @@
       "id": "home.dashboard",
       "parent": "home",
       "title": "Dashboard",
-      "steps": [
-        "Sign in at /login as the administrator.",
-        "Open Dashboard."
-      ],
+      "steps": ["Sign in at /login as the administrator.", "Open Dashboard."],
       "expect": "The Dashboard shows Revenue Collected, Open Assessments and Active Offices cards (placeholder values such as NGN 0.00 until the revenue modules exist).",
       "open": "/dashboard",
-      "watch": [
-        "app/(dashboard)/dashboard/page.tsx"
-      ]
+      "watch": ["app/(dashboard)/dashboard/page.tsx"]
     },
     {
       "id": "home.approvals",
@@ -141,9 +128,7 @@
         "features/workflow/ui/version-action-bar.tsx",
         "features/workflow/lib/acted.ts"
       ],
-      "tests": [
-        "__tests__/workflow-acted.test.ts"
-      ],
+      "tests": ["__tests__/workflow-acted.test.ts"],
       "added": {
         "pr": 4,
         "on": "2026-12-01"
@@ -189,9 +174,7 @@
         "features/taxpayers/columns/taxpayer-columns.tsx",
         "features/taxpayers/lib/list-params.ts"
       ],
-      "tests": [
-        "__tests__/taxpayer-forms.test.ts"
-      ]
+      "tests": ["__tests__/taxpayer-forms.test.ts"]
     },
     {
       "id": "taxpayers.lookup",
@@ -219,11 +202,12 @@
         "Fill the required fields (names, NIN, phone, address, LGA of the address, tax office, profession) and press Capture registration.",
         "Try again with the same NIN; then with NIN 99999999991."
       ],
-      "expect": "The registration is saved and opens on its profile with \"Awaiting approval\" in place of the Tax ID and the note \"You captured this registration. A Registration Supervisor must approve it.\" The same NIN shows \"This registration matches …\" at the top of the form; 99999999991 shows \"The registry has this number under Chinedu Okonkwo.\" under NIN.",
+      "expect": "The registration is saved and opens on its profile with \"Awaiting approval\" in place of the Tax ID and the note \"You captured this registration. A Registration Supervisor must approve it.\" The same NIN opens \"This registration matches another\" with the match listed and \"This NIN is already registered\", and only Close; 99999999991 shows \"The registry has this number under Chinedu Okonkwo.\" under NIN.",
       "open": "/admin/taxpayers/individuals",
       "tests": [
         "__tests__/form-errors.test.ts",
-        "__tests__/taxpayer-forms.test.ts"
+        "__tests__/taxpayer-forms.test.ts",
+        "__tests__/duplicates-and-checks.test.ts"
       ],
       "watch": [
         "features/individual-taxpayers/ui/register-individual-sheet.tsx",
@@ -279,9 +263,7 @@
       ],
       "expect": "The registration opens on its profile with the agency's code and name, its accounting officer and address from the directory, and \"Awaiting approval\". It is listed under State Agencies with Registration \"Awaiting approval\". Choosing the same agency again shows \"This agency is already registered as a taxpayer.\" under State Agency. Once approved it has a Tax ID with the agency sequence (…-AGY-… in the default format); the edit changes only the tax office.",
       "open": "/admin/taxpayers/state-agencies",
-      "tests": [
-        "__tests__/state-agency-taxpayers.test.ts"
-      ],
+      "tests": ["__tests__/state-agency-taxpayers.test.ts"],
       "watch": [
         "features/state-agency-taxpayers/ui/state-agency-taxpayers.page.tsx",
         "features/state-agency-taxpayers/ui/register-state-agency-dialog.tsx",
@@ -310,9 +292,7 @@
       ],
       "expect": "The officer sees \"You captured this registration. A Registration Supervisor must approve it.\" and no Approve button. Return stays disabled until remarks are typed. After the return the officer sees \"Returned for changes\" with the remarks and the buttons Edit, Submit again and Cancel registration (one Edit only). Approving shows \"Approved. Tax ID … issued.\"; the profile then shows the Tax ID, Active, \"Registered\" with the date and \"Tax Account: open since\" the date, and the taxpayer appears in the Individuals list. A supervisor of another tax office sees no approval buttons.",
       "open": "/approvals",
-      "tests": [
-        "__tests__/registration-bar.test.ts"
-      ],
+      "tests": ["__tests__/registration-bar.test.ts"],
       "watch": [
         "features/taxpayers/api/taxpayers-api.ts",
         "features/taxpayers/lib/registration-bar.ts",
@@ -355,21 +335,80 @@
       "title": "See the matches an officer accepted",
       "steps": [
         "Register an individual with phone 08031234567.",
-        "Register another individual with phone +2348031234567; when the phone match is shown, give a reason of 10 characters or more and register it anyway.",
+        "Register another individual with phone +2348031234567; in the duplicate dialog, give a reason of 10 characters or more and press Register anyway.",
         "As a Registration Supervisor, open the second registration."
       ],
       "expect": "Above the approval buttons: \"Accepted matches\", with \"Phone matches\" the other registration (a link that opens it), when it was accepted, and the reason. A taxpayer with no accepted match shows nothing there.",
       "open": "/admin/taxpayers/registrations",
       "tests": [
-        "__tests__/registration-bar.test.ts"
+        "__tests__/registration-bar.test.ts",
+        "__tests__/duplicates-and-checks.test.ts"
       ],
       "watch": [
         "features/taxpayers/ui/accepted-matches.tsx",
-        "features/taxpayers/lib/taxpayer-errors.ts"
+        "features/taxpayers/lib/taxpayer-errors.ts",
+        "features/taxpayers/ui/duplicate-matches-dialog.tsx"
       ],
-      "note": "Until the duplicate dialog (TASK-F808) is built, the override is sent through the API; the dialog comes in the next PR.",
       "added": {
         "pr": 6,
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "id": "taxpayers.duplicate-dialog",
+      "parent": "taxpayers",
+      "title": "Register despite a phone or email match",
+      "steps": [
+        "Sign in at /login as a Registration Officer.",
+        "Register an individual whose phone is an existing taxpayer's, written another way (08031234567 and +2348031234567).",
+        "In the dialog, type a reason shorter than 10 characters and press Register anyway; then give a longer reason and press it again.",
+        "Have a supervisor return a registration, register someone else with its phone (with a reason), then press Submit again on the returned one and give a reason.",
+        "Register someone with an existing taxpayer's NIN."
+      ],
+      "expect": "\"This registration matches another\" lists each match: Matches on, the taxpayer (a link that opens in a new tab), the Tax ID or \"Awaiting approval\", and the registration status; nothing was saved. A short reason shows \"Give a reason of at least 10 characters.\" A valid reason saves the registration and opens it, with the matches under \"Accepted matches\". Submit again saves the reason first, then shows \"Submitted again for approval.\" A NIN match says \"This NIN is already registered\" and offers only Close.",
+      "open": "/admin/taxpayers/individuals",
+      "tests": ["__tests__/duplicates-and-checks.test.ts"],
+      "watch": [
+        "features/taxpayers/ui/duplicate-matches-dialog.tsx",
+        "features/taxpayers/lib/taxpayer-errors.ts",
+        "features/taxpayers/ui/registration-action-bar.tsx",
+        "features/individual-taxpayers/ui/register-individual-sheet.tsx",
+        "features/individual-taxpayers/ui/individual-taxpayer-detail.page.tsx",
+        "features/corporate-taxpayers/ui/register-corporate-sheet.tsx",
+        "features/corporate-taxpayers/ui/corporate-taxpayer-detail.page.tsx"
+      ],
+      "added": {
+        "pr": 7,
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "id": "taxpayers.registry-check",
+      "parent": "taxpayers",
+      "title": "Check a NIN or CAC number with the registry",
+      "steps": [
+        "Sign in at /login as a Registration Officer and open Register individual.",
+        "Type the first and last name and NIN 99999999991, and press Check beside the NIN; then try 99999999990 and an ordinary 11-digit NIN.",
+        "Fill the rest of the form with NIN 99999999992 and press Capture registration.",
+        "In Register corporate, type CAC number RC9999991 and press Check; then type the company name and press it.",
+        "Open an approved individual's profile and point at \"NIN verified\"."
+      ],
+      "expect": "99999999991: \"The registry has this number under Chinedu Okonkwo.\"; 99999999990: \"The registry has no such number.\"; an ordinary NIN: a \"Verified\" badge. Each has \"Simulated check (QoreID not connected)\" under it, and the result goes when the number or a name changes. 99999999992 on save: \"The registry isn't answering\" with Try again, and the same words under NIN. Check stays disabled until the number and the name are filled in; RC9999991 then shows \"Registry Holdings Limited\". The profile's \"NIN verified\" badge shows when it was checked.",
+      "open": "/admin/taxpayers/individuals",
+      "tests": [
+        "__tests__/duplicates-and-checks.test.ts",
+        "__tests__/taxpayer-forms.test.ts"
+      ],
+      "watch": [
+        "features/taxpayers/ui/registry-check.tsx",
+        "features/taxpayers/lib/registry-check.ts",
+        "features/taxpayers/api/taxpayers-api.ts",
+        "features/individual-taxpayers/ui/individual-form-fields.tsx",
+        "features/corporate-taxpayers/ui/corporate-form-fields.tsx",
+        "features/taxpayers/ui/taxpayer-header.tsx"
+      ],
+      "added": {
+        "pr": 7,
         "on": "2026-12-01"
       }
     },
@@ -384,9 +423,7 @@
       ],
       "expect": "An active taxpayer offers Mark dormant and Deregister; a dormant one Reactivate and Deregister; a deregistered one only Reactivate. A reason is required, and a future date can't be picked. The status badge changes and the reason shows under the name.",
       "open": "/admin/taxpayers",
-      "tests": [
-        "__tests__/taxpayer-forms.test.ts"
-      ],
+      "tests": ["__tests__/taxpayer-forms.test.ts"],
       "watch": [
         "features/taxpayers/ui/status-actions.tsx",
         "features/taxpayers/ui/taxpayer-header.tsx",
@@ -798,9 +835,7 @@
       ],
       "expect": "Entries list Timestamp, Actor, Action, Entity type and Result; an entry opens \"Audit log details\" with the changes; a range over 31 days is refused.",
       "open": "/admin/audit-logs",
-      "tests": [
-        "__tests__/audit-date-range.test.ts"
-      ],
+      "tests": ["__tests__/audit-date-range.test.ts"],
       "watch": [
         "app/(dashboard)/admin/audit-logs/page.tsx",
         "features/audit-logs/ui/audit-logs.page.tsx"
@@ -871,9 +906,7 @@
       ],
       "expect": "A new temporary password is shown once, and it signs in.",
       "open": "/admin/users",
-      "watch": [
-        "features/users/ui/user-detail.page.tsx"
-      ]
+      "watch": ["features/users/ui/user-detail.page.tsx"]
     },
     {
       "id": "access.roles",

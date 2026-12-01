@@ -37,8 +37,9 @@ export function duplicateFieldTitle(field: DuplicateMatch["field"]): string {
 }
 
 /**
- * The matches as one sentence, until the duplicate dialog (TASK-F808) is built:
- * "Matches Ngozi Eze (phone, email; awaiting approval)."
+ * The matches as one sentence, for a supervisor's approval refused by a duplicate (the officer's
+ * forms open the duplicate dialog instead): "This registration matches Ngozi Eze, awaiting
+ * approval (phone, email)."
  */
 export function describeDuplicates(matches: DuplicateMatch[]): string {
   const byTaxpayer = new Map<string, { m: DuplicateMatch; fields: string[] }>()
@@ -54,6 +55,24 @@ export function describeDuplicates(matches: DuplicateMatch[]): string {
     return `${who} (${fields.join(", ")})`
   })
   return `This registration matches ${parts.join("; ")}.`
+}
+
+/** The shortest reason the server accepts for registering despite a phone or email match. */
+export const DUPLICATE_REASON_MIN = 10
+
+/** A NIN or CAC number match, which no reason can accept; null when every match is a phone or email. */
+export function blockingMatch(
+  matches: DuplicateMatch[]
+): "nin" | "cacNumber" | null {
+  const m = matches.find((x) => x.field === "nin" || x.field === "cacNumber")
+  return m ? (m.field as "nin" | "cacNumber") : null
+}
+
+/** The server's refusal of a reason that is too short (400 `taxpayer.duplicate.override-reason`). */
+export function duplicateReasonRefusal(err: ApiError): string | null {
+  return err.messageKey === "taxpayer.duplicate.override-reason"
+    ? err.message
+    : null
 }
 
 /** The answer of a NIN or CAC check that refused a save (TASK-F809). */
@@ -73,9 +92,14 @@ export function verificationRefusal(err: ApiError): VerificationRefusal | null {
   return (err.details as VerificationRefusal | undefined) ?? null
 }
 
-/** What to show under the NIN or CAC number for a refused check. */
-export function describeVerification(v: VerificationRefusal): string {
+/** What to show under the NIN or CAC number for a check or a refused save. */
+export function describeVerification(v: {
+  result: VerificationRefusal["result"] | "VERIFIED"
+  registryName: string | null
+}): string {
   switch (v.result) {
+    case "VERIFIED":
+      return "Verified."
     case "MISMATCH":
       return v.registryName
         ? `The registry has this number under ${v.registryName}.`
@@ -85,4 +109,9 @@ export function describeVerification(v: VerificationRefusal): string {
     case "UNAVAILABLE":
       return "The registry isn't answering. Try again shortly."
   }
+}
+
+/** A save refused because the registry didn't answer (503): the form offers Try again. */
+export function registryUnavailable(err: ApiError): boolean {
+  return verificationRefusal(err)?.result === "UNAVAILABLE"
 }

@@ -7,7 +7,10 @@ import { useForm } from "react-hook-form"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
-import { fetchIndividualTaxpayer } from "@/features/individual-taxpayers/api/individual-taxpayers-api"
+import {
+  fetchIndividualTaxpayer,
+  updateIndividualTaxpayer,
+} from "@/features/individual-taxpayers/api/individual-taxpayers-api"
 import { applyIndividualFormError } from "@/features/individual-taxpayers/lib/form-errors"
 import {
   formatNaira,
@@ -23,11 +26,20 @@ import {
   type IndividualFormInput,
   type IndividualFormValues,
 } from "@/features/individual-taxpayers/schemas"
-import type { IndividualTaxpayer } from "@/features/individual-taxpayers/types"
+import type {
+  IndividualTaxpayer,
+  UpdateIndividualTaxpayerPayload,
+} from "@/features/individual-taxpayers/types"
 import { IndividualFormFields } from "@/features/individual-taxpayers/ui/individual-form-fields"
 import { useUpdateIndividualTaxpayerMutation } from "@/features/individual-taxpayers/usecases/update-individual-taxpayer.usecase"
 import { employerLabel } from "@/features/taxpayers/lib/employer-select"
 import { canEditTaxpayer } from "@/features/taxpayers/lib/taxpayer-permissions"
+import { registryUnavailable } from "@/features/taxpayers/lib/taxpayer-errors"
+import {
+  DuplicateMatchesDialog,
+  useDuplicateDialog,
+} from "@/features/taxpayers/ui/duplicate-matches-dialog"
+import { RegistryUnavailableAlert } from "@/features/taxpayers/ui/registry-check"
 import { TaxpayerHeader } from "@/features/taxpayers/ui/taxpayer-header"
 import { AcceptedMatches } from "@/features/taxpayers/ui/accepted-matches"
 import { RegistrationActionBar } from "@/features/taxpayers/ui/registration-action-bar"
@@ -58,6 +70,8 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
   const updateMutation = useUpdateIndividualTaxpayerMutation(detail.id)
   const [editing, setEditing] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [registryDown, setRegistryDown] = useState(false)
+  const duplicates = useDuplicateDialog()
 
   const form = useForm<IndividualFormInput, unknown, IndividualFormValues>({
     resolver: zodResolver(individualFormSchema),
@@ -82,13 +96,26 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
       notify.info("No changes to save.")
       return
     }
+    send(patch)
+  }
+
+  /** Saves the edit; a duplicate opens the dialog, which can save it again with a reason. */
+  function send(patch: UpdateIndividualTaxpayerPayload) {
     setFormError(null)
+    setRegistryDown(false)
     updateMutation.mutate(patch, {
-      onSuccess: () => setEditing(false),
-      onError: (error) =>
-        setFormError(
-          applyIndividualFormError(normaliseError(error), form.setError)
-        ),
+      onSuccess: () => {
+        duplicates.close()
+        setEditing(false)
+      },
+      onError: (error) => {
+        const err = normaliseError(error)
+        const resend = (reason: string) =>
+          send({ ...patch, duplicateOverride: { reason } })
+        if (duplicates.handleError(err, resend)) return
+        setRegistryDown(registryUnavailable(err))
+        setFormError(applyIndividualFormError(err, form.setError))
+      },
     })
   }
 
@@ -122,6 +149,11 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
           registrationStatus={detail.registrationStatus}
           instanceId={detail.instanceId}
           onEdit={() => setEditing(true)}
+          acceptMatches={(reason) =>
+            updateIndividualTaxpayer(detail.id, {
+              duplicateOverride: { reason },
+            })
+          }
         />
       </div>
 
@@ -139,6 +171,9 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
                 <AlertDescription>{formError}</AlertDescription>
               </Alert>
             ) : null}
+            {registryDown ? (
+              <RegistryUnavailableAlert pending={updateMutation.isPending} />
+            ) : null}
             <IndividualFormFields
               control={form.control}
               idPrefix="individual-detail"
@@ -152,6 +187,7 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
                 onClick={() => {
                   form.reset(individualToFormValues(detail))
                   setFormError(null)
+                  setRegistryDown(false)
                   setEditing(false)
                 }}
               >
@@ -233,6 +269,10 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
           </dl>
         )}
       </section>
+      <DuplicateMatchesDialog
+        {...duplicates.dialogProps}
+        pending={updateMutation.isPending}
+      />
     </>
   )
 }

@@ -2,9 +2,7 @@ import type { UseFormSetError } from "react-hook-form"
 
 import type { IndividualFormInput } from "@/features/individual-taxpayers/schemas"
 import {
-  describeDuplicates,
   describeVerification,
-  duplicateMatches,
   verificationRefusal,
 } from "@/features/taxpayers/lib/taxpayer-errors"
 import { applyApiFieldErrors } from "@/lib/form-errors"
@@ -26,8 +24,6 @@ export function applyIndividualFormError(
   err: ApiError,
   setError: UseFormSetError<IndividualFormInput>
 ): string | null {
-  const matches = duplicateMatches(err)
-  if (matches) return describeDuplicates(matches)
   const check = verificationRefusal(err)
   if (check) {
     setError("nin", { type: "server", message: describeVerification(check) })

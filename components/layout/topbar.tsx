@@ -27,42 +27,14 @@ import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { TopbarTaxIdLookupGate } from "@/features/taxpayers/ui/topbar-tax-id-lookup"
-
-const routeLabels: Record<string, string> = {
-  admin: "Administration",
-  "bank-accounts": "Bank Accounts",
-  "business-lines": "Business Lines",
-  currencies: "Currencies",
-  dashboard: "Dashboard",
-  "notification-templates": "Notification Templates",
-  "audit-logs": "Audit Trail",
-  regions: "Regions",
-  "revenue-targets": "Revenue Targets",
-  taxpayers: "Taxpayer Registry",
-  individuals: "Individual Taxpayers",
-  corporates: "Corporate Taxpayers",
-  roles: "Roles",
-  settings: "Global Settings",
-  "tax-offices": "Tax Offices",
-  "tax-types": "Tax Types",
-  users: "Users",
-}
-
-function getBreadcrumbs(pathname: string) {
-  const segments = pathname.split("/").filter(Boolean)
-
-  return segments.map((segment, index) => ({
-    href: `/${segments.slice(0, index + 1).join("/")}`,
-    label: routeLabels[segment] ?? segment.replaceAll("-", " "),
-  }))
-}
+import { breadcrumbsFor } from "@/lib/breadcrumbs"
 
 export function Topbar() {
   const pathname = usePathname()
   const router = useRouter()
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
-  const breadcrumbs = getBreadcrumbs(pathname)
+  const breadcrumbs = breadcrumbsFor(pathname)
   const userName = user
     ? [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email
     : "ATRMS Admin"
@@ -81,26 +53,27 @@ export function Topbar() {
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-      <div className="flex min-w-0 items-center gap-2 px-4">
+      <div className="flex min-w-0 flex-1 items-center gap-2 pl-4">
         <SidebarTrigger className="-ml-1" />
         <Separator
           orientation="vertical"
           className="mr-2 data-vertical:h-4 data-vertical:self-auto"
         />
-        <Breadcrumb>
-          <BreadcrumbList>
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="flex-nowrap">
             {breadcrumbs.map((breadcrumb, index) => {
               const isLast = index === breadcrumbs.length - 1
 
               return (
                 <Fragment key={breadcrumb.href}>
+                  {/* On a phone only the current page shows, so the crumb can't push into the search. */}
                   <BreadcrumbItem
-                    className={
-                      index === 0 ? "hidden md:inline-flex" : undefined
-                    }
+                    className={isLast ? "min-w-0" : "hidden md:inline-flex"}
                   >
                     {isLast ? (
-                      <BreadcrumbPage>{breadcrumb.label}</BreadcrumbPage>
+                      <BreadcrumbPage className="block truncate">
+                        {breadcrumb.label}
+                      </BreadcrumbPage>
                     ) : (
                       <BreadcrumbLink asChild>
                         <Link href={breadcrumb.href}>{breadcrumb.label}</Link>
@@ -116,7 +89,7 @@ export function Topbar() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-3 px-2 sm:px-3">
+      <div className="flex min-w-0 flex-[1.4] items-center justify-end gap-3 px-2 sm:px-3">
         <TopbarTaxIdLookupGate />
       </div>
       <div className="flex items-center gap-2 px-4">
@@ -160,7 +133,7 @@ export function Topbar() {
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <KeyRoundIcon />
-                Change Password
+                Change password
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

@@ -20,6 +20,7 @@ import {
   taxOfficesReferenceSelectQueryOptions,
 } from "@/lib/query/admin-reference-select-queries"
 import { queryKeys } from "@/lib/query-keys"
+import { useAuthStore } from "@/features/authentication/store/auth-store"
 
 const STATUS_FILTER_OPTIONS = [
   { value: "__all__", label: "All statuses" },
@@ -32,26 +33,42 @@ const STATUS_FILTER_OPTIONS = [
 export function UsersPage() {
   const [createSheetOpen, setCreateSheetOpen] = useState(false)
 
-  const { data: roles = [] } = useQuery(rolesReferenceSelectQueryOptions())
-
-  const { data: taxOffices = [] } = useQuery(
-    taxOfficesReferenceSelectQueryOptions()
+  // The filters' option lists are only asked for when the person may see users (and roles):
+  // otherwise the page shows "no permission" and these calls would only be refused.
+  const canReadUsers = useAuthStore((state) =>
+    state.hasPermission(PermissionCodes.userRead)
   )
+  const canReadRoles = useAuthStore((state) =>
+    state.hasPermission(PermissionCodes.roleRead)
+  )
+  const { data: roles = [] } = useQuery({
+    ...rolesReferenceSelectQueryOptions(),
+    enabled: canReadUsers && canReadRoles,
+  })
+
+  const { data: taxOffices = [] } = useQuery({
+    ...taxOfficesReferenceSelectQueryOptions(),
+    enabled: canReadUsers,
+  })
 
   const filters = useMemo<DataTableFilterConfig[]>(
     () => [
-      {
-        type: "select",
-        paramKey: "roleId",
-        label: "Role",
-        placeholder: "Role",
-        widthClass: "w-[160px]",
-        emptyValue: "__all__",
-        options: [
-          { value: "__all__", label: "All roles" },
-          ...roles.map((r) => ({ value: r.id, label: r.name })),
-        ],
-      },
+      ...(canReadRoles
+        ? [
+            {
+              type: "select" as const,
+              paramKey: "roleId",
+              label: "Role",
+              placeholder: "Role",
+              widthClass: "w-[160px]",
+              emptyValue: "__all__",
+              options: [
+                { value: "__all__", label: "All roles" },
+                ...roles.map((r) => ({ value: r.id, label: r.name })),
+              ],
+            },
+          ]
+        : []),
       {
         type: "select",
         paramKey: "taxOfficeId",
@@ -74,7 +91,7 @@ export function UsersPage() {
         options: [...STATUS_FILTER_OPTIONS],
       },
     ],
-    [roles, taxOffices]
+    [canReadRoles, roles, taxOffices]
   )
 
   return (

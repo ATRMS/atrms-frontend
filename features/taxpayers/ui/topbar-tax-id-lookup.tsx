@@ -37,7 +37,7 @@ function TopbarTaxIdLookup() {
       <PopoverAnchor asChild>
         <div
           className={cn(
-            "relative flex w-full max-w-sm min-w-48 items-center gap-2 rounded-md border border-input bg-background px-2 shadow-xs",
+            "relative flex w-full max-w-sm min-w-0 items-center gap-2 rounded-md border border-input bg-background px-2 shadow-xs sm:min-w-48",
             open && "ring-2 ring-ring"
           )}
         >

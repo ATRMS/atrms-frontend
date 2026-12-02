@@ -108,7 +108,7 @@ export function NavUser({
               <DropdownMenuItem asChild>
                 <Link href="/change-password">
                   <KeyRoundIcon />
-                  Change Password
+                  Change password
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>

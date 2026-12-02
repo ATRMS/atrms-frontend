@@ -239,6 +239,13 @@
         "errors.confirm",
         "errors.broken-forms"
       ]
+    },
+    {
+      "id": "system.navigation",
+      "parent": "system",
+      "title": "Navigation: Taxpayers at the top level, readable breadcrumbs, sentence case, no sideways scrolling on phones",
+      "status": "done",
+      "checks": ["errors.navigation"]
     }
   ]
 }

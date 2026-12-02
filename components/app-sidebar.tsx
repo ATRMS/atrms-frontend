@@ -5,6 +5,7 @@ import {
   BanknoteIcon,
   Building2Icon,
   CheckCheckIcon,
+  ContactIcon,
   FileChartColumnIcon,
   GavelIcon,
   LandmarkIcon,
@@ -68,6 +69,12 @@ const data = {
       url: "/approvals",
       icon: <CheckCheckIcon />,
       permission: PermissionCodes.workflowInbox,
+    },
+    {
+      title: "Taxpayers",
+      url: "/admin/taxpayers",
+      icon: <ContactIcon />,
+      permission: PermissionCodes.taxpayerRead,
     },
     {
       title: "Reports",
@@ -245,11 +252,6 @@ const data = {
           url: "/admin/audit-logs",
           permission: PermissionCodes.auditRead,
         },
-        {
-          title: "Taxpayer registry",
-          url: "/admin/taxpayers",
-          permission: PermissionCodes.taxpayerRead,
-        },
       ],
     },
   ],
@@ -298,9 +300,9 @@ function withActiveState(pathname: string, items: NavItem[]) {
 
     return {
       ...item,
-      isActive:
-        pathname === item.url ||
-        Boolean(items?.some((subItem) => subItem.isActive)),
+      isActive: items
+        ? pathname === item.url || items.some((subItem) => subItem.isActive)
+        : pathname === item.url || pathname.startsWith(`${item.url}/`),
       items,
     }
   })

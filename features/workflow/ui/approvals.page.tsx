@@ -15,6 +15,7 @@ import { openTaxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
 import { fetchWorkflowInbox } from "@/features/workflow/api/workflow-api"
 import type { InboxItem } from "@/features/workflow/types"
 import { queryKeys } from "@/lib/query-keys"
+import { cn } from "@/lib/utils"
 
 export function inboxHref(item: InboxItem): string | null {
   if (item.entityType === "TAXPAYER") return openTaxpayerHref(item.entityId)
@@ -37,7 +38,12 @@ export function ApprovalsPage() {
         accessorKey: "entityReference",
         header: "Reference",
         cell: ({ row }) => (
-          <span className="font-mono text-sm">
+          <span
+            className={cn(
+              "text-sm",
+              row.original.entityType !== "TAXPAYER" && "font-mono"
+            )}
+          >
             {row.original.entityReference}
           </span>
         ),
@@ -111,7 +117,12 @@ export function ApprovalsPage() {
                   </Badge>
                 ) : null}
               </div>
-              <span className="font-mono text-[13px]">
+              {/* A registration's reference is the person's name; others are codes. */}
+              <span
+                className={cn(
+                  item.entityType !== "TAXPAYER" && "font-mono text-[13px]"
+                )}
+              >
                 {item.entityReference}
               </span>
               <span className="text-muted-foreground">

@@ -104,6 +104,14 @@ const filters: DataTableFilterConfig[] = [
   },
 ]
 
+/** A name inside a sentence: lower case, except acronyms such as LGA. */
+function inSentence(name: string) {
+  return name
+    .split(" ")
+    .map((word) => (word === word.toUpperCase() ? word : word.toLowerCase()))
+    .join(" ")
+}
+
 export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
   const client = useQueryClient()
   const canWrite = useAuthStore((state) =>
@@ -225,7 +233,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
     <PermissionGate
       permission={PermissionCodes.masterDataRead}
       fallback={
-        <PermissionDeniedFallback resourceLabel={props.title.toLowerCase()} />
+        <PermissionDeniedFallback resourceLabel={inSentence(props.title)} />
       }
     >
       <div className="flex flex-col gap-6">
@@ -235,7 +243,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
           action={
             canWrite ? (
               <Button onClick={() => openForm(null)}>
-                Add {props.singular.toLowerCase()}
+                Add {inSentence(props.singular)}
               </Button>
             ) : null
           }
@@ -247,14 +255,14 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
             fetchMasterDataList<CodeNameRecord>(props.collectionPath, params)
           }
           filters={filters}
-          what={props.title.toLowerCase()}
-          emptyMessage={`No ${props.title.toLowerCase()} match your filters.`}
+          what={inSentence(props.title)}
+          emptyMessage={`No ${inSentence(props.title)} match your filters.`}
         />
         <Dialog open={formOpen} onOpenChange={setFormOpen}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {editing ? "Edit" : "Add"} {props.singular.toLowerCase()}
+                {editing ? "Edit" : "Add"} {inSentence(props.singular)}
               </DialogTitle>
               <DialogDescription>
                 Codes cannot be changed after creation.
@@ -326,8 +334,8 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
             <AlertDialogHeader>
               <AlertDialogTitle>
                 {blocked
-                  ? `Cannot deactivate ${props.singular.toLowerCase()}`
-                  : `${confirming?.active ? "Deactivate" : "Activate"} ${props.singular.toLowerCase()}?`}
+                  ? `Cannot deactivate ${inSentence(props.singular)}`
+                  : `${confirming?.active ? "Deactivate" : "Activate"} ${inSentence(props.singular)}?`}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {blocked

@@ -32,6 +32,7 @@ import {
 } from "@/features/authority-profile/api/authority-profile-api"
 import {
   authorityProfileSchema,
+  authorityProfileToForm,
   type AuthorityProfileInput,
   type AuthorityProfileValues,
 } from "@/features/authority-profile/schemas"
@@ -85,23 +86,12 @@ export function AuthorityProfilePage() {
     "master-data.authority-profile.state-code-invalid": "stateCode",
   })
   useEffect(() => {
-    if (profile.data)
-      form.reset({
-        ...profile.data,
-        shortName: profile.data.shortName ?? "",
-        phone: profile.data.phone ?? "",
-        website: profile.data.website ?? "",
-      })
+    if (profile.data) form.reset(authorityProfileToForm(profile.data))
   }, [form, profile.data])
   const save = useMutation({
     mutationFn: updateAuthorityProfile,
     onSuccess: async (data) => {
-      form.reset({
-        ...data,
-        shortName: data.shortName ?? "",
-        phone: data.phone ?? "",
-        website: data.website ?? "",
-      })
+      form.reset(authorityProfileToForm(data))
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("authority-profile"),
       })
@@ -193,6 +183,7 @@ export function AuthorityProfilePage() {
                     control={form.control}
                     name="shortName"
                     label="Short name"
+                    required
                     render={({ field, fieldState }) => (
                       <Input
                         {...field}
@@ -207,7 +198,6 @@ export function AuthorityProfilePage() {
                     control={form.control}
                     name="authorityCode"
                     label="Authority code"
-                    required
                     render={({ field, fieldState }) => (
                       <Input
                         {...field}
@@ -243,7 +233,6 @@ export function AuthorityProfilePage() {
                     control={form.control}
                     name="email"
                     label="Email"
-                    required
                     render={({ field, fieldState }) => (
                       <Input
                         {...field}

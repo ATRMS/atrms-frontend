@@ -1079,6 +1079,54 @@
         "components/shared/code-name-master-data-page.tsx",
         "features/regions/ui/regions.page.tsx"
       ]
+    },
+    {
+      "id": "errors.broken-forms",
+      "parent": "errors",
+      "title": "Forms that used to fail now save",
+      "steps": [
+        "On a new installation, fill Organisation → Authority profile and press Save profile.",
+        "Add a currency.",
+        "Edit a region and change its name.",
+        "Open Add bank account twice.",
+        "Open a statutory parameter (try PIT_BANDS and a rate) and press Submit proposal without entering anything."
+      ],
+      "expect": "The profile saves; Short name is required and Authority code and Email are optional, as on the server. The currency and the region save. The default currency (NGN) is chosen on every opening. An untouched proposal is refused (\"Enter the rate for band 1\", \"Enter a value\") and nothing is sent.",
+      "open": "/admin/authority-profile",
+      "tests": ["__tests__/broken-forms.test.ts"],
+      "watch": [
+        "features/authority-profile/schemas.ts",
+        "features/currencies/api/currencies-api.ts",
+        "features/regions/ui/regions.page.tsx",
+        "features/bank-accounts/ui/bank-account-form-sheet.tsx",
+        "components/ui/select.tsx",
+        "features/parameters/schemas.ts",
+        "features/parameters/ui/value-editor.tsx"
+      ]
+    },
+    {
+      "id": "errors.navigation",
+      "parent": "errors",
+      "title": "Navigation, names and phone width",
+      "steps": [
+        "Sign in and look at the sidebar.",
+        "Open a user, a statutory parameter and a taxpayer, and read the breadcrumb.",
+        "Open LGAs and the user menu.",
+        "Sign in as someone who can't see users and open /admin/users.",
+        "On a phone (390 pixels wide), open the taxpayer lists and a few admin pages."
+      ],
+      "expect": "Taxpayers is a top-level item under Approvals, not under Access. Breadcrumbs use sentence case, show \"Details\" for a record ID and keep codes such as PIT_BANDS. Buttons read \"Add LGA\" and \"Change password\". A person without permission sees the no-permission page with no refused calls behind it. On a phone no page scrolls sideways; the registry tabs scroll on their own and the breadcrumb shortens instead of running into the search.",
+      "open": "/admin/taxpayers",
+      "tests": ["__tests__/breadcrumbs.test.ts"],
+      "watch": [
+        "components/app-sidebar.tsx",
+        "components/layout/topbar.tsx",
+        "lib/breadcrumbs.ts",
+        "features/taxpayers/ui/taxpayers-registry-layout.tsx",
+        "features/taxpayers/ui/topbar-tax-id-lookup.tsx",
+        "features/users/ui/users.page.tsx",
+        "components/shared/code-name-master-data-page.tsx"
+      ]
     }
   ]
 }

@@ -5,12 +5,7 @@ import { useRouter } from "next/navigation"
 import { useTransition } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import {
-  ChevronDownIcon,
-  KeyRoundIcon,
-  LanguagesIcon,
-  LogOutIcon,
-} from "lucide-react"
+import { KeyRoundIcon, LanguagesIcon, LogOutIcon } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -70,8 +65,9 @@ export function initialsOf(name: string): string {
 }
 
 /**
- * The person, top right: their name and role beside a navy circle with their initials (white
- * on the phone's navy bar). The menu holds changing the password, the language and signing out.
+ * The person, top right: a navy circle with their initials (white on the phone's navy bar). Their
+ * name, email, role and office show when it opens, with changing the password, the language and
+ * signing out.
  */
 export function UserMenu() {
   const router = useRouter()
@@ -111,18 +107,8 @@ export function UserMenu() {
         <button
           type="button"
           aria-label={`Open the menu for ${name}`}
-          className="flex min-h-11 items-center gap-3 rounded-lg px-1 text-left outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring max-md:hover:bg-sidebar-accent"
+          className="flex size-11 items-center justify-center rounded-full text-left outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring max-md:hover:bg-sidebar-accent"
         >
-          <span className="hidden max-w-56 flex-col leading-tight lg:flex">
-            <span className="truncate text-sm font-medium text-foreground">
-              {name}
-            </span>
-            {roleLine ? (
-              <span className="truncate text-xs text-muted-foreground">
-                {roleLine}
-              </span>
-            ) : null}
-          </span>
           <span
             aria-hidden
             className={cn(
@@ -132,10 +118,6 @@ export function UserMenu() {
           >
             {initials}
           </span>
-          <ChevronDownIcon
-            aria-hidden
-            className="hidden size-4 text-muted-foreground lg:block"
-          />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-64 rounded-lg">

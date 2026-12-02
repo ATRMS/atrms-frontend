@@ -4,7 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 
 import type { UserListItem } from "@/features/users/types"
 import {
-  formatRoleLabel,
+  rolesSummary,
   formatUserFullName,
   UserStatusBadge,
 } from "@/features/users/lib/user-display"
@@ -41,15 +41,20 @@ export const usersColumns: ColumnDef<UserListItem>[] = [
     cell: ({ row }) => row.original.phone ?? "—",
   },
   {
-    id: "role",
-    accessorFn: (row) => row.role,
-    header: "Role",
-    cell: ({ row }) => formatRoleLabel(row.original.role),
+    id: "roles",
+    accessorFn: (row) => rolesSummary(row.roles),
+    header: "Roles",
+    cell: ({ row }) => rolesSummary(row.original.roles),
   },
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => <UserStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <UserStatusBadge
+        status={row.original.status}
+        lockedUntil={row.original.lockedUntil}
+      />
+    ),
   },
   {
     id: "actions",

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useForm } from "react-hook-form"
 
 import {
@@ -40,6 +40,10 @@ import { fetchTaxTypesList } from "@/features/tax-types/api/tax-types-api"
 import { currenciesReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import { queryKeys } from "@/lib/query-keys"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 async function loadActiveTaxTypeSelectOptions(search: string) {
   const res = await fetchTaxTypesList({
@@ -93,22 +97,25 @@ function BankAccountCreateBody({
     [currencies]
   )
 
+  const defaultCurrencyIdRef = useRef(defaultCurrencyId)
   const form = useForm<BankAccountCreateFormValues>({
     resolver: zodResolver(bankAccountCreateSchema),
     defaultValues: emptyCreate,
   })
-
+  const serverError = useFormServerError(form)
+  // Start each opening empty with the default currency chosen. The currency used to be set only
+  // when the list first loaded, so the reset on a later opening wiped it.
   useEffect(() => {
-    if (open) {
-      form.reset(emptyCreate)
-    }
+    if (!open) return
+    // In the reset itself: a value set just after a reset is lost when the fields re-register.
+    form.reset({ ...emptyCreate, currencyId: defaultCurrencyIdRef.current })
   }, [open, form])
-
+  // The currency list may arrive after the sheet opens: fill the currency then, and only it.
   useEffect(() => {
-    if (!defaultCurrencyId) return
-    const cid = form.getValues("currencyId")
-    if (!cid) form.setValue("currencyId", defaultCurrencyId)
-  }, [defaultCurrencyId, form])
+    defaultCurrencyIdRef.current = defaultCurrencyId
+    if (open && defaultCurrencyId && !form.getValues("currencyId"))
+      form.setValue("currencyId", defaultCurrencyId, { shouldDirty: false })
+  }, [open, form, defaultCurrencyId])
 
   return (
     <>
@@ -122,7 +129,9 @@ function BankAccountCreateBody({
       <form
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={form.handleSubmit((values) => {
+          serverError.clear()
           createMutation.mutate(values, {
+            onError: serverError.onError,
             onSuccess: () => {
               form.reset(emptyCreate)
               onClose()
@@ -268,6 +277,7 @@ function BankAccountCreateBody({
           </FieldGroup>
         </div>
 
+        <FormErrorAlert className="mx-4" error={serverError.error} />
         <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
           <SheetClose asChild>
             <Button type="button" variant="outline">
@@ -307,6 +317,7 @@ function BankAccountEditBody({
       revenueHeadId: row.revenueHeadId ?? "",
     },
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     form.reset({
@@ -333,7 +344,9 @@ function BankAccountEditBody({
       <form
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={form.handleSubmit((values) => {
+          serverError.clear()
           updateMutation.mutate(values, {
+            onError: serverError.onError,
             onSuccess: () => onClose(),
           })
         })}
@@ -481,6 +494,7 @@ function BankAccountEditBody({
           </FieldGroup>
         </div>
 
+        <FormErrorAlert className="mx-4" error={serverError.error} />
         <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
           <SheetClose asChild>
             <Button type="button" variant="outline">

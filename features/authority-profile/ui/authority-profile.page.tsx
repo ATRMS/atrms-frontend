@@ -32,6 +32,7 @@ import {
 } from "@/features/authority-profile/api/authority-profile-api"
 import {
   authorityProfileSchema,
+  authorityProfileToForm,
   type AuthorityProfileInput,
   type AuthorityProfileValues,
 } from "@/features/authority-profile/schemas"
@@ -39,9 +40,13 @@ import type { BrandingAsset } from "@/features/authority-profile/types"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { normaliseError } from "@/lib/api/client"
-import { applyApiFieldErrors } from "@/lib/form-errors"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
+import { LoadError } from "@/components/shared/load-error"
 
 const assets: BrandingAsset[] = ["logo", "banner", "emblem", "signature"]
 export function AuthorityProfilePage() {
@@ -77,38 +82,22 @@ export function AuthorityProfilePage() {
       website: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.authority-profile.state-code-invalid": "stateCode",
+  })
   useEffect(() => {
-    if (profile.data)
-      form.reset({
-        ...profile.data,
-        shortName: profile.data.shortName ?? "",
-        phone: profile.data.phone ?? "",
-        website: profile.data.website ?? "",
-      })
+    if (profile.data) form.reset(authorityProfileToForm(profile.data))
   }, [form, profile.data])
   const save = useMutation({
     mutationFn: updateAuthorityProfile,
     onSuccess: async (data) => {
-      form.reset({
-        ...data,
-        shortName: data.shortName ?? "",
-        phone: data.phone ?? "",
-        website: data.website ?? "",
-      })
+      form.reset(authorityProfileToForm(data))
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("authority-profile"),
       })
       notify.success("Authority profile saved.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.authority-profile.state-code-invalid": "stateCode",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const upload = useMutation({
     mutationFn: ({ asset, file }: { asset: BrandingAsset; file: File }) =>
@@ -116,7 +105,8 @@ export function AuthorityProfilePage() {
     onSuccess: () => {
       setChecking(true)
       notify.success("Checking the file…")
-      window.setTimeout(() => setChecking(false), 30000)
+      // The scan job runs about once a minute, so keep looking for the new image for 90 seconds.
+      window.setTimeout(() => setChecking(false), 90000)
     },
     onError: (caught) => {
       const error = normaliseError(caught)
@@ -132,6 +122,21 @@ export function AuthorityProfilePage() {
       <div className="flex flex-col gap-4">
         <Skeleton className="h-12 w-72" />
         <Skeleton className="h-96 w-full" />
+      </div>
+    )
+  // Never show the form over a failed load: saving it would wipe the real profile.
+  if (profile.isError)
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Authority profile"
+          description="Manage the authority identity used across Tax IDs and official documents."
+        />
+        <LoadError
+          error={profile.error}
+          what="the authority profile"
+          onRetry={() => void profile.refetch()}
+        />
       </div>
     )
   return (
@@ -152,7 +157,13 @@ export function AuthorityProfilePage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={form.handleSubmit((values) => save.mutate(values))}>
+            <form
+              noValidate
+              onSubmit={form.handleSubmit((values) => {
+                serverError.clear()
+                save.mutate(values)
+              })}
+            >
               <FieldGroup>
                 <FormField
                   control={form.control}
@@ -173,6 +184,7 @@ export function AuthorityProfilePage() {
                     control={form.control}
                     name="shortName"
                     label="Short name"
+                    required
                     render={({ field, fieldState }) => (
                       <Input
                         {...field}
@@ -187,7 +199,6 @@ export function AuthorityProfilePage() {
                     control={form.control}
                     name="authorityCode"
                     label="Authority code"
-                    required
                     render={({ field, fieldState }) => (
                       <Input
                         {...field}
@@ -223,7 +234,6 @@ export function AuthorityProfilePage() {
                     control={form.control}
                     name="email"
                     label="Email"
-                    required
                     render={({ field, fieldState }) => (
                       <Input
                         {...field}
@@ -309,6 +319,10 @@ export function AuthorityProfilePage() {
                     )}
                   />
                 </div>
+                <FormErrorAlert
+                  error={serverError.error}
+                  title="Profile not saved"
+                />
                 {canWrite ? (
                   <Button type="submit" disabled={save.isPending}>
                     Save profile

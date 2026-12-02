@@ -1,13 +1,14 @@
+/** Every field is null until the authority is first set up. */
 export interface AuthorityProfile {
-  name: string
+  name: string | null
   shortName: string | null
-  authorityCode: string
-  stateCode: string
-  address: string
-  headName: string
-  headTitle: string
+  authorityCode: string | null
+  stateCode: string | null
+  address: string | null
+  headName: string | null
+  headTitle: string | null
   phone: string | null
-  email: string
+  email: string | null
   website: string | null
 }
 export type BrandingAsset = "logo" | "banner" | "emblem" | "signature"

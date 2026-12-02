@@ -1,6 +1,6 @@
 "use client"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { BackLink } from "@/components/shared/back-link"
 import { FormField } from "@/components/shared/form-field"
@@ -27,6 +27,7 @@ import {
 import type {
   ParameterValue,
   ParameterVersion,
+  ValueType,
 } from "@/features/parameters/types"
 import { ValueEditor } from "@/features/parameters/ui/value-editor"
 import { formatParameterValue } from "@/features/parameters/ui/parameters.page"
@@ -34,16 +35,26 @@ import { runWorkflowAction } from "@/features/workflow/api/workflow-api"
 import { StatusHistory } from "@/features/workflow/ui/status-history"
 import { VersionActionBar } from "@/features/workflow/ui/version-action-bar"
 import type { WorkflowAction } from "@/features/workflow/types"
-import { normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
+import { zodResolver } from "@hookform/resolvers/zod"
+import {
+  PARAMETER_FIELD_KEYS,
+  parameterProposalSchema,
+  type ParameterProposalValues,
+} from "@/features/parameters/schemas"
+import { workflowActionMessage } from "@/features/workflow/lib/action-message"
+import { formatDay } from "@/lib/format-day"
 
-type FormValues = {
-  value: string
-  effectiveFrom: string
-  sourceReference: string
-}
+type FormValues = ParameterProposalValues
 export function ParameterDetailPage({ code }: { code: string }) {
   const client = useQueryClient()
   const canWrite = useAuthStore((state) =>
@@ -62,13 +73,26 @@ export function ParameterDetailPage({ code }: { code: string }) {
   })
   const [selected, setSelected] = useState<ParameterVersion | null>(null)
   const [open, setOpen] = useState(false)
+  // The rules depend on the parameter's value type, which loads after the form is created,
+  // so the resolver reads the loaded type each time it runs.
+  const valueTypeRef = useRef<ValueType>("AMOUNT")
+  useEffect(() => {
+    if (parameter.data) valueTypeRef.current = parameter.data.valueType
+  }, [parameter.data])
   const form = useForm<FormValues>({
+    resolver: (values, context, options) =>
+      zodResolver(parameterProposalSchema(valueTypeRef.current))(
+        values,
+        context,
+        options
+      ),
     defaultValues: {
       value: "",
       effectiveFrom: new Date().toISOString().slice(0, 10),
       sourceReference: "",
     },
   })
+  const serverError = useFormServerError(form, PARAMETER_FIELD_KEYS)
   const current = selected ?? versions.data?.[0] ?? null
   function openEditor(version?: ParameterVersion | null) {
     const item = version ?? null
@@ -80,8 +104,9 @@ export function ParameterDetailPage({ code }: { code: string }) {
           ? JSON.stringify(item.value)
           : String(item.value)
       : parameter.data?.valueType === "BANDS"
-        ? JSON.stringify([{ upTo: null, rate: "0" }])
+        ? JSON.stringify([{ upTo: null, rate: "" }])
         : ""
+    serverError.clear()
     form.reset({
       value: raw,
       effectiveFrom:
@@ -118,13 +143,7 @@ export function ParameterDetailPage({ code }: { code: string }) {
       setOpen(false)
       notify.success("Parameter proposal submitted.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      form.setError(
-        error.messageKey?.includes("source") ? "sourceReference" : "value",
-        { type: "server", message: error.message }
-      )
-    },
+    onError: serverError.onError,
   })
   const action = useMutation({
     mutationFn: ({
@@ -138,15 +157,31 @@ export function ParameterDetailPage({ code }: { code: string }) {
         `${apiPaths.masterData.parameterVersion(code, current?.version ?? 0)}/${next}`,
         remarks
       ),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("parameters"),
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
+      notify.success(workflowActionMessage(variables.next))
     },
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
-  if (!parameter.data) return <p>Loading parameter…</p>
+  if (parameter.isPending || versions.isPending)
+    return <Skeleton className="h-64 w-full" />
+  if (parameter.isError || versions.isError)
+    return (
+      <div className="flex flex-col gap-6">
+        <BackLink href="/admin/parameters">Back to parameters</BackLink>
+        <LoadError
+          error={parameter.error ?? versions.error}
+          what="this parameter"
+          onRetry={() => {
+            void parameter.refetch()
+            void versions.refetch()
+          }}
+        />
+      </div>
+    )
   return (
     <div className="flex flex-col gap-6">
       <BackLink href="/admin/parameters">Back to parameters</BackLink>
@@ -187,7 +222,7 @@ export function ParameterDetailPage({ code }: { code: string }) {
                 {formatParameterValue(version.value, parameter.data.valueType)}
               </span>
               <span>
-                {version.effectiveFrom}
+                {formatDay(version.effectiveFrom)}
                 {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
               </span>
               <Badge>{version.status}</Badge>
@@ -197,6 +232,7 @@ export function ParameterDetailPage({ code }: { code: string }) {
             <VersionActionBar
               status={current.status}
               proposedBy={current.proposedBy}
+              instanceId={current.instanceId}
               pending={action.isPending}
               onEdit={() => openEditor(current)}
               onAction={(next, remarks) => action.mutate({ next, remarks })}
@@ -217,7 +253,11 @@ export function ParameterDetailPage({ code }: { code: string }) {
           </DialogHeader>
           <form
             className="flex flex-col gap-4"
-            onSubmit={form.handleSubmit((values) => save.mutate(values))}
+            noValidate
+            onSubmit={form.handleSubmit((values) => {
+              serverError.clear()
+              save.mutate(values)
+            })}
           >
             <FieldGroup>
               <FormField
@@ -261,6 +301,10 @@ export function ParameterDetailPage({ code }: { code: string }) {
                 )}
               />
             </FieldGroup>
+            <FormErrorAlert
+              error={serverError.error}
+              title="Proposal not submitted"
+            />
             <DialogFooter>
               <Button
                 type="button"

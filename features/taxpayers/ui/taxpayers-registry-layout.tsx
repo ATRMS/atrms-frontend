@@ -10,7 +10,7 @@ const TABS = [
   {
     value: "all",
     href: "/admin/taxpayers",
-    label: "All Taxpayers",
+    label: "All taxpayers",
     isActive: (pathname: string) =>
       pathname === "/admin/taxpayers" || pathname === "/admin/taxpayers/",
   },
@@ -31,12 +31,19 @@ const TABS = [
       pathname.startsWith("/admin/taxpayers/corporates/"),
   },
   {
-    value: "tin-requests",
-    href: "/admin/taxpayers/tin-requests",
-    label: "TIN Requests",
+    value: "state-agencies",
+    href: "/admin/taxpayers/state-agencies",
+    label: "State Agencies",
     isActive: (pathname: string) =>
-      pathname === "/admin/taxpayers/tin-requests" ||
-      pathname.startsWith("/admin/taxpayers/tin-requests/"),
+      pathname === "/admin/taxpayers/state-agencies" ||
+      pathname.startsWith("/admin/taxpayers/state-agencies/"),
+  },
+  {
+    value: "registrations",
+    href: "/admin/taxpayers/registrations",
+    label: "Registrations",
+    isActive: (pathname: string) =>
+      pathname === "/admin/taxpayers/registrations",
   },
 ] as const
 
@@ -46,9 +53,14 @@ export function TaxpayersRegistryLayout({ children }: { children: ReactNode }) {
     TABS.find((tab) => tab.isActive(pathname))?.value ?? TABS[0].value
 
   return (
-    <div className="flex flex-col gap-4">
-      <Tabs value={activeTab} aria-label="Taxpayer registry sections">
-        <TabsList>
+    <div className="flex min-w-0 flex-col gap-4">
+      {/* The tabs scroll sideways on a phone rather than widening the page. */}
+      <Tabs
+        value={activeTab}
+        aria-label="Taxpayer registry sections"
+        className="min-w-0 overflow-x-auto border-b"
+      >
+        <TabsList variant="line" className="w-max">
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value} asChild>
               <Link href={tab.href}>{tab.label}</Link>

@@ -68,6 +68,11 @@ export async function updateUser(
   return unwrapApiPayload(res.data)
 }
 
+/** Lifts a lock from failed sign-ins (409 when the account isn't locked). */
+export async function unlockUser(userId: string): Promise<void> {
+  await apiClient.post(apiPaths.users.unlock(userId))
+}
+
 export async function resetUserPassword(
   userId: string
 ): Promise<ResetPasswordResponseData> {

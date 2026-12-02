@@ -32,12 +32,18 @@ import { Textarea } from "@/components/ui/textarea"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import type { GoLiveCheck, SignOffArea } from "@/features/go-live/types"
-import { apiClient, normaliseError } from "@/lib/api/client"
+import { apiClient } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import type { ApiResponse } from "@/types/api"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
 
 const schema = z.object({
   signerName: z.string().trim().min(1, "Signer name is required"),
@@ -78,6 +84,9 @@ export function GoLivePage() {
       notes: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.signoff.future-date": "signedOn",
+  })
   const save = useMutation({
     mutationFn: (values: Values) =>
       apiClient.post(apiPaths.masterData.goLiveSignoffs, { area, ...values }),
@@ -88,12 +97,7 @@ export function GoLivePage() {
       setArea(null)
       notify.success("Sign-off recorded.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (error.messageKey === "master-data.signoff.future-date")
-        form.setError("signedOn", { type: "server", message: error.message })
-      else notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   return (
     <PermissionGate
@@ -105,76 +109,93 @@ export function GoLivePage() {
           title="Go-live check"
           description="Confirm that statutory values and legal wording are ready for production."
           action={
-            <Badge variant={query.data?.ready ? "default" : "destructive"}>
-              {query.data?.ready ? "Ready" : "Not ready"}
-            </Badge>
+            query.data ? (
+              <Badge variant={query.data.ready ? "default" : "destructive"}>
+                {query.data.ready ? "Ready" : "Not ready"}
+              </Badge>
+            ) : null
           }
         />
-        <div className="grid gap-4 lg:grid-cols-2">
-          {query.data?.modules.map((module) => (
-            <Card key={module.module}>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between gap-2">
-                  {module.module}
-                  <Badge variant={module.ready ? "default" : "secondary"}>
-                    {module.ready ? "Ready" : "Missing values"}
-                  </Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
-                {module.missing.length ? (
-                  module.missing.map((code) => (
-                    <Button key={code} asChild variant="outline" size="sm">
-                      <Link href={`/admin/parameters/${code}`}>{code}</Link>
-                    </Button>
-                  ))
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Nothing missing.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {(["PARAMETERS", "CITATIONS"] as const).map((signArea) => {
-            const status = query.data?.signOffs.find(
-              (item) => item.area === signArea
-            )
-            return (
-              <Card key={signArea}>
-                <CardHeader>
-                  <CardTitle>
-                    {signArea === "PARAMETERS"
-                      ? "Parameters"
-                      : "Legal citations"}{" "}
-                    sign-off
-                  </CardTitle>
-                  <CardDescription>
-                    {status?.signed && status.latest
-                      ? `Signed by ${status.latest.signerName} on ${status.latest.signedOn}`
-                      : "Needs a sign-off"}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {canSign ? (
-                    <Button
-                      variant={status?.signed ? "outline" : "default"}
-                      onClick={() => setArea(signArea)}
-                    >
-                      Record sign-off
-                    </Button>
-                  ) : null}
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
+        {query.isPending ? (
+          <Skeleton className="h-64 w-full" />
+        ) : query.isError ? (
+          <LoadError
+            error={query.error}
+            what="the go-live check"
+            onRetry={() => void query.refetch()}
+          />
+        ) : (
+          <>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {query.data?.modules.map((module) => (
+                <Card key={module.module}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between gap-2">
+                      {module.module}
+                      <Badge variant={module.ready ? "default" : "secondary"}>
+                        {module.ready ? "Ready" : "Missing values"}
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex flex-wrap gap-2">
+                    {module.missing.length ? (
+                      module.missing.map((code) => (
+                        <Button key={code} asChild variant="outline" size="sm">
+                          <Link href={`/admin/parameters/${code}`}>{code}</Link>
+                        </Button>
+                      ))
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Nothing missing.
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {(["PARAMETERS", "CITATIONS"] as const).map((signArea) => {
+                const status = query.data?.signOffs.find(
+                  (item) => item.area === signArea
+                )
+                return (
+                  <Card key={signArea}>
+                    <CardHeader>
+                      <CardTitle>
+                        {signArea === "PARAMETERS"
+                          ? "Parameters"
+                          : "Legal citations"}{" "}
+                        sign-off
+                      </CardTitle>
+                      <CardDescription>
+                        {status?.signed && status.latest
+                          ? `Signed by ${status.latest.signerName} on ${status.latest.signedOn}`
+                          : "Needs a sign-off"}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {canSign ? (
+                        <Button
+                          variant={status?.signed ? "outline" : "default"}
+                          onClick={() => setArea(signArea)}
+                        >
+                          Record sign-off
+                        </Button>
+                      ) : null}
+                    </CardContent>
+                  </Card>
+                )
+              })}
+            </div>
+          </>
+        )}
         <Dialog
           open={Boolean(area)}
           onOpenChange={(open) => {
-            if (!open) setArea(null)
+            if (!open) {
+              setArea(null)
+              serverError.clear()
+            }
           }}
         >
           <DialogContent>
@@ -186,7 +207,11 @@ export function GoLivePage() {
             </DialogHeader>
             <form
               className="flex flex-col gap-4"
-              onSubmit={form.handleSubmit((values) => save.mutate(values))}
+              noValidate
+              onSubmit={form.handleSubmit((values) => {
+                serverError.clear()
+                save.mutate(values)
+              })}
             >
               <FieldGroup>
                 <FormField
@@ -243,6 +268,10 @@ export function GoLivePage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert
+                error={serverError.error}
+                title="Sign-off not recorded"
+              />
               <DialogFooter>
                 <Button
                   type="button"

@@ -33,7 +33,11 @@ export interface Me {
 
 /** Client-visible auth session shape (tokens live in HttpOnly cookies, not here). */
 export type AuthSessionPayload = {
-  user: AuthUser & { fullName: string; roleScopes: MeRole[] }
+  user: AuthUser & {
+    fullName: string
+    roleScopes: MeRole[]
+    taxOffice: { id: string; name: string } | null
+  }
   mustChangePassword: boolean
   permissions: string[]
 }

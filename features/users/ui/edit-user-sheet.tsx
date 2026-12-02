@@ -37,11 +37,16 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { notify } from "@/lib/notify"
+import { taxOfficesReferenceSelectQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import {
-  rolesReferenceSelectQueryOptions,
-  taxOfficesReferenceSelectQueryOptions,
-} from "@/lib/query/admin-reference-select-queries"
-import type { ApiError } from "@/types/api"
+  rolesToFormValues,
+  toRolesPayload,
+} from "@/features/users/lib/role-payload"
+import { RoleAssignmentsField } from "@/features/users/ui/role-assignments-field"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 function userToFormValues(user: UserDetail): UpdateUserFormValues {
   return {
@@ -51,7 +56,7 @@ function userToFormValues(user: UserDetail): UpdateUserFormValues {
     lastName: user.lastName,
     staffId: user.staffId ?? "",
     phone: user.phone ?? "",
-    roleCode: user.role?.trim() ?? "",
+    roles: rolesToFormValues(user.roles),
     taxOfficeId: user.taxOfficeId ?? OPTIONAL_SELECT_NONE,
   }
 }
@@ -60,7 +65,7 @@ function toUpdatePayload(values: UpdateUserFormValues): UpdateUserPayload {
   const payload: UpdateUserPayload = {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
-    roleCode: values.roleCode.trim(),
+    roles: toRolesPayload(values.roles),
   }
 
   const middleName = values.middleName?.trim()
@@ -107,7 +112,6 @@ export function EditUserSheet({
   onOpenChange,
   canUpdate,
 }: EditUserSheetProps) {
-  const { data: roles = [] } = useQuery(rolesReferenceSelectQueryOptions())
   const { data: taxOffices = [] } = useQuery(
     taxOfficesReferenceSelectQueryOptions()
   )
@@ -127,16 +131,17 @@ export function EditUserSheet({
 
   const updateMutation = useUpdateUserMutation(userId)
 
+  const serverError = useFormServerError(form)
+
   function onSubmit(values: UpdateUserFormValues) {
+    serverError.clear()
     updateMutation.mutate(toUpdatePayload(values), {
       onSuccess: (updated) => {
         form.reset(userToFormValues(updated))
         onOpenChange(false)
         notify.success("User updated.")
       },
-      onError: (error: ApiError) => {
-        notify.error(error.message)
-      },
+      onError: serverError.onError,
     })
   }
 
@@ -280,34 +285,13 @@ export function EditUserSheet({
                 )}
               />
 
-              <FormField
+              <RoleAssignmentsField
                 control={form.control}
-                name="roleCode"
-                label="Role"
-                required
-                render={({ field, fieldState }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={!canUpdate}
-                  >
-                    <SelectTrigger
-                      id={field.name}
-                      aria-invalid={fieldState.invalid}
-                    >
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {roles.map((role) => (
-                          <SelectItem key={role.id} value={role.code}>
-                            {role.name}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                )}
+                disabled={!canUpdate}
+                error={
+                  form.formState.errors.roles?.root?.message ??
+                  form.formState.errors.roles?.message
+                }
               />
 
               <FormField
@@ -353,6 +337,7 @@ export function EditUserSheet({
             ) : null}
           </div>
 
+          <FormErrorAlert className="mx-4" error={serverError.error} />
           <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
             <SheetClose asChild>
               <Button type="button" variant="outline">

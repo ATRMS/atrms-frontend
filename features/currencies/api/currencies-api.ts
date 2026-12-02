@@ -25,9 +25,10 @@ export async function fetchCurrenciesReference(): Promise<CurrencyListItem[]> {
 export async function createCurrency(
   payload: CurrencyWritePayload
 ): Promise<CurrencyListItem> {
+  // A new currency is never the default: "Set as default" on the list does that.
   const res = await apiClient.post<ApiResponse<CurrencyListItem>>(
     apiPaths.masterData.currencies,
-    payload
+    { ...payload, isDefault: false }
   )
 
   return unwrapApiPayload(res.data)

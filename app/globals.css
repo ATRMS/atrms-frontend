@@ -15,6 +15,16 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-teal: var(--teal);
+  --color-teal-ink: var(--teal-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -48,72 +58,94 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.52 0.105 223.128);
-  --primary-foreground: oklch(0.984 0.019 200.873);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.865 0.127 207.078);
-  --chart-2: oklch(0.715 0.143 215.221);
-  --chart-3: oklch(0.609 0.126 221.723);
-  --chart-4: oklch(0.52 0.105 223.128);
-  --chart-5: oklch(0.45 0.085 224.283);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.609 0.126 221.723);
-  --sidebar-primary-foreground: oklch(0.984 0.019 200.873);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Atlas RMS: navy is the primary colour, teal the secondary. Values from the design system;
+     the sidebar is navy with teal marking where you are (decided 2 Dec 2026). */
+  --background: #f4f7fb;
+  --foreground: #0b2545;
+  --card: #ffffff;
+  --card-foreground: #0b2545;
+  --popover: #ffffff;
+  --popover-foreground: #0b2545;
+  --primary: #063b7a;
+  --primary-foreground: #ffffff;
+  --secondary: #e0f5f3;
+  --secondary-foreground: #00756d;
+  --muted: #eef2f8;
+  --muted-foreground: #4a5d78;
+  --accent: #e8eef7;
+  --accent-foreground: #063b7a;
+  --destructive: #b42318;
+  --border: #d5deea;
+  --input: #7b8ba3;
+  --ring: #00756d;
+  --teal: #00a99d;
+  --teal-ink: #00756d;
+  --success: #16794a;
+  --success-soft: #e3f4ea;
+  --warning: #8a5a00;
+  --warning-soft: #fff3d6;
+  --danger-soft: #fdeceb;
+  --info: #1d5aa6;
+  --info-soft: #e8eef7;
+  --chart-1: #063b7a;
+  --chart-2: #00a99d;
+  --chart-3: #1d5aa6;
+  --chart-4: #5fd8cc;
+  --chart-5: #7b8ba3;
+  --radius: 0.5rem;
+  --sidebar: #063b7a;
+  --sidebar-foreground: #c9d8ee;
+  --sidebar-primary: #2fcabd;
+  --sidebar-primary-foreground: #06213f;
+  --sidebar-accent: #164a8a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.14);
+  --sidebar-ring: #2fcabd;
+  --sidebar-label: #a9bfdd;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.45 0.085 224.283);
-  --primary-foreground: oklch(0.984 0.019 200.873);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.865 0.127 207.078);
-  --chart-2: oklch(0.715 0.143 215.221);
-  --chart-3: oklch(0.609 0.126 221.723);
-  --chart-4: oklch(0.52 0.105 223.128);
-  --chart-5: oklch(0.45 0.085 224.283);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.715 0.143 215.221);
-  --sidebar-primary-foreground: oklch(0.302 0.056 229.695);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #08111d;
+  --foreground: #e8eef7;
+  --card: #122238;
+  --card-foreground: #e8eef7;
+  --popover: #122238;
+  --popover-foreground: #e8eef7;
+  --primary: #7fb0f0;
+  --primary-foreground: #06213f;
+  --secondary: #0f2f31;
+  --secondary-foreground: #5fd8cc;
+  --muted: #0b1626;
+  --muted-foreground: #a3b3c9;
+  --accent: #16294a;
+  --accent-foreground: #e8eef7;
+  --destructive: #ff8a80;
+  --border: #26384f;
+  --input: #5f7493;
+  --ring: #5fd8cc;
+  --teal: #2fcabd;
+  --teal-ink: #5fd8cc;
+  --success: #5fd39a;
+  --success-soft: #10301f;
+  --warning: #f2c063;
+  --warning-soft: #33280f;
+  --danger-soft: #3a1714;
+  --info: #9cc3f5;
+  --info-soft: #16294a;
+  --chart-1: #7fb0f0;
+  --chart-2: #2fcabd;
+  --chart-3: #9cc3f5;
+  --chart-4: #5fd8cc;
+  --chart-5: #a3b3c9;
+  --sidebar: #0b1626;
+  --sidebar-foreground: #c9d8ee;
+  --sidebar-primary: #2fcabd;
+  --sidebar-primary-foreground: #06213f;
+  --sidebar-accent: #16294a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #26384f;
+  --sidebar-ring: #2fcabd;
+  --sidebar-label: #a3b3c9;
 }
 
 @layer base {
@@ -125,5 +157,37 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Loading (see the brand page, board 10). Everything stops when reduced motion is asked for. */
+@keyframes atlas-draw-left {
+  0% { stroke-dashoffset: 47; }
+  30%, 85% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 47; }
+}
+@keyframes atlas-draw-right {
+  0%, 20% { stroke-dashoffset: 47; }
+  50%, 85% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 47; }
+}
+@keyframes atlas-land {
+  0%, 50% { opacity: 0; transform: scale(0.6); }
+  62%, 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+@keyframes atlas-slide {
+  0% { left: -35%; }
+  100% { left: 100%; }
+}
+@layer components {
+  .atlas-loader .left { stroke-dasharray: 47; animation: atlas-draw-left 1.8s ease-in-out infinite; }
+  .atlas-loader .right { stroke-dasharray: 47; animation: atlas-draw-right 1.8s ease-in-out infinite; }
+  .atlas-loader .land { transform-origin: 32px 44px; transform-box: view-box; animation: atlas-land 1.8s ease-out infinite; }
+  .atlas-progress > i { position: absolute; inset-block: 0; width: 35%; border-radius: 2px; background: var(--teal); animation: atlas-slide 1.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .atlas-loader .left, .atlas-loader .right { animation: none; stroke-dasharray: none; }
+    .atlas-loader .land { animation: none; opacity: 1; }
+    .atlas-progress > i { animation: none; left: 0; width: 100%; opacity: 0.5; }
   }
 }

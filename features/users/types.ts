@@ -17,6 +17,24 @@ export type UserTitle = (typeof USER_TITLE_VALUES)[number]
 /** Matches backend user lifecycle values (TASK-F303). */
 export type UserAccountStatus = "ACTIVE" | "INACTIVE" | "LOCKED" | "PENDING"
 
+/** Where a role applies: the whole state, one region or one tax office (Epic 06E). */
+export type RoleScopeType = "STATE" | "REGION" | "OFFICE"
+
+/** A role the user holds, as the backend returns it. `scopeId` is null for STATE. */
+export interface RoleAssignment {
+  roleCode: string
+  roleName: string
+  scopeType: RoleScopeType
+  scopeId: string | null
+}
+
+/** A role to give; `scopeId` is the region or tax office, left out for STATE. */
+export interface RoleAssignmentPayload {
+  roleCode: string
+  scopeType: RoleScopeType
+  scopeId?: string
+}
+
 /** POST `/users` request body. */
 export interface CreateUserPayload {
   email: string
@@ -28,7 +46,8 @@ export interface CreateUserPayload {
   phone?: string
   staffId?: string
   taxOfficeId?: string
-  roleCode: string
+  /** At least one, at most 20. */
+  roles: RoleAssignmentPayload[]
 }
 
 /** Inner `data` from POST `/users` success envelope (`status` 201). */
@@ -48,7 +67,8 @@ export interface UpdateUserPayload {
   phone?: string
   staffId?: string
   taxOfficeId?: string
-  roleCode: string
+  /** Replaces the user's roles; at least one. */
+  roles: RoleAssignmentPayload[]
 }
 
 /** Row shape from GET `/users` list (paginated). */
@@ -65,8 +85,11 @@ export interface UserListItem {
   taxOfficeId?: string | null
   status: UserAccountStatus
   mustChangePassword?: boolean
-  /** Role code from upstream (e.g. `ASSESSOR`). */
-  role?: string | null
+  language?: string | null
+  /** Every role the user holds, each with where it applies. */
+  roles: RoleAssignment[]
+  /** When the lock from failed sign-ins ends (ISO time); null when the account isn't locked. */
+  lockedUntil?: string | null
 }
 
 /** Single-user GET `/users/:id` — same core fields as list rows unless backend extends later. */

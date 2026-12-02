@@ -89,6 +89,7 @@ export function TaxOfficesPage() {
           queryKey={queryKeys.masterData.taxOfficesLists()}
           queryFn={fetchTaxOfficesList}
           filters={filters}
+          what="tax offices"
           emptyMessage="No tax offices match your filters."
         />
 

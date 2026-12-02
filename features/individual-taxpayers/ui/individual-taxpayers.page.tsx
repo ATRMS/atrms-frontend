@@ -1,13 +1,17 @@
 "use client"
 
+import { TaxpayerCard } from "@/features/taxpayers/ui/taxpayer-card"
 import { useQuery } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
-import { fetchIndividualTaxpayersList } from "@/features/individual-taxpayers/api/individual-taxpayers-api"
-import { individualTaxpayersColumns } from "@/features/individual-taxpayers/columns/individual-taxpayers.columns"
 import { RegisterIndividualSheet } from "@/features/individual-taxpayers/ui/register-individual-sheet"
+import { taxpayersOfCategory } from "@/features/taxpayers/api/taxpayers-api"
+import { taxpayerColumns } from "@/features/taxpayers/columns/taxpayer-columns"
+import {
+  TAXPAYER_STATUS_FILTER_OPTIONS,
+  taxpayerHref,
+} from "@/features/taxpayers/lib/taxpayer-display"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
@@ -17,58 +21,23 @@ import {
 } from "@/components/data-table/data-table"
 import { Button } from "@/components/ui/button"
 import { queryKeys } from "@/lib/query-keys"
-import {
-  professionsActiveReferenceQueryOptions,
-  taxOfficesActiveReferenceQueryOptions,
-} from "@/lib/query/admin-reference-select-queries"
+import { taxOfficesActiveReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 
-const STATUS_FILTER_OPTIONS = [
-  { value: "__all__", label: "All statuses" },
-  { value: "ACTIVE", label: "Active" },
-  { value: "INACTIVE", label: "Inactive" },
-  { value: "BLACKLISTED", label: "Blacklisted" },
-  { value: "DECEASED", label: "Deceased" },
-] as const
+const columns = taxpayerColumns({ withCategory: false })
+const fetchIndividuals = taxpayersOfCategory("INDIVIDUAL")
 
-export type IndividualsTaxpayersPageProps = {
-  /** From server `searchParams.tin` — opens register sheet and pre-fills TIN when set. */
-  tin?: string
-}
-
-export function IndividualsTaxpayersPage({
-  tin: tinFromServer,
-}: IndividualsTaxpayersPageProps) {
-  const searchParams = useSearchParams()
-  const pathname = usePathname()
-  const router = useRouter()
-
-  const [manualSheetOpen, setManualSheetOpen] = useState(false)
-  const tinForRegistration = tinFromServer?.trim() ?? ""
-  const sheetOpen = manualSheetOpen || Boolean(tinForRegistration)
-
-  function handleSheetOpenChange(open: boolean) {
-    setManualSheetOpen(open)
-    if (!open && tinForRegistration) {
-      const sp = new URLSearchParams(searchParams.toString())
-      sp.delete("tin")
-      const qs = sp.toString()
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
-    }
-  }
-
+/** Approved individual taxpayers; capturing one starts a registration. */
+export function IndividualsTaxpayersPage() {
+  const [sheetOpen, setSheetOpen] = useState(false)
   const { data: activeTaxOffices = [] } = useQuery(
     taxOfficesActiveReferenceQueryOptions()
-  )
-
-  const { data: professions = [] } = useQuery(
-    professionsActiveReferenceQueryOptions()
   )
 
   const filters = useMemo<DataTableFilterConfig[]>(
     () => [
       {
         type: "search",
-        placeholder: "Search by TIN, name, or phone number…",
+        placeholder: "Search by Tax ID, name or phone…",
       },
       {
         type: "select",
@@ -77,7 +46,7 @@ export function IndividualsTaxpayersPage({
         placeholder: "Status",
         widthClass: "w-[160px]",
         emptyValue: "__all__",
-        options: [...STATUS_FILTER_OPTIONS],
+        options: [...TAXPAYER_STATUS_FILTER_OPTIONS],
       },
       {
         type: "select",
@@ -96,25 +65,8 @@ export function IndividualsTaxpayersPage({
             })),
         ],
       },
-      {
-        type: "select",
-        paramKey: "professionId",
-        label: "Profession",
-        placeholder: "Profession",
-        widthClass: "w-[220px]",
-        emptyValue: "__all__",
-        options: [
-          { value: "__all__", label: "All professions" },
-          ...[...professions]
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((p) => ({
-              value: p.id,
-              label: `${p.code} — ${p.name}`,
-            })),
-        ],
-      },
     ],
-    [activeTaxOffices, professions]
+    [activeTaxOffices]
   )
 
   return (
@@ -127,10 +79,10 @@ export function IndividualsTaxpayersPage({
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Individual taxpayers"
-          description="Register individuals and manage profiles, classification, and registry status."
+          description="Approved individuals. A new registration appears here once a Registration Supervisor approves it."
           action={
             <PermissionGate permission={PermissionCodes.taxpayerCreate}>
-              <Button type="button" onClick={() => setManualSheetOpen(true)}>
+              <Button type="button" onClick={() => setSheetOpen(true)}>
                 Register individual
               </Button>
             </PermissionGate>
@@ -138,18 +90,28 @@ export function IndividualsTaxpayersPage({
         />
 
         <DataTable
-          columns={individualTaxpayersColumns}
-          queryKey={queryKeys.taxpayers.individualsLists()}
-          queryFn={fetchIndividualTaxpayersList}
+          columns={columns}
+          queryKey={[...queryKeys.taxpayers.lists(), "individuals"]}
+          queryFn={fetchIndividuals}
           filters={filters}
+          what="individual taxpayers"
           emptyMessage="No individual taxpayers match your filters."
+          getRowHref={taxpayerHref}
+          renderCard={(row) => (
+            <TaxpayerCard
+              name={row.displayName}
+              taxId={row.taxId}
+              category={row.category}
+              taxOfficeId={row.taxOfficeId}
+              status={row.status}
+            />
+          )}
         />
 
         <PermissionGate permission={PermissionCodes.taxpayerCreate}>
           <RegisterIndividualSheet
             open={sheetOpen}
-            onOpenChange={handleSheetOpenChange}
-            initialTin={tinForRegistration || undefined}
+            onOpenChange={setSheetOpen}
           />
         </PermissionGate>
       </div>

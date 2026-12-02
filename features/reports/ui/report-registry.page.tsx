@@ -35,12 +35,15 @@ import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import type { RegistryReport } from "@/features/reports/types"
 import { fetchRolesList } from "@/features/roles/api/roles-api"
-import { apiClient, normaliseError } from "@/lib/api/client"
+import { apiClient } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import type { ApiResponse } from "@/types/api"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
+import { errorText } from "@/lib/api/describe-error"
 export function ReportRegistryPage() {
   const client = useQueryClient()
   const canWrite = useAuthStore((state) =>
@@ -77,7 +80,7 @@ export function ReportRegistryPage() {
       setEditing(null)
       notify.success("Report registry updated.")
     },
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   function edit(report: RegistryReport) {
     setEditing(report)
@@ -94,59 +97,69 @@ export function ReportRegistryPage() {
           title="Report registry"
           description="Control which reports are enabled and which roles may see them."
         />
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Roles</TableHead>
-                <TableHead>Enabled</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {reports.data?.map((report) => (
-                <TableRow key={report.code}>
-                  <TableCell>
-                    <p className="font-medium">{report.title}</p>
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {report.code}
-                    </p>
-                  </TableCell>
-                  <TableCell>{report.category}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {report.allowedRoles.map((role) => (
-                        <Badge key={role} variant="outline">
-                          {role}
-                        </Badge>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Switch
-                      checked={report.enabled}
-                      disabled
-                      aria-label={`${report.title} enabled`}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    {canWrite ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => edit(report)}
-                      >
-                        Edit
-                      </Button>
-                    ) : null}
-                  </TableCell>
+        {reports.isPending ? (
+          <Skeleton className="h-48 w-full" />
+        ) : reports.isError ? (
+          <LoadError
+            error={reports.error}
+            what="the report registry"
+            onRetry={() => void reports.refetch()}
+          />
+        ) : (
+          <div className="overflow-x-auto rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Roles</TableHead>
+                  <TableHead>Enabled</TableHead>
+                  <TableHead />
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {reports.data?.map((report) => (
+                  <TableRow key={report.code}>
+                    <TableCell>
+                      <p className="font-medium">{report.title}</p>
+                      <p className="font-mono text-xs text-muted-foreground">
+                        {report.code}
+                      </p>
+                    </TableCell>
+                    <TableCell>{report.category}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {report.allowedRoles.map((role) => (
+                          <Badge key={role} variant="outline">
+                            {role}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={report.enabled}
+                        disabled
+                        aria-label={`${report.title} enabled`}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      {canWrite ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => edit(report)}
+                        >
+                          Edit
+                        </Button>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
         <Dialog
           open={Boolean(editing)}
           onOpenChange={(open) => {

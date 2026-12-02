@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "app": "frontend",
+  "nodes": [
+    {
+      "id": "access",
+      "title": "Signing in and access",
+      "note": "Frontend Epics 01 and 03."
+    },
+    {
+      "id": "access.sign-in",
+      "parent": "access",
+      "title": "Sign in with clear refusal messages, session refresh and sign out, also over plain http on an office network",
+      "status": "done",
+      "checks": [
+        "auth.login",
+        "auth.session",
+        "auth.same-password"
+      ]
+    },
+    {
+      "id": "access.branding",
+      "parent": "access",
+      "title": "Branded sign-in page and language choice",
+      "status": "done",
+      "checks": [
+        "auth.branding",
+        "auth.language"
+      ]
+    },
+    {
+      "id": "access.passwords",
+      "parent": "access",
+      "title": "Change, forget and reset passwords",
+      "status": "done",
+      "checks": [
+        "auth.change-password",
+        "auth.forgot-reset",
+        "access.users-reset"
+      ]
+    },
+    {
+      "id": "access.users",
+      "parent": "access",
+      "title": "Users, transfers and roles",
+      "status": "done",
+      "checks": [
+        "access.users",
+        "access.users-transfer",
+        "access.roles",
+        "access.permissions",
+        "access.users-lock",
+        "access.roles-modules"
+      ],
+      "note": "Several scoped roles per user since PR #4."
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "note": "Dashboard, approvals and reports."
+    },
+    {
+      "id": "home.dashboard",
+      "parent": "home",
+      "title": "Dashboard",
+      "status": "done",
+      "checks": [
+        "home.dashboard"
+      ],
+      "note": "Placeholder figures until the revenue modules exist (Epic 15a)."
+    },
+    {
+      "id": "home.approvals",
+      "parent": "home",
+      "title": "Approvals awaiting me",
+      "status": "done",
+      "checks": [
+        "home.approvals"
+      ]
+    },
+    {
+      "id": "home.reports",
+      "parent": "home",
+      "title": "Reports by role",
+      "status": "done",
+      "checks": [
+        "home.reports"
+      ],
+      "note": "The reports themselves come with Epic 15b."
+    },
+    {
+      "id": "taxpayers",
+      "title": "Taxpayer registry",
+      "note": "Frontend Epic 04; reworked by backend Epic 08 (TASK-08I)."
+    },
+    {
+      "id": "taxpayers.registry",
+      "parent": "taxpayers",
+      "title": "Register, list and look up taxpayers",
+      "status": "done",
+      "checks": [
+        "taxpayers.list",
+        "taxpayers.lookup",
+        "taxpayers.individual",
+        "taxpayers.corporate",
+        "taxpayers.state-agency",
+        "taxpayers.language-and-tax-id"
+      ],
+      "note": "Reworked in PR #3 for Epic 08; State Agency taxpayers added in PR #5."
+    },
+    {
+      "id": "taxpayers.rework",
+      "parent": "taxpayers",
+      "title": "08I: taxId, categories, registration approval, status actions",
+      "status": "done",
+      "note": "PR #3: the API layer, Tax ID naming, TIN requests removed, working registration forms, approval and status actions. PR #5: State Agency taxpayers. PR #6: the Tax Account, the Registrations tab, approval refusals in plain words, accepted matches. PR #7: the duplicate dialog and the NIN and CAC checks. PR #8: status history, particulars history and dated changes. PR #9: the employer by Tax ID and the Employees tab; 08I's features are complete. The screens keep the current design; the mockups are applied later.",
+      "checks": [
+        "taxpayers.registration-approve",
+        "taxpayers.status-actions",
+        "taxpayers.registrations",
+        "taxpayers.accepted-matches",
+        "taxpayers.duplicate-dialog",
+        "taxpayers.registry-check",
+        "taxpayers.particulars-history",
+        "taxpayers.employees"
+      ]
+    },
+    {
+      "id": "masterdata",
+      "title": "Master data",
+      "note": "Frontend Epics 02 and 07."
+    },
+    {
+      "id": "masterdata.organisation",
+      "parent": "masterdata",
+      "title": "Authority profile, regions, offices, MDAs and LGAs",
+      "status": "done",
+      "checks": [
+        "masterdata.authority-profile",
+        "masterdata.regions",
+        "masterdata.tax-offices",
+        "masterdata.state-agencies",
+        "masterdata.lgas"
+      ]
+    },
+    {
+      "id": "masterdata.classification",
+      "parent": "masterdata",
+      "title": "Sectors, business lines, professions and tax types",
+      "status": "done",
+      "checks": [
+        "masterdata.sectors",
+        "masterdata.business-lines",
+        "masterdata.professions",
+        "masterdata.tax-types"
+      ]
+    },
+    {
+      "id": "masterdata.revenue-law",
+      "parent": "masterdata",
+      "title": "Revenue heads, parameters, citations, go-live, targets",
+      "status": "done",
+      "checks": [
+        "masterdata.revenue-heads",
+        "masterdata.parameters",
+        "masterdata.legal-citations",
+        "masterdata.go-live",
+        "masterdata.revenue-targets"
+      ]
+    },
+    {
+      "id": "masterdata.money",
+      "parent": "masterdata",
+      "title": "Currencies, bank accounts and payment channels",
+      "status": "done",
+      "checks": [
+        "masterdata.currencies",
+        "masterdata.bank-accounts",
+        "masterdata.payment-channels"
+      ]
+    },
+    {
+      "id": "system",
+      "title": "System administration",
+      "note": "Frontend Epic 05."
+    },
+    {
+      "id": "system.settings",
+      "parent": "system",
+      "title": "Global settings and notification templates",
+      "status": "done",
+      "checks": [
+        "system.settings",
+        "system.templates"
+      ]
+    },
+    {
+      "id": "system.config",
+      "parent": "system",
+      "title": "Number formats, events and the report registry",
+      "status": "done",
+      "checks": [
+        "system.number-formats",
+        "system.events",
+        "system.report-registry"
+      ]
+    },
+    {
+      "id": "system.audit",
+      "parent": "system",
+      "title": "Audit logs",
+      "status": "done",
+      "checks": [
+        "system.audit-logs"
+      ]
+    },
+    {
+      "id": "planned",
+      "title": "Planned screens",
+      "note": "Each comes after its backend epic (docs/product/prd-gap-analysis-2026-10-30.md, Section 7, in atrms-backend)."
+    },
+    {
+      "id": "planned.assessment",
+      "parent": "planned",
+      "title": "Tax calculator, returns and assessment",
+      "status": "later"
+    },
+    {
+      "id": "planned.etds",
+      "parent": "planned",
+      "title": "E-TDS (employer returns)",
+      "status": "later"
+    },
+    {
+      "id": "planned.revenue",
+      "parent": "planned",
+      "title": "Payments and collection",
+      "status": "later"
+    },
+    {
+      "id": "planned.tcc-debt",
+      "parent": "planned",
+      "title": "Tax clearance and debt",
+      "status": "later"
+    },
+    {
+      "id": "planned.reports-dashboard",
+      "parent": "planned",
+      "title": "Reports and the live dashboard",
+      "status": "later"
+    },
+    {
+      "id": "system.error-states",
+      "parent": "system",
+      "title": "Load errors, form refusals and plain validation messages, shown the same way everywhere; the five forms that couldn't be saved",
+      "status": "done",
+      "checks": [
+        "errors.load",
+        "errors.forms",
+        "errors.confirm",
+        "errors.broken-forms"
+      ]
+    },
+    {
+      "id": "system.navigation",
+      "parent": "system",
+      "title": "Navigation: Taxpayers at the top level, readable breadcrumbs, sentence case, no sideways scrolling on phones",
+      "status": "done",
+      "checks": [
+        "errors.navigation"
+      ]
+    },
+    {
+      "id": "system.redesign-frame",
+      "parent": "system",
+      "title": "Redesign: brand theme, navy frame, logo, phone tabs and loading (the mark always seen whole)",
+      "status": "done",
+      "checks": [
+        "design.frame",
+        "design.loading"
+      ]
+    },
+    {
+      "id": "system.redesign-signin",
+      "parent": "system",
+      "title": "Redesign: signing in, forgotten and reset passwords, first sign-in",
+      "status": "done",
+      "checks": [
+        "auth.login",
+        "auth.change-password",
+        "auth.forgot-reset"
+      ]
+    },
+    {
+      "id": "system.redesign-masterdata",
+      "parent": "system",
+      "title": "Redesign: master data and access as cards on phones, statuses with words and icons, readable parameters",
+      "status": "done",
+      "checks": [
+        "design.masterdata"
+      ]
+    },
+    {
+      "id": "system.sidebar-state-foot",
+      "parent": "system",
+      "title": "The state at the foot of the sidebar; the person only at the top right, as their initials (name, role and office when opened); the teal bar on main menu items only",
+      "status": "done",
+      "checks": [
+        "design.frame"
+      ]
+    }
+  ]
+}

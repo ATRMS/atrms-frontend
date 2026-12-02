@@ -13,9 +13,7 @@ export function CurrencyDefaultStar({ isDefault }: { isDefault: boolean }) {
       <StarIcon
         className={cn(
           "size-4",
-          isDefault
-            ? "fill-amber-500 text-amber-600"
-            : "text-muted-foreground/40"
+          isDefault ? "fill-teal text-teal-ink" : "text-muted-foreground/40"
         )}
       />
     </span>

@@ -21,6 +21,7 @@ import { BackLink } from "@/components/shared/back-link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { LoadError } from "@/components/shared/load-error"
 
 function InfoField({ label, value }: { label: string; value: ReactNode }) {
   return (
@@ -117,17 +118,11 @@ export function RoleDetailPage({ roleId }: RoleDetailPageProps) {
         {listQuery.isPending ? (
           <Skeleton className="h-40 w-full max-w-xl rounded-lg" />
         ) : listQuery.isError ? (
-          <p className="text-sm text-destructive">
-            Could not load roles list.{" "}
-            <Button
-              type="button"
-              variant="link"
-              className="px-0"
-              onClick={() => void listQuery.refetch()}
-            >
-              Retry
-            </Button>
-          </p>
+          <LoadError
+            error={listQuery.error}
+            what="the roles"
+            onRetry={() => void listQuery.refetch()}
+          />
         ) : !role ? (
           <p className="text-sm text-muted-foreground">
             This role was not found in the current directory.{" "}
@@ -191,13 +186,17 @@ export function RoleDetailPage({ roleId }: RoleDetailPageProps) {
               {catalogQuery.isPending || rolePermQuery.isPending ? (
                 <Skeleton className="min-h-[280px] w-full rounded-lg" />
               ) : catalogQuery.isError ? (
-                <p className="text-sm text-destructive">
-                  Could not load permission catalog.
-                </p>
+                <LoadError
+                  error={catalogQuery.error}
+                  what="the permissions"
+                  onRetry={() => void catalogQuery.refetch()}
+                />
               ) : rolePermQuery.isError ? (
-                <p className="text-sm text-destructive">
-                  Could not load role permissions.
-                </p>
+                <LoadError
+                  error={rolePermQuery.error}
+                  what="this role's permissions"
+                  onRetry={() => void rolePermQuery.refetch()}
+                />
               ) : (
                 <>
                   {isSystem ? (

@@ -30,10 +30,12 @@ import {
   type CitationFormValues,
 } from "@/features/legal-citations/schemas"
 import type { CitationVersion } from "@/features/legal-citations/types"
-import { normaliseError } from "@/lib/api/client"
-import { applyApiFieldErrors } from "@/lib/form-errors"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 export function CitationFormDialog({
   code,
@@ -62,6 +64,13 @@ export function CitationFormDialog({
       effectiveFrom: new Date().toISOString().slice(0, 10),
       sourceReference: "",
     },
+  })
+  const serverError = useFormServerError(form, {
+    "master-data.citation.code-invalid": "code",
+    "master-data.citation.jurisdiction-invalid": "jurisdiction",
+    "master-data.citation.document-types-invalid": "documentTypes",
+    "master-data.citation.source-required": "sourceReference",
+    "master-data.citation.exists": "code",
   })
   useEffect(() => {
     if (open)
@@ -102,19 +111,7 @@ export function CitationFormDialog({
       onSaved?.(saved.code)
       notify.success("Citation proposal submitted.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.citation.code-invalid": "code",
-          "master-data.citation.jurisdiction-invalid": "jurisdiction",
-          "master-data.citation.document-types-invalid": "documentTypes",
-          "master-data.citation.source-required": "sourceReference",
-          "master-data.citation.exists": "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const count = useWatch({ control: form.control, name: "citationText" }).length
   return (
@@ -272,6 +269,7 @@ export function CitationFormDialog({
               />
             </div>
           </FieldGroup>
+          <FormErrorAlert error={serverError.error} />
           <DialogFooter>
             <Button
               type="button"

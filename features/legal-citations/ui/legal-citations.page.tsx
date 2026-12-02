@@ -1,4 +1,5 @@
 "use client"
+import { ActiveBadge } from "@/components/shared/active-badge"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { ColumnDef } from "@tanstack/react-table"
@@ -10,7 +11,6 @@ import {
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
@@ -50,11 +50,7 @@ export function LegalCitationsPage() {
       {
         accessorKey: "active",
         header: "Status",
-        cell: ({ row }) => (
-          <Badge variant={row.original.active ? "default" : "secondary"}>
-            {row.original.active ? "Active" : "Inactive"}
-          </Badge>
-        ),
+        cell: ({ row }) => <ActiveBadge active={row.original.active} />,
       },
     ],
     []
@@ -88,6 +84,7 @@ export function LegalCitationsPage() {
           queryKey={queryKeys.masterData.resourceLists("legal-citations")}
           queryFn={fetchCitations}
           filters={filters}
+          what="legal citations"
           emptyMessage="No legal citations match your filters."
         />
         <CitationFormDialog

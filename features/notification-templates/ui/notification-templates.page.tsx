@@ -55,6 +55,8 @@ export function NotificationTemplatesPage() {
           columns={notificationTemplatesColumns}
           isPending={listQuery.isPending}
           isError={listQuery.isError}
+          error={listQuery.error}
+          what="notification templates"
           onRetry={() => void listQuery.refetch()}
           emptyMessage="No templates match your filters."
           filters={notificationTemplateFilters}

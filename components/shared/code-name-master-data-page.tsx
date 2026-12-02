@@ -1,5 +1,6 @@
 "use client"
 
+import { ActiveBadge } from "@/components/shared/active-badge"
 import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -28,7 +29,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -48,9 +48,14 @@ import {
   patchMasterDataRecord,
   saveMasterDataRecord,
 } from "@/lib/api/master-data"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
+import { masterDataCodeSchema } from "@/lib/validation/code"
 
 export interface CodeNameRecord {
   id: string
@@ -60,11 +65,7 @@ export interface CodeNameRecord {
 }
 
 const schema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(1, "Code is required")
-    .transform((value) => value.toUpperCase()),
+  code: masterDataCodeSchema,
   name: z.string().trim().min(1, "Name is required"),
 })
 type Values = z.infer<typeof schema>
@@ -100,6 +101,14 @@ const filters: DataTableFilterConfig[] = [
   },
 ]
 
+/** A name inside a sentence: lower case, except acronyms such as LGA. */
+function inSentence(name: string) {
+  return name
+    .split(" ")
+    .map((word) => (word === word.toUpperCase() ? word : word.toLowerCase()))
+    .join(" ")
+}
+
 export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
   const client = useQueryClient()
   const canWrite = useAuthStore((state) =>
@@ -112,6 +121,9 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
   const form = useForm<Inputs, unknown, Values>({
     resolver: zodResolver(schema),
     defaultValues: { code: "", name: "" },
+  })
+  const serverError = useFormServerError(form, {
+    [props.codeTakenKey]: "code",
   })
   const rootKey = queryKeys.masterData.resourceRoot(props.resource)
 
@@ -127,15 +139,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
       notify.success(`${props.singular} saved.`)
       setFormOpen(false)
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          [props.codeTakenKey]: "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const toggle = useMutation({
     mutationFn: (record: CodeNameRecord) =>
@@ -155,7 +159,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
       const error = normaliseError(caught)
       if (props.blockedCode && error.code === props.blockedCode)
         setBlocked(true)
-      else notify.error(error.message)
+      else notify.error(errorText(error))
     },
   })
 
@@ -180,11 +184,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
       {
         accessorKey: "active",
         header: "Status",
-        cell: ({ row }) => (
-          <Badge variant={row.original.active ? "default" : "secondary"}>
-            {row.original.active ? "Active" : "Inactive"}
-          </Badge>
-        ),
+        cell: ({ row }) => <ActiveBadge active={row.original.active} />,
       },
       {
         id: "actions",
@@ -226,7 +226,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
     <PermissionGate
       permission={PermissionCodes.masterDataRead}
       fallback={
-        <PermissionDeniedFallback resourceLabel={props.title.toLowerCase()} />
+        <PermissionDeniedFallback resourceLabel={inSentence(props.title)} />
       }
     >
       <div className="flex flex-col gap-6">
@@ -236,7 +236,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
           action={
             canWrite ? (
               <Button onClick={() => openForm(null)}>
-                Add {props.singular.toLowerCase()}
+                Add {inSentence(props.singular)}
               </Button>
             ) : null
           }
@@ -248,13 +248,14 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
             fetchMasterDataList<CodeNameRecord>(props.collectionPath, params)
           }
           filters={filters}
-          emptyMessage={`No ${props.title.toLowerCase()} match your filters.`}
+          what={inSentence(props.title)}
+          emptyMessage={`No ${inSentence(props.title)} match your filters.`}
         />
         <Dialog open={formOpen} onOpenChange={setFormOpen}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {editing ? "Edit" : "Add"} {props.singular.toLowerCase()}
+                {editing ? "Edit" : "Add"} {inSentence(props.singular)}
               </DialogTitle>
               <DialogDescription>
                 Codes cannot be changed after creation.
@@ -297,6 +298,7 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"
@@ -325,8 +327,8 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
             <AlertDialogHeader>
               <AlertDialogTitle>
                 {blocked
-                  ? `Cannot deactivate ${props.singular.toLowerCase()}`
-                  : `${confirming?.active ? "Deactivate" : "Activate"} ${props.singular.toLowerCase()}?`}
+                  ? `Cannot deactivate ${inSentence(props.singular)}`
+                  : `${confirming?.active ? "Deactivate" : "Activate"} ${inSentence(props.singular)}?`}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {blocked
@@ -335,6 +337,9 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
+              <AlertDialogCancel>
+                {blocked ? "Close" : "Cancel"}
+              </AlertDialogCancel>
               {blocked && confirming && props.blockedHref ? (
                 <Button asChild variant="outline">
                   <Link href={props.blockedHref(confirming)}>
@@ -348,10 +353,9 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
                     toggle.mutate(confirming)
                   }}
                 >
-                  Continue
+                  {confirming.active ? "Deactivate" : "Activate"}
                 </AlertDialogAction>
               ) : null}
-              <AlertDialogCancel>Close</AlertDialogCancel>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

@@ -10,6 +10,7 @@ import {
 } from "@/features/authentication/actions/session.actions"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { publicEnv, serverEnv } from "@/lib/config/env"
+import { signInUrl } from "@/lib/sign-in-url"
 import type { ApiError } from "@/types/api"
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & {
@@ -28,7 +29,15 @@ const fallbackApiError: ApiError = {
   fieldErrors: [],
 }
 
+/**
+ * The API error behind any thrown value. The response interceptor already rejects with one, so
+ * an error that is already an `ApiError` is kept, not replaced by the generic message.
+ */
 export function normaliseError(error: unknown): ApiError {
+  if (!axios.isAxiosError(error) && isApiError(error)) {
+    return fromApiErrorBody(error)
+  }
+
   if (!axios.isAxiosError(error)) {
     return {
       ...fallbackApiError,
@@ -43,17 +52,7 @@ export function normaliseError(error: unknown): ApiError {
   const responseData = error.response?.data
 
   if (isApiError(responseData)) {
-    return {
-      ...fallbackApiError,
-      ...responseData,
-      status: responseData.status,
-      message: responseData.message,
-      code: responseData.code ?? null,
-      messageKey: responseData.messageKey ?? null,
-      fieldErrors: Array.isArray(responseData.fieldErrors)
-        ? responseData.fieldErrors
-        : [],
-    }
+    return fromApiErrorBody(responseData)
   }
 
   return {
@@ -91,6 +90,19 @@ apiClient.interceptors.request.use(async (config) => {
   return config
 })
 
+/**
+ * Sends the browser to sign-in once, even when several requests on the page fail together, and
+ * keeps the page to come back to.
+ */
+let sendingToSignIn = false
+function sendToSignIn() {
+  if (typeof window === "undefined" || sendingToSignIn) return
+  sendingToSignIn = true
+  window.location.href = signInUrl(
+    `${window.location.pathname}${window.location.search}`
+  )
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -104,8 +116,7 @@ apiClient.interceptors.response.use(
       await useAuthStore.getState().logout()
 
       if (typeof window !== "undefined") {
-        const next = `${window.location.pathname}${window.location.search}`
-        window.location.href = `/login?next=${encodeURIComponent(next)}`
+        sendToSignIn()
       }
 
       return Promise.reject(normaliseError(error))
@@ -126,8 +137,7 @@ apiClient.interceptors.response.use(
         await useAuthStore.getState().logout()
 
         if (typeof window !== "undefined") {
-          const next = `${window.location.pathname}${window.location.search}`
-          window.location.href = `/login?next=${encodeURIComponent(next)}`
+          sendToSignIn()
         }
       }
     }
@@ -135,6 +145,20 @@ apiClient.interceptors.response.use(
     return Promise.reject(normaliseError(error))
   }
 )
+
+function fromApiErrorBody(
+  body: Partial<ApiError> & Pick<ApiError, "status" | "message">
+): ApiError {
+  return {
+    ...fallbackApiError,
+    ...body,
+    status: body.status,
+    message: body.message,
+    code: body.code ?? null,
+    messageKey: body.messageKey ?? null,
+    fieldErrors: Array.isArray(body.fieldErrors) ? body.fieldErrors : [],
+  }
+}
 
 function isApiError(
   value: unknown

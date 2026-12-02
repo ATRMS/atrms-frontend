@@ -14,6 +14,7 @@ export const createNotificationTemplateSchema = z
         "Use uppercase letters, numbers, and underscores (e.g. WELCOME_USER)"
       ),
     channel: z.enum(["SMS", "EMAIL"]),
+    locale: z.string().trim().min(2, "Select a language"),
     subject: z.string().trim().max(255),
     body: z.string().trim().min(1, "Body is required"),
     availableVariables: z.array(z.string().trim().min(1)).default([]),

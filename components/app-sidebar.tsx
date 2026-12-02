@@ -3,8 +3,8 @@
 import * as React from "react"
 import {
   BanknoteIcon,
-  Building2Icon,
   CheckCheckIcon,
+  ContactIcon,
   FileChartColumnIcon,
   GavelIcon,
   LandmarkIcon,
@@ -17,8 +17,7 @@ import { usePathname } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 
 import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { SidebarBrand, SidebarState } from "@/components/layout/sidebar-brand"
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +30,6 @@ import {
   PermissionCodes,
   type PermissionCode,
 } from "@/features/authentication/lib/permission-codes"
-import type { AuthSessionPayload } from "@/features/authentication/types"
 import { fetchWorkflowInbox } from "@/features/workflow/api/workflow-api"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -45,18 +43,6 @@ type NavItem = {
 }
 
 const data = {
-  user: {
-    name: "ATRMS Admin",
-    email: "admin@atrms.local",
-    avatar: "",
-  },
-  teams: [
-    {
-      name: process.env.NEXT_PUBLIC_APP_NAME ?? "ATRMS",
-      logo: <Building2Icon />,
-      plan: "Revenue Management",
-    },
-  ],
   navMain: [
     {
       title: "Dashboard",
@@ -68,6 +54,12 @@ const data = {
       url: "/approvals",
       icon: <CheckCheckIcon />,
       permission: PermissionCodes.workflowInbox,
+    },
+    {
+      title: "Taxpayers",
+      url: "/admin/taxpayers",
+      icon: <ContactIcon />,
+      permission: PermissionCodes.taxpayerRead,
     },
     {
       title: "Reports",
@@ -245,24 +237,9 @@ const data = {
           url: "/admin/audit-logs",
           permission: PermissionCodes.auditRead,
         },
-        {
-          title: "Taxpayer registry",
-          url: "/admin/taxpayers",
-          permission: PermissionCodes.taxpayerRead,
-        },
       ],
     },
   ],
-}
-
-function sidebarNavUser(user: AuthSessionPayload["user"] | null) {
-  if (!user) return data.user
-
-  return {
-    name: user.fullName || user.email,
-    email: user.email,
-    avatar: "",
-  }
 }
 
 function filterByPermission(
@@ -298,9 +275,9 @@ function withActiveState(pathname: string, items: NavItem[]) {
 
     return {
       ...item,
-      isActive:
-        pathname === item.url ||
-        Boolean(items?.some((subItem) => subItem.isActive)),
+      isActive: items
+        ? pathname === item.url || items.some((subItem) => subItem.isActive)
+        : pathname === item.url || pathname.startsWith(`${item.url}/`),
       items,
     }
   })
@@ -308,7 +285,6 @@ function withActiveState(pathname: string, items: NavItem[]) {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
-  const authUser = useAuthStore((state) => state.user)
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const inbox = useQuery({
     queryKey: [...queryKeys.workflow.inbox(), "badge"],
@@ -327,13 +303,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <SidebarBrand />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={sidebarNavUser(authUser)} />
+        <SidebarState />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

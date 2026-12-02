@@ -1,71 +1,90 @@
-import type { TaxpayerStatus } from "@/features/individual-taxpayers/types"
+import type {
+  ChangeInfoPayload,
+  TaxpayerRecordBase,
+} from "@/features/taxpayers/types"
 
+/** The backend's company types (TASK-F805). */
 export type CorporateCompanyType =
-  | "LIMITED_LIABILITY"
-  | "PUBLIC_LIMITED_COMPANY"
+  | "LLC"
+  | "PLC"
   | "PARTNERSHIP"
   | "SOLE_PROPRIETORSHIP"
   | "NGO"
   | "GOVERNMENT"
 
-export type CorporateTaxpayerListItem = {
-  id: string
-  tin: string
-  taxpayerType: "CORPORATE"
-  taxOfficeId: string
-  status: TaxpayerStatus
-  registeredAt: string
-  displayName: string
-  companyType?: CorporateCompanyType | null
-  annualTurnover?: string | number | null
+export interface Director {
+  /** Set by the server; never sent back. */
+  id?: string
+  fullName: string
+  position: string
+  nin: string | null
+  phone: string | null
+  email: string | null
+  appointedOn: string | null
 }
 
-export type CorporateTaxpayerDetail = {
-  id: string
-  tin: string
-  taxOfficeId: string
-  status: TaxpayerStatus
-  registeredAt: string
+/** `GET`, `POST` and `PATCH` on `/taxpayers/corporates`. */
+export interface CorporateTaxpayer extends TaxpayerRecordBase {
+  category: "CORPORATE"
   companyName: string
-  regNumber: string
-  dateOfIncorporation: string
-  companyType: CorporateCompanyType
-  businessLineId: string
-  phone: string
-  email: string
-  registeredAddress: string
-  operatingAddress: string
-  annualTurnover: string | number
-  employeeCount?: number | null
-}
-
-export type RegisterCorporatePayload = {
-  tin: string
-  taxOfficeId: string
-  companyName: string
-  regNumber: string
-  dateOfIncorporation: string
-  companyType: CorporateCompanyType
-  businessLineId: string
-  phone: string
-  email: string
-  registeredAddress: string
-  operatingAddress: string
-  annualTurnover: number
-  employeeCount?: number
-}
-
-export type UpdateCorporateTaxpayerPayload = Partial<{
-  companyName: string
-  regNumber: string
-  dateOfIncorporation: string
-  companyType: CorporateCompanyType
-  businessLineId: string
-  taxOfficeId: string
-  phone: string
-  email: string
-  registeredAddress: string
-  operatingAddress: string
-  annualTurnover: number
+  /** The CAC RC number (was `regNumber`). */
+  cacNumber: string | null
+  businessRegistrationNumber: string | null
+  dateOfIncorporation: string | null
+  companyType: CorporateCompanyType | null
+  businessLineId: string | null
+  /** The business line's sector, set by the server. */
+  sectorId: string | null
+  phone: string | null
+  email: string | null
+  registeredAddress: string | null
+  operatingAddress: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  /** A decimal string. */
+  annualTurnover: string | null
   employeeCount: number | null
-}>
+  directors: Director[]
+}
+
+export interface DirectorPayload {
+  fullName: string
+  position: string
+  nin?: string
+  phone?: string
+  email?: string
+  appointedOn?: string
+}
+
+/** `POST /taxpayers/corporates`: a registration awaiting approval; no Tax ID is sent. */
+export interface RegisterCorporatePayload {
+  taxOfficeId: string
+  lgaId: string
+  language?: string
+  companyName: string
+  cacNumber: string
+  businessRegistrationNumber?: string
+  dateOfIncorporation?: string
+  companyType?: CorporateCompanyType
+  businessLineId: string
+  phone?: string
+  email?: string
+  registeredAddress: string
+  operatingAddress?: string
+  contactName: string
+  contactPhone: string
+  contactEmail?: string
+  annualTurnover?: string
+  employeeCount?: number
+  /** At least one. */
+  directors: DirectorPayload[]
+  duplicateOverride?: { reason: string }
+}
+
+/**
+ * `PATCH /taxpayers/corporates/{id}`: only the fields sent change. `directors`, when sent,
+ * replaces the whole list.
+ */
+export type UpdateCorporateTaxpayerPayload = Partial<RegisterCorporatePayload> &
+  ChangeInfoPayload

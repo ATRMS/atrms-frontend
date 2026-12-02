@@ -1,5 +1,6 @@
 "use client"
 
+import { ActiveBadge } from "@/components/shared/active-badge"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
@@ -66,12 +67,17 @@ import { runWorkflowAction } from "@/features/workflow/api/workflow-api"
 import { StatusHistory } from "@/features/workflow/ui/status-history"
 import { VersionActionBar } from "@/features/workflow/ui/version-action-bar"
 import type { WorkflowAction } from "@/features/workflow/types"
-import { normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
+import { workflowActionMessage } from "@/features/workflow/lib/action-message"
+import { formatDay } from "@/lib/format-day"
 
 function displayRate(version: RateVersion | null | undefined) {
   if (!version) return "No approved rate in force"
@@ -169,6 +175,10 @@ export function RevenueHeadsPage() {
       subCategory: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.revenue-head.agency-inactive": "stateAgencyId",
+    "master-data.revenue-head.tax-type-unknown": "taxTypeId",
+  })
   const rateForm = useForm<RateInput>({
     resolver: zodResolver(rateSchema),
     defaultValues: {
@@ -177,6 +187,11 @@ export function RevenueHeadsPage() {
       effectiveFrom: new Date().toISOString().slice(0, 10),
       sourceReference: "",
     },
+  })
+  const rateServerError = useFormServerError(rateForm, {
+    "master-data.rate.kind-invalid": "value",
+    "master-data.rate.value-invalid": "value",
+    "master-data.rate.source-required": "sourceReference",
   })
   const rateKind = useWatch({ control: rateForm.control, name: "rateKind" })
   const save = useMutation({
@@ -189,16 +204,7 @@ export function RevenueHeadsPage() {
       setFormOpen(false)
       notify.success("Revenue head saved.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.revenue-head.agency-inactive": "stateAgencyId",
-          "master-data.revenue-head.tax-type-unknown": "taxTypeId",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const propose = useMutation({
     mutationFn: (values: RateInput) => {
@@ -228,17 +234,7 @@ export function RevenueHeadsPage() {
       setRateOpen(false)
       notify.success("Rate proposal submitted.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, rateForm.setError, {
-          "master-data.rate.kind-invalid": "value",
-          "master-data.rate.value-invalid": "value",
-          "master-data.rate.source-required": "sourceReference",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: rateServerError.onError,
   })
   const action = useMutation({
     mutationFn: ({
@@ -252,14 +248,14 @@ export function RevenueHeadsPage() {
         `${apiPaths.masterData.revenueHeadRateVersion(activeHead?.id ?? "", activeVersion?.version ?? 0)}/${action}`,
         remarks
       ),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("revenue-heads"),
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
-      notify.success("Workflow updated.")
+      notify.success(workflowActionMessage(variables.action))
     },
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   const editHead = useCallback(
     (head: RevenueHead | null) => {
@@ -280,16 +276,14 @@ export function RevenueHeadsPage() {
     setEditingRateVersion(item)
     rateForm.reset({
       rateKind: item?.rateKind ?? "RATE",
-      value:
-        item?.rateKind === "RATE"
+      // A new proposal starts empty: the officer types the value (frontend audit S3).
+      value: !item
+        ? ""
+        : item.rateKind === "RATE"
           ? String(Number(item.rate ?? 0) * 100)
-          : item?.rateKind === "FIXED_AMOUNT"
+          : item.rateKind === "FIXED_AMOUNT"
             ? (item.amount?.amount ?? "")
-            : JSON.stringify(
-                item?.rateTable ?? [{ upTo: null, rate: "0" }],
-                null,
-                2
-              ),
+            : JSON.stringify(item.rateTable ?? [], null, 2),
       effectiveFrom:
         item?.effectiveFrom ?? new Date().toISOString().slice(0, 10),
       sourceReference: item?.sourceReference ?? "",
@@ -305,11 +299,7 @@ export function RevenueHeadsPage() {
       {
         accessorKey: "active",
         header: "Status",
-        cell: ({ row }) => (
-          <Badge variant={row.original.active ? "default" : "secondary"}>
-            {row.original.active ? "Active" : "Inactive"}
-          </Badge>
-        ),
+        cell: ({ row }) => <ActiveBadge active={row.original.active} />,
       },
       {
         id: "actions",
@@ -397,6 +387,7 @@ export function RevenueHeadsPage() {
           queryKey={queryKeys.masterData.resourceLists("revenue-heads")}
           queryFn={fetchRevenueHeads}
           filters={filters}
+          what="revenue heads"
           emptyMessage="No revenue heads match your filters."
         />
         <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -511,6 +502,7 @@ export function RevenueHeadsPage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"
@@ -584,7 +576,7 @@ export function RevenueHeadsPage() {
                       <Badge variant="outline">v{version.version}</Badge>
                       <span>{displayRate(version)}</span>
                       <span>
-                        {version.effectiveFrom}
+                        {formatDay(version.effectiveFrom)}
                         {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
                       </span>
                       <Badge>{version.status}</Badge>
@@ -595,6 +587,7 @@ export function RevenueHeadsPage() {
                   <VersionActionBar
                     status={activeVersion.status}
                     proposedBy={activeVersion.proposedBy}
+                    instanceId={activeVersion.instanceId}
                     pending={action.isPending}
                     onEdit={() => editRate(activeVersion)}
                     onAction={(next, remarks) =>
@@ -661,7 +654,9 @@ export function RevenueHeadsPage() {
                   description={
                     rateKind === "RATE"
                       ? "Enter a percentage, for example 7.5."
-                      : undefined
+                      : rateKind === "FIXED_AMOUNT"
+                        ? "Enter an amount in naira, for example 25000."
+                        : 'Bands as JSON, lowest first, for example [{"upTo": "1000000", "rate": "0.05"}, {"upTo": null, "rate": "0.1"}].'
                   }
                   render={({ field, fieldState }) =>
                     rateKind === "RATE_TABLE" ? (
@@ -708,6 +703,7 @@ export function RevenueHeadsPage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={rateServerError.error} />
               <DialogFooter>
                 <Button
                   type="button"

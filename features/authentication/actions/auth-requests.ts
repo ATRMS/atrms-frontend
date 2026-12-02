@@ -1,6 +1,6 @@
 import "server-only"
 
-import type { ApiResponse } from "@/types/api"
+import type { ApiError, ApiResponse } from "@/types/api"
 import type {
   AuthSessionPayload,
   LoginResponse,
@@ -16,28 +16,18 @@ import {
   getRefreshTokenFromCookies,
   isAccessTokenStale,
 } from "@/lib/config/cookies"
+import { apiErrorFromBody, unreachableError } from "@/lib/api/action-result"
 import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import { assertServerApiBaseUrl } from "@/lib/config/env"
 import { cookies } from "next/headers"
 
-function extractErrorMessage(json: unknown): string {
-  if (typeof json === "object" && json !== null) {
-    const o = json as Record<string, unknown>
-
-    if (typeof o.message === "string") return o.message
-    if (typeof o.error === "string") return o.error
-
-    const nested = o.data
-
-    if (typeof nested === "object" && nested !== null) {
-      const d = nested as Record<string, unknown>
-
-      if (typeof d.message === "string") return d.message
-    }
+/** A refused or unanswered auth request, carrying the API error to show. */
+export class AuthRequestError extends Error {
+  constructor(readonly apiError: ApiError) {
+    super(apiError.message)
+    this.name = "AuthRequestError"
   }
-
-  return "Request failed"
 }
 
 async function parseJson(res: Response): Promise<unknown> {
@@ -58,19 +48,24 @@ async function requestAuthPayload<T>(
 ): Promise<T> {
   const base = assertServerApiBaseUrl()
 
-  const res = await fetch(`${base}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(language ? { "Accept-Language": language } : {}),
-      ...init.headers,
-    },
-  })
+  let res: Response
+  try {
+    res = await fetch(`${base}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(language ? { "Accept-Language": language } : {}),
+        ...init.headers,
+      },
+    })
+  } catch {
+    throw new AuthRequestError(unreachableError())
+  }
 
   const json = await parseJson(res)
 
   if (!res.ok) {
-    throw new Error(extractErrorMessage(json))
+    throw new AuthRequestError(apiErrorFromBody(res.status, json))
   }
 
   return unwrapApiPayload<T>(json as ApiResponse<T> | T)
@@ -166,6 +161,7 @@ export async function loginRequest(
       ...auth.user,
       fullName: me.user.fullName,
       roleScopes: me.user.roles,
+      taxOffice: me.user.taxOffice ?? null,
     },
     mustChangePassword: me.user.mustChangePassword,
     permissions: me.permissions,
@@ -246,6 +242,7 @@ export async function readSessionFromCookieJar(): Promise<AuthSessionPayload | n
         ...loginUser,
         fullName: me.user.fullName,
         roleScopes: me.user.roles,
+        taxOffice: me.user.taxOffice ?? null,
       },
       mustChangePassword: me.user.mustChangePassword,
       permissions: me.permissions,

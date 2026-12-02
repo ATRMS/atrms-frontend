@@ -2,18 +2,23 @@
 import Link from "next/link"
 import type { ColumnDef } from "@tanstack/react-table"
 import { format } from "date-fns"
+import { AlarmClockIcon } from "lucide-react"
 import { useMemo } from "react"
 import { DataTable } from "@/components/data-table/data-table"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
+import { openTaxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
 import { fetchWorkflowInbox } from "@/features/workflow/api/workflow-api"
 import type { InboxItem } from "@/features/workflow/types"
 import { queryKeys } from "@/lib/query-keys"
+import { cn } from "@/lib/utils"
 
-function inboxHref(item: InboxItem): string | null {
+export function inboxHref(item: InboxItem): string | null {
+  if (item.entityType === "TAXPAYER") return openTaxpayerHref(item.entityId)
   const match = item.entityReference.match(/^(.*) v(\d+)$/)
   const code = match?.[1] ?? item.entityReference
   const version = match?.[2] ?? ""
@@ -33,7 +38,12 @@ export function ApprovalsPage() {
         accessorKey: "entityReference",
         header: "Reference",
         cell: ({ row }) => (
-          <span className="font-mono text-sm">
+          <span
+            className={cn(
+              "text-sm",
+              row.original.entityType !== "TAXPAYER" && "font-mono"
+            )}
+          >
             {row.original.entityReference}
           </span>
         ),
@@ -42,7 +52,8 @@ export function ApprovalsPage() {
       {
         accessorKey: "submittedAt",
         header: "Submitted",
-        cell: ({ row }) => format(new Date(row.original.submittedAt), "PPp"),
+        cell: ({ row }) =>
+          format(new Date(row.original.submittedAt), "d MMM yyyy, HH:mm"),
       },
       {
         accessorKey: "dueAt",
@@ -56,7 +67,7 @@ export function ApprovalsPage() {
                   : undefined
               }
             >
-              {format(new Date(row.original.dueAt), "PPp")}
+              {format(new Date(row.original.dueAt), "d MMM yyyy, HH:mm")}
             </span>
           ) : (
             "—"
@@ -85,14 +96,44 @@ export function ApprovalsPage() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Approvals awaiting me"
-          description="Review master-data proposals that require your action."
+          description="Review proposals and registrations that need your action."
         />
         <DataTable
           columns={columns}
           queryKey={queryKeys.workflow.inbox()}
           queryFn={fetchWorkflowInbox}
           filters={[]}
+          what="approvals"
           emptyMessage="No approvals are waiting for you."
+          getRowHref={(item) => inboxHref(item) ?? undefined}
+          renderCard={(item) => (
+            <>
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-medium">{item.workflowName}</span>
+                {item.overdue ? (
+                  <Badge variant="destructive">
+                    <AlarmClockIcon data-icon="inline-start" />
+                    Overdue
+                  </Badge>
+                ) : null}
+              </div>
+              {/* A registration's reference is the person's name; others are codes. */}
+              <span
+                className={cn(
+                  item.entityType !== "TAXPAYER" && "font-mono text-[13px]"
+                )}
+              >
+                {item.entityReference}
+              </span>
+              <span className="text-muted-foreground">
+                From {item.makerName} ·{" "}
+                {format(new Date(item.submittedAt), "d MMM yyyy")}
+                {item.dueAt
+                  ? ` · due ${format(new Date(item.dueAt), "d MMM yyyy")}`
+                  : ""}
+              </span>
+            </>
+          )}
         />
       </div>
     </PermissionGate>

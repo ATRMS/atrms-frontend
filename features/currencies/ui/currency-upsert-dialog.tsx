@@ -24,6 +24,10 @@ import {
 } from "@/components/ui/dialog"
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const emptyDefaults: CurrencyFormInputValues = {
   code: "",
@@ -49,6 +53,7 @@ export function CurrencyUpsertDialog({
     resolver: zodResolver(currencyFormSchema),
     defaultValues: emptyDefaults,
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     if (!open) {
@@ -91,11 +96,15 @@ export function CurrencyUpsertDialog({
             }
 
             if (currency) {
+              serverError.clear()
               updateMutation.mutate(payload, {
+                onError: serverError.onError,
                 onSuccess: () => onOpenChange(false),
               })
             } else {
+              serverError.clear()
               createMutation.mutate(payload, {
+                onError: serverError.onError,
                 onSuccess: () => onOpenChange(false),
               })
             }
@@ -162,6 +171,7 @@ export function CurrencyUpsertDialog({
             />
           </FieldGroup>
 
+          <FormErrorAlert error={serverError.error} />
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
               type="button"

@@ -7,6 +7,8 @@ export type NotificationTemplateListItem = {
   subject: string | null
   body: string
   availableVariables: string[]
+  /** The language of this version; one template per code and language (Epic 06I). */
+  locale: string
   isSystem: boolean
   isActive: boolean
 }
@@ -17,6 +19,8 @@ export type CreateNotificationTemplatePayload = {
   subject?: string | null
   body: string
   availableVariables: string[]
+  /** English when left out. */
+  locale?: string
 }
 
 export type UpdateNotificationTemplatePayload = {

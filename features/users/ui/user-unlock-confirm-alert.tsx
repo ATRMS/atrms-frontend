@@ -1,7 +1,7 @@
 "use client"
 
 import { ConfirmActionAlert } from "@/components/shared/confirm-action-alert"
-import { usePatchUserStatusMutation } from "@/features/users/usecases/patch-user-status.usecase"
+import { useUnlockUserMutation } from "@/features/users/usecases/unlock-user.usecase"
 
 export type UserUnlockConfirmAlertProps = {
   userId: string
@@ -16,7 +16,7 @@ export function UserUnlockConfirmAlert({
   onOpenChange,
   fullName,
 }: UserUnlockConfirmAlertProps) {
-  const patchStatusMutation = usePatchUserStatusMutation(userId)
+  const unlockMutation = useUnlockUserMutation(userId)
 
   return (
     <ConfirmActionAlert
@@ -24,15 +24,17 @@ export function UserUnlockConfirmAlert({
       onOpenChange={onOpenChange}
       title="Unlock account?"
       description={
-        <>Unlock {fullName}&apos;s account and restore active access?</>
+        <>
+          {fullName} was locked out after too many wrong passwords. Unlocking
+          lets them sign in again straight away.
+        </>
       }
       confirmLabel="Unlock"
-      isPending={patchStatusMutation.isPending}
+      isPending={unlockMutation.isPending}
       onConfirm={() => {
-        patchStatusMutation.mutate(
-          { status: "ACTIVE" },
-          { onSuccess: () => onOpenChange(false) }
-        )
+        unlockMutation.mutate(undefined, {
+          onSuccess: () => onOpenChange(false),
+        })
       }}
     />
   )

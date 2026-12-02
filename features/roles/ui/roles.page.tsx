@@ -68,7 +68,8 @@ export function RolesPage() {
           isError={listQuery.isError}
           onRetry={() => void listQuery.refetch()}
           emptyMessage="No roles found."
-          errorMessage="Could not load roles."
+          error={listQuery.error}
+          what="roles"
         />
       </div>
 

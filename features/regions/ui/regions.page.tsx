@@ -1,11 +1,12 @@
 "use client"
 
+import { ActiveBadge } from "@/components/shared/active-badge"
 import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { PencilIcon, PowerIcon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 
 import {
@@ -27,7 +28,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -55,9 +55,13 @@ import {
 import type { Region } from "@/features/regions/types"
 import { ApiErrorCodes } from "@/lib/api/error-codes"
 import { normaliseError } from "@/lib/api/client"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const statusFilter: DataTableFilterConfig = {
   type: "select",
@@ -86,6 +90,10 @@ function RegionDialog({
     resolver: zodResolver(regionFormSchema),
     defaultValues: { code: "", name: "", description: "" },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.region.code-taken": "code",
+  })
+  const clearServerError = serverError.clear
   const mutation = useMutation({
     mutationFn: (values: RegionFormValues) =>
       saveRegion(region?.id ?? null, values),
@@ -96,29 +104,22 @@ function RegionDialog({
       notify.success(region ? "Region updated." : "Region created.")
       onOpenChange(false)
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.region.code-taken": "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
 
-  function handleOpenChange(next: boolean) {
-    if (next)
-      form.reset({
-        code: region?.code ?? "",
-        name: region?.name ?? "",
-        description: region?.description ?? "",
-      })
-    onOpenChange(next)
-  }
+  // The dialog is opened by the page (Add, or a row's Edit), so fill the form whenever it opens.
+  useEffect(() => {
+    if (!open) return
+    clearServerError()
+    form.reset({
+      code: region?.code ?? "",
+      name: region?.name ?? "",
+      description: region?.description ?? "",
+    })
+  }, [open, region, form, clearServerError])
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{region ? "Edit region" : "Add region"}</DialogTitle>
@@ -176,6 +177,7 @@ function RegionDialog({
               )}
             />
           </FieldGroup>
+          <FormErrorAlert error={serverError.error} />
           <DialogFooter>
             <Button
               type="button"
@@ -214,7 +216,7 @@ function RegionActions({ region }: { region: Region }) {
     onError: (caught) => {
       const error = normaliseError(caught)
       if (error.code === ApiErrorCodes.regionHasActiveOffices) setBlocked(true)
-      else notify.error(error.message)
+      else notify.error(errorText(error))
     },
   })
   if (!canWrite) return <span className="text-muted-foreground">—</span>
@@ -269,6 +271,9 @@ function RegionActions({ region }: { region: Region }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
+            <AlertDialogCancel>
+              {blocked ? "Close" : "Cancel"}
+            </AlertDialogCancel>
             {blocked ? (
               <Button asChild variant="outline">
                 <Link href={`/admin/tax-offices?regionId=${region.id}`}>
@@ -285,7 +290,6 @@ function RegionActions({ region }: { region: Region }) {
                 {region.active ? "Deactivate" : "Activate"}
               </AlertDialogAction>
             )}
-            <AlertDialogCancel>Close</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -313,11 +317,7 @@ export function RegionsPage() {
       {
         accessorKey: "active",
         header: "Status",
-        cell: ({ row }) => (
-          <Badge variant={row.original.active ? "default" : "secondary"}>
-            {row.original.active ? "Active" : "Inactive"}
-          </Badge>
-        ),
+        cell: ({ row }) => <ActiveBadge active={row.original.active} />,
       },
       {
         id: "actions",
@@ -347,6 +347,7 @@ export function RegionsPage() {
           queryKey={queryKeys.masterData.regionsLists()}
           queryFn={fetchRegionsList}
           filters={[statusFilter]}
+          what="regions"
           emptyMessage="No regions match your filters."
         />
         <RegionDialog

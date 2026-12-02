@@ -10,6 +10,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { fetchWorkflowInstance } from "@/features/workflow/api/workflow-api"
 import { queryKeys } from "@/lib/query-keys"
+import { LoadError } from "@/components/shared/load-error"
 
 export function StatusHistory({ instanceId }: { instanceId: string | null }) {
   const query = useQuery({
@@ -29,6 +30,14 @@ export function StatusHistory({ instanceId }: { instanceId: string | null }) {
       </Empty>
     )
   if (query.isPending) return <Skeleton className="h-28 w-full" />
+  if (query.isError)
+    return (
+      <LoadError
+        error={query.error}
+        what="the approval history"
+        onRetry={() => void query.refetch()}
+      />
+    )
   return (
     <div className="flex flex-col gap-3">
       {query.data?.history.map((item, index) => (
@@ -41,7 +50,7 @@ export function StatusHistory({ instanceId }: { instanceId: string | null }) {
               className="text-xs text-muted-foreground"
               dateTime={item.actedAt}
             >
-              {format(new Date(item.actedAt), "PPp")}
+              {format(new Date(item.actedAt), "d MMM yyyy, HH:mm")}
             </time>
           </div>
           <p className="text-sm text-muted-foreground">

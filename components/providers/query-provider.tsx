@@ -4,6 +4,9 @@ import { type ReactNode, useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 
+// Plain validation messages for every form; see the file.
+import "@/lib/validation/zod-messages"
+
 function shouldRetry(failureCount: number, error: unknown) {
   const status =
     typeof error === "object" && error !== null && "status" in error

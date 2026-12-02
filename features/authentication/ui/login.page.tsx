@@ -1,9 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CircleAlertIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon, LockIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { useForm } from "react-hook-form"
@@ -14,24 +13,31 @@ import {
   type LoginFormValues,
 } from "@/features/authentication/schemas"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { applyApiFieldErrors } from "@/lib/form-errors"
 import { FormField } from "@/components/shared/form-field"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { PreLoginLanguageSelect } from "@/features/authentication/ui/pre-login-language-select"
-import type { PublicBranding } from "@/features/authority-profile/types"
+import { signInRefusal } from "@/features/authentication/lib/auth-errors"
+import { AuthHeading } from "@/features/authentication/ui/auth-shell"
+import { PasswordInput } from "@/components/shared/password-input"
+import { Spinner } from "@/components/ui/spinner"
+import { safeNext } from "@/lib/sign-in-url"
 
 export type LoginPageProps = {
-  appName: string
   next?: string
-  branding?: PublicBranding | null
+  /** Arrived from a successful password reset. */
+  passwordChanged?: boolean
 }
 
-export function LoginPage({ appName, next, branding }: LoginPageProps) {
+export function LoginPage({ next, passwordChanged }: LoginPageProps) {
   const router = useRouter()
   const setSession = useAuthStore((state) => state.setSession)
   const [isPending, startTransition] = useTransition()
-  const [loginError, setLoginError] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<ReturnType<
+    typeof signInRefusal
+  > | null>(null)
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
@@ -41,118 +47,94 @@ export function LoginPage({ appName, next, branding }: LoginPageProps) {
   })
 
   function onSubmit(values: LoginFormValues) {
-    setLoginError(null)
+    setRefusal(null)
 
     startTransition(async () => {
-      try {
-        const session = await login(values.email, values.password)
-        setSession(session)
-        router.replace(
-          session.mustChangePassword
-            ? "/change-password"
-            : next?.startsWith("/")
-              ? next
-              : "/dashboard"
-        )
-      } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "Sign in failed. Please try again."
-
-        setLoginError(message)
+      const result = await login(values.email, values.password)
+      if (!result.ok) {
+        if (!applyApiFieldErrors(result.error, form.setError)) {
+          setRefusal(signInRefusal(result.error))
+        }
+        return
       }
+      setSession(result.data)
+      router.replace(
+        result.data.mustChangePassword
+          ? "/change-password"
+          : (safeNext(next) ?? "/dashboard")
+      )
     })
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <section className="w-full max-w-sm rounded-lg border bg-card p-6 text-card-foreground">
-        {branding?.banner ? (
-          <Image
-            src={branding.banner.url}
-            alt=""
-            width={640}
-            height={180}
-            unoptimized
-            className="mb-5 h-24 w-full rounded-md object-cover"
+    <>
+      <AuthHeading
+        title="Sign in"
+        description="Use the email address your administrator registered."
+      />
+      {passwordChanged && !refusal ? (
+        <Alert variant="success">
+          <CircleCheckIcon aria-hidden />
+          <AlertTitle>Password changed</AlertTitle>
+          <AlertDescription>Sign in with your new password.</AlertDescription>
+        </Alert>
+      ) : null}
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+        <FieldGroup>
+          <FormField
+            control={form.control}
+            name="email"
+            label="Email address"
+            required
+            render={({ field, fieldState }) => (
+              <Input
+                {...field}
+                id={field.name}
+                type="email"
+                autoComplete="email"
+                disabled={isPending}
+                aria-invalid={fieldState.invalid}
+              />
+            )}
           />
-        ) : null}
-        <div className="mb-6 flex flex-col gap-1">
-          {branding?.logo ? (
-            <Image
-              src={branding.logo.url}
-              alt={`${branding.name} logo`}
-              width={96}
-              height={96}
-              unoptimized
-              className="mb-2 size-16 object-contain"
-            />
+          <FormField
+            control={form.control}
+            name="password"
+            label="Password"
+            required
+            render={({ field, fieldState }) => (
+              <PasswordInput
+                {...field}
+                id={field.name}
+                autoComplete="current-password"
+                disabled={isPending}
+                aria-invalid={fieldState.invalid}
+              />
+            )}
+          />
+          {refusal ? (
+            <Alert
+              variant={refusal.tone === "warn" ? "warning" : "destructive"}
+              aria-live="assertive"
+            >
+              {refusal.tone === "warn" ? (
+                <LockIcon aria-hidden />
+              ) : (
+                <CircleAlertIcon aria-hidden />
+              )}
+              <AlertTitle>{refusal.title}</AlertTitle>
+              <AlertDescription>{refusal.body}</AlertDescription>
+            </Alert>
           ) : null}
-          <p className="text-sm font-medium text-muted-foreground">
-            {branding?.shortName ?? branding?.name ?? appName}
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-        </div>
-        <div className="mb-4">
-          <PreLoginLanguageSelect />
-        </div>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <FieldGroup>
-            <FormField
-              control={form.control}
-              name="email"
-              label="Email Address"
-              required
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  id={field.name}
-                  type="email"
-                  autoComplete="email"
-                  aria-invalid={fieldState.invalid}
-                />
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              label="Password"
-              required
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  id={field.name}
-                  type="password"
-                  autoComplete="current-password"
-                  aria-invalid={fieldState.invalid}
-                />
-              )}
-            />
-            {loginError ? (
-              <div
-                role="alert"
-                aria-live="assertive"
-                className="flex gap-3 rounded-lg border border-destructive/35 bg-destructive/8 px-3 py-3 text-sm shadow-sm dark:border-destructive/45 dark:bg-destructive/15"
-              >
-                <CircleAlertIcon
-                  className="mt-0.5 size-4 shrink-0 text-destructive"
-                  aria-hidden
-                />
-                <p className="min-w-0 leading-snug text-destructive">
-                  {loginError}
-                </p>
-              </div>
-            ) : null}
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Signing in..." : "Sign in"}
-            </Button>
-          </FieldGroup>
-        </form>
-        <Button asChild variant="link" className="mt-4 px-0">
-          <Link href="/forgot-password">Forgot password?</Link>
-        </Button>
-      </section>
-    </main>
+          <Button type="submit" size="lg" disabled={isPending}>
+            {isPending ? <Spinner data-icon="inline-start" /> : null}
+            {isPending ? "Signing in…" : "Sign in"}
+          </Button>
+        </FieldGroup>
+      </form>
+      <Button asChild variant="link" className="self-start px-0">
+        <Link href="/forgot-password">Forgot password?</Link>
+      </Button>
+    </>
   )
 }

@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { deleteRole } from "@/features/roles/api/roles-api"
-import { normaliseError } from "@/lib/api/client"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -20,7 +20,7 @@ export function useDeleteRoleMutation() {
       notify.success("Role deleted.")
     },
     onError: (error: unknown) => {
-      notify.error(normaliseError(error).message)
+      notify.error(errorText(error))
     },
   })
 }

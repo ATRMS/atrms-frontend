@@ -1,5 +1,4 @@
-import axios from "axios"
-import { apiClient } from "@/lib/api/client"
+import { apiClient, normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import type {
@@ -63,8 +62,7 @@ export async function fetchInForceRate(
       ).data
     )
   } catch (caught) {
-    if (axios.isAxiosError(caught) && caught.response?.status === 404)
-      return null
+    if (normaliseError(caught).status === 404) return null
     throw caught
   }
 }

@@ -17,10 +17,15 @@ import { runWorkflowAction } from "@/features/workflow/api/workflow-api"
 import { StatusHistory } from "@/features/workflow/ui/status-history"
 import { VersionActionBar } from "@/features/workflow/ui/version-action-bar"
 import type { WorkflowAction } from "@/features/workflow/types"
-import { apiClient, normaliseError } from "@/lib/api/client"
+import { apiClient } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
+import { workflowActionMessage } from "@/features/workflow/lib/action-message"
+import { formatDay } from "@/lib/format-day"
 export function LegalCitationDetailPage({ code }: { code: string }) {
   const client = useQueryClient()
   const canWrite = useAuthStore((state) =>
@@ -52,13 +57,14 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
         `${apiPaths.masterData.legalCitationVersion(code, current?.version ?? 0)}/${next}`,
         remarks
       ),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("legal-citations"),
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
+      notify.success(workflowActionMessage(variables.next))
     },
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   const toggle = useMutation({
     mutationFn: () =>
@@ -69,12 +75,29 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
       client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("legal-citations"),
       }),
+    onError: (caught) => notify.error(errorText(caught)),
   })
+  if (citation.isPending || versions.isPending)
+    return <Skeleton className="h-64 w-full" />
+  if (citation.isError || versions.isError)
+    return (
+      <div className="flex flex-col gap-6">
+        <BackLink href="/admin/legal-citations">
+          Back to legal citations
+        </BackLink>
+        <LoadError
+          error={citation.error ?? versions.error}
+          what="this legal citation"
+          onRetry={() => {
+            void citation.refetch()
+            void versions.refetch()
+          }}
+        />
+      </div>
+    )
   return (
     <div className="flex flex-col gap-6">
-      <BackLink href="/admin/legal-citations">
-        Back to legal citations
-      </BackLink>
+      <BackLink href="/admin/legal-citations">Back to legal citations</BackLink>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{code}</h1>
@@ -116,7 +139,7 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
               <Badge variant="outline">v{version.version}</Badge>
               <span>{version.title}</span>
               <span>
-                {version.effectiveFrom}
+                {formatDay(version.effectiveFrom)}
                 {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
               </span>
               <Badge>{version.status}</Badge>
@@ -126,6 +149,7 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
             <VersionActionBar
               status={current.status}
               proposedBy={current.proposedBy}
+              instanceId={current.instanceId}
               pending={action.isPending}
               onEdit={() => setOpen(true)}
               onAction={(next, remarks) => action.mutate({ next, remarks })}

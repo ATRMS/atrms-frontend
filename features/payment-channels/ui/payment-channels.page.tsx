@@ -1,4 +1,5 @@
 "use client"
+import { ActiveBadge } from "@/components/shared/active-badge"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
@@ -15,7 +16,6 @@ import { PermissionDeniedFallback } from "@/components/layout/permission-denied-
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
 import { FormField } from "@/components/shared/form-field"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -39,16 +39,19 @@ import { fetchBankAccountsList } from "@/features/bank-accounts/api/bank-account
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import type { PaymentChannel } from "@/features/payment-channels/types"
-import { normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import {
   fetchMasterDataList,
   patchMasterDataRecord,
   saveMasterDataRecord,
 } from "@/lib/api/master-data"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const types = [
   "BANK_BRANCH",
@@ -92,6 +95,11 @@ export function PaymentChannelsPage() {
       settlementAccountId: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.payment-channel.account-inactive": "settlementAccountId",
+    "master-data.payment-channel.type-invalid": "channelType",
+    "master-data.payment-channel.code-taken": "code",
+  })
   const save = useMutation({
     mutationFn: (values: Values) =>
       saveMasterDataRecord<PaymentChannel, Values>(
@@ -106,17 +114,7 @@ export function PaymentChannelsPage() {
       setOpen(false)
       notify.success("Payment channel saved.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.payment-channel.account-inactive": "settlementAccountId",
-          "master-data.payment-channel.type-invalid": "channelType",
-          "master-data.payment-channel.code-taken": "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const toggle = useMutation({
     mutationFn: (channel: PaymentChannel) =>
@@ -129,7 +127,7 @@ export function PaymentChannelsPage() {
       client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("payment-channels"),
       }),
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   const edit = useCallback(
     (channel: PaymentChannel | null) => {
@@ -158,11 +156,7 @@ export function PaymentChannelsPage() {
       {
         accessorKey: "isActive",
         header: "Status",
-        cell: ({ row }) => (
-          <Badge variant={row.original.isActive ? "default" : "secondary"}>
-            {row.original.isActive ? "Active" : "Inactive"}
-          </Badge>
-        ),
+        cell: ({ row }) => <ActiveBadge active={row.original.isActive} />,
       },
       {
         id: "actions",
@@ -250,6 +244,7 @@ export function PaymentChannelsPage() {
             )
           }
           filters={filters}
+          what="payment channels"
           emptyMessage="No payment channels match your filters."
         />
         <Dialog open={open} onOpenChange={setOpen}>
@@ -363,6 +358,7 @@ export function PaymentChannelsPage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"

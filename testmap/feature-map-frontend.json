@@ -260,6 +260,13 @@
       "title": "Redesign: signing in, forgotten and reset passwords, first sign-in",
       "status": "done",
       "checks": ["auth.login", "auth.change-password", "auth.forgot-reset"]
+    },
+    {
+      "id": "system.redesign-masterdata",
+      "parent": "system",
+      "title": "Redesign: master data and access as cards on phones, statuses with words and icons, readable parameters",
+      "status": "done",
+      "checks": ["design.masterdata"]
     }
   ]
 }

@@ -46,8 +46,18 @@ export function isAccessTokenStale(
   return Date.now() >= expSec * 1000 - skewMs
 }
 
+/**
+ * Session cookies are https-only in a production build. AUTH_COOKIE_SECURE=false turns that off for
+ * a build served over plain http on an office network (browsers drop a secure cookie there, so
+ * signing in appears to do nothing). Read at request time, so it needs no rebuild.
+ */
+export function authCookiesSecure(): boolean {
+  if (process.env.AUTH_COOKIE_SECURE === "false") return false
+  return process.env.NODE_ENV === "production"
+}
+
 function cookieOptions(maxAgeSeconds: number) {
-  const secure = process.env.NODE_ENV === "production"
+  const secure = authCookiesSecure()
 
   return {
     httpOnly: true,

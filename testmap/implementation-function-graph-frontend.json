@@ -14,20 +14,23 @@
       "steps": [
         "Open /login.",
         "Enter the administrator's Email address and Password and press Sign in.",
-        "Sign out, then try a wrong password, an unknown email and an inactive account."
+        "Sign out, then try a wrong password, an unknown email and an inactive account.",
+        "From another computer on the network, open the app by the machine's address (http://<address>:3000) and sign in."
       ],
-      "expect": "The right password opens the Dashboard. Each refusal stays on the sign-in page and shows the server's reason in plain words (\"Invalid credentials\", \"Account is inactive\", the lock notice), never a framework error.",
+      "expect": "The right password opens the Dashboard. Each refusal stays on the sign-in page and shows the server's reason in plain words (\"Invalid credentials\", \"Account is inactive\", the lock notice), never a framework error. Over plain http from another computer it signs in too when the app runs with AUTH_COOKIE_SECURE=false (see the README).",
       "open": "/login",
       "tests": [
         "__tests__/api-client.test.ts",
+        "__tests__/auth-cookies.test.ts",
         "__tests__/auth-errors.test.ts"
       ],
       "watch": [
         "app/(auth)/login/page.tsx",
-        "features/authentication/ui/login.page.tsx",
-        "features/authentication/actions/session.actions.ts",
         "features/authentication/actions/auth-requests.ts",
-        "lib/api/action-result.ts"
+        "features/authentication/actions/session.actions.ts",
+        "features/authentication/ui/login.page.tsx",
+        "lib/api/action-result.ts",
+        "lib/config/cookies.ts"
       ]
     },
     {

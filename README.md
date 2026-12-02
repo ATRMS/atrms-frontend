@@ -27,6 +27,7 @@ cp .env.local.template .env.local
 | `NEXT_PUBLIC_API_BASE_URL` | Browser / client Axios | Direct upstream URL used by the browser. Default `http://127.0.0.1:8080/api/v1` (requires backend CORS). |
 | `API_BASE_URL` | Server Components, Server Actions, RSC prefetch | Direct upstream URL. Default `http://127.0.0.1:8080/api/v1`. |
 | `NEXT_PUBLIC_APP_NAME` | UI branding | Default `ATRMS`. |
+| `AUTH_COOKIE_SECURE` | Session cookies (server) | Leave unset: a production build makes them https-only. Set to `false` only when a production build is served over plain `http` on an office network (otherwise the browser drops the cookie and signing in seems to do nothing). |
 
 **How it fits together**
 
@@ -35,6 +36,8 @@ cp .env.local.template .env.local
 - The client Axios instance attaches a **`Authorization: Bearer`** header from the session (HttpOnly cookies stay on the Next.js origin). The backend must allow CORS from the frontend origin and permit the `Authorization` header; credential cookies are not sent cross-origin.
 
 Authoritative defaults: [`.env.local.template`](.env.local.template).
+
+**Testing from another computer on the network** (for example `http://192.168.1.30:3000`): build with `NEXT_PUBLIC_API_BASE_URL` set to the machine's address (`http://192.168.1.30:8080/api/v1`), add `http://192.168.1.30:3000` to the backend's `CORS_ALLOWED_ORIGINS`, and start the app with `AUTH_COOKIE_SECURE=false` unless it is served over https. `localhost` works without these because browsers treat it as secure and it is the default origin.
 
 ## Local development
 

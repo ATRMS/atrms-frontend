@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 import type { Control } from "react-hook-form"
 
-import { getLanguages } from "@/features/authentication/actions/session.actions"
+import { loadLanguages } from "@/features/authentication/lib/auth-errors"
 import type { StateAgencyFormInput } from "@/features/state-agency-taxpayers/schemas"
 import { FormField } from "@/components/shared/form-field"
 import { FieldGroup } from "@/components/ui/field"
@@ -40,7 +40,7 @@ export function StateAgencyFormFields({
   )
   const { data: languages } = useQuery({
     queryKey: queryKeys.languages.all,
-    queryFn: getLanguages,
+    queryFn: loadLanguages,
     staleTime: 5 * 60 * 1000,
   })
   const offices = [...taxOffices].sort((a, b) => a.name.localeCompare(b.name))

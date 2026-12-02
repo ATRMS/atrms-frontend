@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useWatch, type Control } from "react-hook-form"
 
-import { getLanguages } from "@/features/authentication/actions/session.actions"
+import { loadLanguages } from "@/features/authentication/lib/auth-errors"
 import type { IndividualFormInput } from "@/features/individual-taxpayers/schemas"
 import { DobPicker } from "@/features/individual-taxpayers/ui/dob-picker"
 import { loadActiveProfessionsAsyncOptions } from "@/features/professions/lib/async-command-select-options"
@@ -71,7 +71,7 @@ export function IndividualFormFields({
   )
   const { data: languages } = useQuery({
     queryKey: queryKeys.languages.all,
-    queryFn: getLanguages,
+    queryFn: loadLanguages,
     staleTime: 5 * 60 * 1000,
   })
   const [nin, firstName, lastName, dateOfBirth] = useWatch({

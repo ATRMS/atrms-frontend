@@ -13,15 +13,21 @@
       "title": "Sign in",
       "steps": [
         "Open /login.",
-        "Enter the administrator's Email Address and Password and press Sign in.",
-        "Sign out, then try a wrong password."
+        "Enter the administrator's Email address and Password and press Sign in.",
+        "Sign out, then try a wrong password, an unknown email and an inactive account."
       ],
-      "expect": "The right password opens the Dashboard; the wrong one shows an error and stays on the sign-in page.",
+      "expect": "The right password opens the Dashboard. Each refusal stays on the sign-in page and shows the server's reason in plain words (\"Invalid credentials\", \"Account is inactive\", the lock notice), never a framework error.",
       "open": "/login",
-      "tests": ["__tests__/api-client.test.ts"],
+      "tests": [
+        "__tests__/api-client.test.ts",
+        "__tests__/auth-errors.test.ts"
+      ],
       "watch": [
         "app/(auth)/login/page.tsx",
-        "features/authentication/ui/login.page.tsx"
+        "features/authentication/ui/login.page.tsx",
+        "features/authentication/actions/session.actions.ts",
+        "features/authentication/actions/auth-requests.ts",
+        "lib/api/action-result.ts"
       ]
     },
     {
@@ -58,14 +64,16 @@
       "steps": [
         "Create a user (Access → Users → Create user) and note the temporary password.",
         "Sign in as them.",
-        "Fill Current password, New password and Confirm new password."
+        "Fill Current password, New password and Confirm new password.",
+        "Try a wrong Current password."
       ],
-      "expect": "Signing in with the temporary password goes straight to /change-password; after the change they reach the Dashboard and the new password signs in.",
+      "expect": "Signing in with the temporary password goes straight to /change-password; after the change they reach the Dashboard and the new password signs in. A wrong current password is shown under Current password.",
       "open": "/change-password",
       "watch": [
         "app/(auth)/change-password/page.tsx",
         "features/authentication/ui/change-password.page.tsx"
-      ]
+      ],
+      "tests": ["__tests__/auth-errors.test.ts"]
     },
     {
       "id": "auth.forgot-reset",
@@ -75,14 +83,16 @@
         "On /login, press Forgot password? and enter an Email address.",
         "Open the link in the reset email.",
         "Enter New password and Confirm password.",
-        "Open the same link again."
+        "Open the same link again, then open /reset-password with no link details."
       ],
-      "expect": "The form answers the same way for any email; the link sets the new password once; a used or expired link shows \"Reset link unavailable\" with Request another link.",
+      "expect": "The form answers the same way for any email, and says so only when the server can't be reached. The link sets the new password once and sign-in then shows \"Password changed\". A used, expired or incomplete link shows \"This reset link can't be used\" with Request another link, and no form.",
       "open": "/forgot-password",
       "watch": [
         "app/(auth)/forgot-password/page.tsx",
-        "features/authentication/ui/reset-password.page.tsx"
-      ]
+        "features/authentication/ui/reset-password.page.tsx",
+        "features/authentication/lib/auth-errors.ts"
+      ],
+      "tests": ["__tests__/auth-errors.test.ts"]
     },
     {
       "id": "auth.session",

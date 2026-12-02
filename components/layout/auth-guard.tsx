@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
+import { AtlasMarkLoader } from "@/components/brand/atlas-logo"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 
 export function AuthGuard({ children }: { children: ReactNode }) {
@@ -45,8 +46,9 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   if (isCheckingSession) {
     return (
-      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
-        Restoring your session...
+      <div className="flex min-h-svh flex-col items-center justify-center gap-4 text-sm text-muted-foreground">
+        <AtlasMarkLoader size={64} label="Restoring your session" />
+        Restoring your session…
       </div>
     )
   }

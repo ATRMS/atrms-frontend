@@ -1117,6 +1117,49 @@
         "features/users/ui/users.page.tsx",
         "components/shared/code-name-master-data-page.tsx"
       ]
+    },
+    {
+      "id": "design",
+      "title": "The look: Atlas brand",
+      "note": "Mockups: the Atlas RMS mockups canvas (Signing in, Taxpayers, Master data, Logo pages). Theme in app/globals.css; logo in components/brand/atlas-logo.tsx."
+    },
+    {
+      "id": "design.frame",
+      "parent": "design",
+      "title": "The navy frame on PC, tablet and phone",
+      "steps": [
+        "Sign in on a PC and look at the sidebar and top bar.",
+        "Narrow the window to a tablet (800 px), then to a phone (390 px).",
+        "On the phone, press Menu in the bottom bar."
+      ],
+      "expect": "PC: a navy sidebar with the Atlas logo in white and light teal, the state's logo and name under it, the selected item with a teal bar; a white top bar with breadcrumbs. Tablet: the sidebar is an icon rail. Phone: a navy top bar with the A and the page title, bottom tabs (Dashboard, Approvals with its count, Taxpayers, Menu); Menu opens the navy sidebar. No page scrolls sideways.",
+      "open": "/admin/taxpayers",
+      "watch": [
+        "app/globals.css",
+        "components/brand/atlas-logo.tsx",
+        "components/layout/sidebar-brand.tsx",
+        "components/layout/mobile-tab-bar.tsx",
+        "components/layout/topbar.tsx",
+        "components/layout/dashboard-shell.tsx",
+        "components/ui/sidebar.tsx",
+        "components/nav-main.tsx"
+      ]
+    },
+    {
+      "id": "design.loading",
+      "parent": "design",
+      "title": "Loading without flashes",
+      "steps": [
+        "Reload any page while signed in.",
+        "Open a list, then change its page or filter."
+      ],
+      "expect": "Restoring the session shows the Atlas mark drawing itself. A list's first load shows skeleton rows; changing page keeps the old rows, dimmed, with a teal line running above the table until the new ones arrive.",
+      "open": "/admin/taxpayers",
+      "watch": [
+        "components/shared/progress-line.tsx",
+        "components/data-table/data-table.tsx",
+        "components/layout/auth-guard.tsx"
+      ]
     }
   ]
 }

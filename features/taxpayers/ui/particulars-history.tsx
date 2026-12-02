@@ -207,14 +207,14 @@ function VersionSheet({
                     key={field}
                     className={cn(
                       "flex flex-col gap-0.5 rounded-md p-2",
-                      changed && "bg-amber-500/10",
+                      changed && "bg-warning-soft",
                       field === "directors" && "sm:col-span-2"
                     )}
                   >
                     <dt className="text-xs text-muted-foreground">
                       {particularLabel(field)}
                       {changed ? (
-                        <span className="ml-2 font-medium text-amber-800 dark:text-amber-300">
+                        <span className="ml-2 font-medium text-warning">
                           Changed
                         </span>
                       ) : null}

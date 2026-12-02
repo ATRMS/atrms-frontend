@@ -14,7 +14,7 @@ export function CurrencyDefaultStar({ isDefault }: { isDefault: boolean }) {
         className={cn(
           "size-4",
           isDefault
-            ? "fill-amber-500 text-amber-600"
+            ? "fill-teal text-teal-ink"
             : "text-muted-foreground/40"
         )}
       />

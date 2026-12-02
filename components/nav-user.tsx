@@ -22,7 +22,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import {
-  BadgeCheckIcon,
   ChevronsUpDownIcon,
   KeyRoundIcon,
   LanguagesIcon,
@@ -101,10 +100,6 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheckIcon />
-                Profile
-              </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/change-password">
                   <KeyRoundIcon />
@@ -132,7 +127,7 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled={isPending} onSelect={handleLogout}>
               <LogOutIcon />
-              Log out
+              Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

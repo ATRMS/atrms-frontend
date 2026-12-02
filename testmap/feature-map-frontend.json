@@ -246,6 +246,13 @@
       "title": "Navigation: Taxpayers at the top level, readable breadcrumbs, sentence case, no sideways scrolling on phones",
       "status": "done",
       "checks": ["errors.navigation"]
+    },
+    {
+      "id": "system.redesign-frame",
+      "parent": "system",
+      "title": "Redesign: brand theme, navy frame, logo, phone tabs and loading",
+      "status": "done",
+      "checks": ["design.frame", "design.loading"]
     }
   ]
 }

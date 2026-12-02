@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { CircleAlertIcon } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
@@ -11,7 +12,8 @@ import { FormField } from "@/components/shared/form-field"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { AuthHeading } from "@/features/authentication/ui/auth-shell"
+import { PasswordInput } from "@/components/shared/password-input"
 import { Spinner } from "@/components/ui/spinner"
 import { resetPassword } from "@/features/authentication/actions/session.actions"
 import {
@@ -22,7 +24,6 @@ import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/features/authentication/schemas"
-import { PreLoginLanguageSelect } from "@/features/authentication/ui/pre-login-language-select"
 import { applyApiFieldErrors } from "@/lib/form-errors"
 import type { ApiError } from "@/types/api"
 
@@ -30,10 +31,11 @@ function DeadLink({ reason }: { reason: string }) {
   return (
     <div className="flex flex-col gap-4">
       <Alert variant="destructive">
+        <CircleAlertIcon aria-hidden />
         <AlertTitle>This reset link can&apos;t be used</AlertTitle>
         <AlertDescription>{reason}</AlertDescription>
       </Alert>
-      <Button asChild>
+      <Button asChild size="lg">
         <Link href="/forgot-password">Request another link</Link>
       </Button>
     </div>
@@ -84,70 +86,59 @@ export function ResetPasswordPage({
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <section className="w-full max-w-sm rounded-lg border bg-card p-6 text-card-foreground">
-        <div className="mb-6 flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Choose a new password
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Your reset link can be used once and expires after 30 minutes.
-          </p>
-        </div>
-        <div className="mb-4">
-          <PreLoginLanguageSelect />
-        </div>
-        {incomplete ? (
-          <DeadLink reason="The link is incomplete. Open it straight from the email, or request a new one." />
-        ) : dead ? (
-          <DeadLink reason="It has expired or was already used." />
-        ) : (
-          <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
-            <FieldGroup>
-              <FormField
-                control={form.control}
-                name="newPassword"
-                label="New password"
-                required
-                render={({ field, fieldState }) => (
-                  <Input
-                    {...field}
-                    id={field.name}
-                    type="password"
-                    autoComplete="new-password"
-                    aria-invalid={fieldState.invalid}
-                  />
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                label="Confirm password"
-                required
-                render={({ field, fieldState }) => (
-                  <Input
-                    {...field}
-                    id={field.name}
-                    type="password"
-                    autoComplete="new-password"
-                    aria-invalid={fieldState.invalid}
-                  />
-                )}
-              />
-              {error ? (
-                <ApiErrorAlert error={error} title="Password not changed" />
-              ) : null}
-              <Button type="submit" disabled={isPending}>
-                {isPending ? <Spinner data-icon="inline-start" /> : null}
-                Change password
-              </Button>
-            </FieldGroup>
-          </form>
-        )}
-        <Button asChild variant="link" className="mt-4 px-0">
-          <Link href="/login">Back to sign in</Link>
-        </Button>
-      </section>
-    </main>
+    <>
+      <AuthHeading
+        title="Choose a new password"
+        description="Your reset link works once and for 30 minutes."
+      />
+      {incomplete ? (
+        <DeadLink reason="The link is incomplete. Open it straight from the email, or request a new one." />
+      ) : dead ? (
+        <DeadLink reason="It has expired or was already used." />
+      ) : (
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+          <FieldGroup>
+            <FormField
+              control={form.control}
+              name="newPassword"
+              label="New password"
+              required
+              render={({ field, fieldState }) => (
+                <PasswordInput
+                  {...field}
+                  id={field.name}
+                  autoComplete="new-password"
+                  aria-invalid={fieldState.invalid}
+                />
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              label="Confirm password"
+              required
+              render={({ field, fieldState }) => (
+                <PasswordInput
+                  {...field}
+                  id={field.name}
+                  autoComplete="new-password"
+                  aria-invalid={fieldState.invalid}
+                />
+              )}
+            />
+            {error ? (
+              <ApiErrorAlert error={error} title="Password not changed" />
+            ) : null}
+            <Button type="submit" size="lg" disabled={isPending}>
+              {isPending ? <Spinner data-icon="inline-start" /> : null}
+              Change password
+            </Button>
+          </FieldGroup>
+        </form>
+      )}
+      <Button asChild variant="link" className="self-start px-0">
+        <Link href="/login">Back to sign in</Link>
+      </Button>
+    </>
   )
 }

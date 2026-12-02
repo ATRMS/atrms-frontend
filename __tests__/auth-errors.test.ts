@@ -96,3 +96,29 @@ describe("auth action results", () => {
     ).toBeNull()
   })
 })
+
+describe("sign-in refusals in the redesign", () => {
+  it("words each refusal for the person signing in", async () => {
+    const { signInRefusal } =
+      await import("@/features/authentication/lib/auth-errors")
+    const err = (messageKey: string, status = 401, message = "x") =>
+      apiErrorFromBody(status, { status, message, messageKey })
+    expect(signInRefusal(err("auth.credentials.invalid")).title).toBe(
+      "The email or password isn't right"
+    )
+    const locked = signInRefusal(
+      err("auth.account.locked", 401, "Try again in 15 minutes.")
+    )
+    expect(locked).toMatchObject({
+      title: "This account is locked",
+      body: "Try again in 15 minutes.",
+      tone: "warn",
+    })
+    expect(signInRefusal(err("auth.account.not-active")).title).toBe(
+      "This account isn't active"
+    )
+    expect(signInRefusal(unreachableError()).title).toBe(
+      "Can't reach the server"
+    )
+  })
+})

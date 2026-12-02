@@ -153,7 +153,7 @@ export function RegistrationStatusBadge({
 export function TaxIdText({ taxId }: { taxId: string | null }) {
   if (!taxId) {
     return (
-      <span className="text-sm text-muted-foreground">Awaiting approval</span>
+      <span className="text-sm text-muted-foreground">Tax ID on approval</span>
     )
   }
   return (

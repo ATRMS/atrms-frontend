@@ -55,6 +55,7 @@ import {
   FormErrorAlert,
   useFormServerError,
 } from "@/components/shared/form-error"
+import { masterDataCodeSchema } from "@/lib/validation/code"
 
 export interface CodeNameRecord {
   id: string
@@ -64,11 +65,7 @@ export interface CodeNameRecord {
 }
 
 const schema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(1, "Code is required")
-    .transform((value) => value.toUpperCase()),
+  code: masterDataCodeSchema,
   name: z.string().trim().min(1, "Name is required"),
 })
 type Values = z.infer<typeof schema>

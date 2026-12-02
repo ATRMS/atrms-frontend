@@ -23,6 +23,7 @@ import { signInRefusal } from "@/features/authentication/lib/auth-errors"
 import { AuthHeading } from "@/features/authentication/ui/auth-shell"
 import { PasswordInput } from "@/components/shared/password-input"
 import { Spinner } from "@/components/ui/spinner"
+import { safeNext } from "@/lib/sign-in-url"
 
 export type LoginPageProps = {
   next?: string
@@ -60,9 +61,7 @@ export function LoginPage({ next, passwordChanged }: LoginPageProps) {
       router.replace(
         result.data.mustChangePassword
           ? "/change-password"
-          : next?.startsWith("/") && !next.startsWith("//")
-            ? next
-            : "/dashboard"
+          : (safeNext(next) ?? "/dashboard")
       )
     })
   }

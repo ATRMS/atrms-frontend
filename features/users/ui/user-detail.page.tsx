@@ -16,6 +16,7 @@ import {
   roleScopeLabel,
   UserRoleBadge,
   UserStatusBadge,
+  isUserLocked,
 } from "@/features/users/lib/user-display"
 import type { UserDetail } from "@/features/users/types"
 import { EditUserSheet } from "@/features/users/ui/edit-user-sheet"
@@ -127,7 +128,7 @@ function UserDetailLoaded({
 
   const showDeactivate = user.status === "ACTIVE" || user.status === "PENDING"
   const showActivate = user.status === "INACTIVE" || user.status === "PENDING"
-  const showUnlock = user.status === "LOCKED"
+  const showUnlock = isUserLocked(user.lockedUntil)
 
   return (
     <>
@@ -145,7 +146,10 @@ function UserDetailLoaded({
                 role={r}
               />
             ))}
-            <UserStatusBadge status={user.status} />
+            <UserStatusBadge
+              status={user.status}
+              lockedUntil={user.lockedUntil}
+            />
           </div>
           <p className="text-sm text-muted-foreground">{user.email}</p>
         </div>

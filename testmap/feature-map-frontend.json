@@ -12,14 +12,21 @@
       "parent": "access",
       "title": "Sign in with clear refusal messages, session refresh and sign out, also over plain http on an office network",
       "status": "done",
-      "checks": ["auth.login", "auth.session"]
+      "checks": [
+        "auth.login",
+        "auth.session",
+        "auth.same-password"
+      ]
     },
     {
       "id": "access.branding",
       "parent": "access",
       "title": "Branded sign-in page and language choice",
       "status": "done",
-      "checks": ["auth.branding", "auth.language"]
+      "checks": [
+        "auth.branding",
+        "auth.language"
+      ]
     },
     {
       "id": "access.passwords",
@@ -41,7 +48,9 @@
         "access.users",
         "access.users-transfer",
         "access.roles",
-        "access.permissions"
+        "access.permissions",
+        "access.users-lock",
+        "access.roles-modules"
       ],
       "note": "Several scoped roles per user since PR #4."
     },
@@ -55,7 +64,9 @@
       "parent": "home",
       "title": "Dashboard",
       "status": "done",
-      "checks": ["home.dashboard"],
+      "checks": [
+        "home.dashboard"
+      ],
       "note": "Placeholder figures until the revenue modules exist (Epic 15a)."
     },
     {
@@ -63,14 +74,18 @@
       "parent": "home",
       "title": "Approvals awaiting me",
       "status": "done",
-      "checks": ["home.approvals"]
+      "checks": [
+        "home.approvals"
+      ]
     },
     {
       "id": "home.reports",
       "parent": "home",
       "title": "Reports by role",
       "status": "done",
-      "checks": ["home.reports"],
+      "checks": [
+        "home.reports"
+      ],
       "note": "The reports themselves come with Epic 15b."
     },
     {
@@ -88,7 +103,8 @@
         "taxpayers.lookup",
         "taxpayers.individual",
         "taxpayers.corporate",
-        "taxpayers.state-agency"
+        "taxpayers.state-agency",
+        "taxpayers.language-and-tax-id"
       ],
       "note": "Reworked in PR #3 for Epic 08; State Agency taxpayers added in PR #5."
     },
@@ -173,7 +189,10 @@
       "parent": "system",
       "title": "Global settings and notification templates",
       "status": "done",
-      "checks": ["system.settings", "system.templates"]
+      "checks": [
+        "system.settings",
+        "system.templates"
+      ]
     },
     {
       "id": "system.config",
@@ -191,7 +210,9 @@
       "parent": "system",
       "title": "Audit logs",
       "status": "done",
-      "checks": ["system.audit-logs"]
+      "checks": [
+        "system.audit-logs"
+      ]
     },
     {
       "id": "planned",
@@ -245,35 +266,48 @@
       "parent": "system",
       "title": "Navigation: Taxpayers at the top level, readable breadcrumbs, sentence case, no sideways scrolling on phones",
       "status": "done",
-      "checks": ["errors.navigation"]
+      "checks": [
+        "errors.navigation"
+      ]
     },
     {
       "id": "system.redesign-frame",
       "parent": "system",
       "title": "Redesign: brand theme, navy frame, logo, phone tabs and loading (the mark always seen whole)",
       "status": "done",
-      "checks": ["design.frame", "design.loading"]
+      "checks": [
+        "design.frame",
+        "design.loading"
+      ]
     },
     {
       "id": "system.redesign-signin",
       "parent": "system",
       "title": "Redesign: signing in, forgotten and reset passwords, first sign-in",
       "status": "done",
-      "checks": ["auth.login", "auth.change-password", "auth.forgot-reset"]
+      "checks": [
+        "auth.login",
+        "auth.change-password",
+        "auth.forgot-reset"
+      ]
     },
     {
       "id": "system.redesign-masterdata",
       "parent": "system",
       "title": "Redesign: master data and access as cards on phones, statuses with words and icons, readable parameters",
       "status": "done",
-      "checks": ["design.masterdata"]
+      "checks": [
+        "design.masterdata"
+      ]
     },
     {
       "id": "system.sidebar-state-foot",
       "parent": "system",
       "title": "The state at the foot of the sidebar; the person only at the top right, as their initials (name, role and office when opened); the teal bar on main menu items only",
       "status": "done",
-      "checks": ["design.frame"]
+      "checks": [
+        "design.frame"
+      ]
     }
   ]
 }

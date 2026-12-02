@@ -13,7 +13,10 @@ import { useState } from "react"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import type { UserListItem } from "@/features/users/types"
-import { formatUserFullName } from "@/features/users/lib/user-display"
+import {
+  formatUserFullName,
+  isUserLocked,
+} from "@/features/users/lib/user-display"
 import { EditUserSheet } from "@/features/users/ui/edit-user-sheet"
 import { UserActivateConfirmAlert } from "@/features/users/ui/user-activate-confirm-alert"
 import { UserDeactivateConfirmAlert } from "@/features/users/ui/user-deactivate-confirm-alert"
@@ -43,7 +46,7 @@ export function UserRowActions({ user }: { user: UserListItem }) {
 
   const showDeactivate = user.status === "ACTIVE" || user.status === "PENDING"
   const showActivate = user.status === "INACTIVE" || user.status === "PENDING"
-  const showUnlock = user.status === "LOCKED"
+  const showUnlock = isUserLocked(user.lockedUntil)
 
   const primaryItems = []
 

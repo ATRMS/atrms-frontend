@@ -1,11 +1,8 @@
 import { z } from "zod"
+import { masterDataCodeSchema } from "@/lib/validation/code"
 
 export const regionFormSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(1, "Code is required")
-    .transform((value) => value.toUpperCase()),
+  code: masterDataCodeSchema,
   name: z.string().trim().min(1, "Name is required"),
   description: z
     .string()

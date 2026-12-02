@@ -88,6 +88,8 @@ export interface UserListItem {
   language?: string | null
   /** Every role the user holds, each with where it applies. */
   roles: RoleAssignment[]
+  /** When the lock from failed sign-ins ends (ISO time); null when the account isn't locked. */
+  lockedUntil?: string | null
 }
 
 /** Single-user GET `/users/:id` — same core fields as list rows unless backend extends later. */

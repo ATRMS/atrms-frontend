@@ -11,11 +11,13 @@ export async function loadLanguages() {
 export const CHANGE_PASSWORD_FIELD_KEYS = {
   "auth.password.current-wrong": "currentPassword",
   "auth.password.too-short": "newPassword",
+  "auth.password.same": "newPassword",
 } as const
 
 /** Server refusals that belong under one field of the reset-password form. */
 export const RESET_PASSWORD_FIELD_KEYS = {
   "auth.password.too-short": "newPassword",
+  "auth.password.same": "newPassword",
 } as const
 
 /** A reset link that no longer works: unknown, expired or already used. */

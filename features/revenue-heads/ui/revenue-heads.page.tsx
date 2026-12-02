@@ -76,6 +76,8 @@ import {
   FormErrorAlert,
   useFormServerError,
 } from "@/components/shared/form-error"
+import { workflowActionMessage } from "@/features/workflow/lib/action-message"
+import { formatDay } from "@/lib/format-day"
 
 function displayRate(version: RateVersion | null | undefined) {
   if (!version) return "No approved rate in force"
@@ -246,12 +248,12 @@ export function RevenueHeadsPage() {
         `${apiPaths.masterData.revenueHeadRateVersion(activeHead?.id ?? "", activeVersion?.version ?? 0)}/${action}`,
         remarks
       ),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("revenue-heads"),
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
-      notify.success("Workflow updated.")
+      notify.success(workflowActionMessage(variables.action))
     },
     onError: (caught) => notify.error(errorText(caught)),
   })
@@ -274,16 +276,14 @@ export function RevenueHeadsPage() {
     setEditingRateVersion(item)
     rateForm.reset({
       rateKind: item?.rateKind ?? "RATE",
-      value:
-        item?.rateKind === "RATE"
+      // A new proposal starts empty: the officer types the value (frontend audit S3).
+      value: !item
+        ? ""
+        : item.rateKind === "RATE"
           ? String(Number(item.rate ?? 0) * 100)
-          : item?.rateKind === "FIXED_AMOUNT"
+          : item.rateKind === "FIXED_AMOUNT"
             ? (item.amount?.amount ?? "")
-            : JSON.stringify(
-                item?.rateTable ?? [{ upTo: null, rate: "0" }],
-                null,
-                2
-              ),
+            : JSON.stringify(item.rateTable ?? [], null, 2),
       effectiveFrom:
         item?.effectiveFrom ?? new Date().toISOString().slice(0, 10),
       sourceReference: item?.sourceReference ?? "",
@@ -576,7 +576,7 @@ export function RevenueHeadsPage() {
                       <Badge variant="outline">v{version.version}</Badge>
                       <span>{displayRate(version)}</span>
                       <span>
-                        {version.effectiveFrom}
+                        {formatDay(version.effectiveFrom)}
                         {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
                       </span>
                       <Badge>{version.status}</Badge>
@@ -654,7 +654,9 @@ export function RevenueHeadsPage() {
                   description={
                     rateKind === "RATE"
                       ? "Enter a percentage, for example 7.5."
-                      : undefined
+                      : rateKind === "FIXED_AMOUNT"
+                        ? "Enter an amount in naira, for example 25000."
+                        : 'Bands as JSON, lowest first, for example [{"upTo": "1000000", "rate": "0.05"}, {"upTo": null, "rate": "0.1"}].'
                   }
                   render={({ field, fieldState }) =>
                     rateKind === "RATE_TABLE" ? (

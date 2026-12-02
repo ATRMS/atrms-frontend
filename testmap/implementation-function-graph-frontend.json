@@ -62,7 +62,9 @@
       ],
       "expect": "The menu lists English, Hausa, Igbo, Nigerian Pidgin and Yorùbá, and the choice is kept.",
       "open": "/login",
-      "watch": ["features/authentication/ui/pre-login-language-select.tsx"]
+      "watch": [
+        "features/authentication/ui/pre-login-language-select.tsx"
+      ]
     },
     {
       "id": "auth.change-password",
@@ -80,7 +82,9 @@
         "app/(auth)/change-password/page.tsx",
         "features/authentication/ui/change-password.page.tsx"
       ],
-      "tests": ["__tests__/auth-errors.test.ts"]
+      "tests": [
+        "__tests__/auth-errors.test.ts"
+      ]
     },
     {
       "id": "auth.forgot-reset",
@@ -99,7 +103,9 @@
         "features/authentication/ui/reset-password.page.tsx",
         "features/authentication/lib/auth-errors.ts"
       ],
-      "tests": ["__tests__/auth-errors.test.ts"]
+      "tests": [
+        "__tests__/auth-errors.test.ts"
+      ]
     },
     {
       "id": "auth.session",
@@ -107,12 +113,21 @@
       "title": "The session refreshes, and ends cleanly",
       "steps": [
         "Sign in and leave the app open past the access token's lifetime, then click around.",
+        "Leave it open past the refresh token's lifetime too (or clear the site's cookies), then open another page.",
         "Sign out."
       ],
-      "expect": "Requests keep working after the token expires (it refreshes once); when the refresh fails, you are sent back to sign in.",
+      "expect": "Requests keep working after the access token expires (it refreshes once). When the refresh fails too, you land once on sign-in with the page to come back to (/login?next=%2Fadmin%2Ftax-offices, never /login?next=/login?…), and signing in takes you back there.",
       "open": "/dashboard",
-      "tests": ["__tests__/api-client.test.ts"],
-      "watch": ["lib/api/client.ts"]
+      "tests": [
+        "__tests__/api-client.test.ts",
+        "__tests__/sign-in-url.test.ts"
+      ],
+      "watch": [
+        "lib/api/client.ts",
+        "lib/sign-in-url.ts",
+        "components/layout/auth-guard.tsx",
+        "features/authentication/ui/login.page.tsx"
+      ]
     },
     {
       "id": "home",
@@ -122,10 +137,15 @@
       "id": "home.dashboard",
       "parent": "home",
       "title": "Dashboard",
-      "steps": ["Sign in at /login as the administrator.", "Open Dashboard."],
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Dashboard."
+      ],
       "expect": "The Dashboard shows Revenue Collected, Open Assessments and Active Offices cards (placeholder values such as NGN 0.00 until the revenue modules exist).",
       "open": "/dashboard",
-      "watch": ["app/(dashboard)/dashboard/page.tsx"]
+      "watch": [
+        "app/(dashboard)/dashboard/page.tsx"
+      ]
     },
     {
       "id": "home.approvals",
@@ -145,7 +165,9 @@
         "features/workflow/ui/version-action-bar.tsx",
         "features/workflow/lib/acted.ts"
       ],
-      "tests": ["__tests__/workflow-acted.test.ts"],
+      "tests": [
+        "__tests__/workflow-acted.test.ts"
+      ],
       "added": {
         "pr": 4,
         "on": "2026-12-01"
@@ -191,7 +213,9 @@
         "features/taxpayers/columns/taxpayer-columns.tsx",
         "features/taxpayers/lib/list-params.ts"
       ],
-      "tests": ["__tests__/taxpayer-forms.test.ts"]
+      "tests": [
+        "__tests__/taxpayer-forms.test.ts"
+      ]
     },
     {
       "id": "taxpayers.lookup",
@@ -280,7 +304,9 @@
       ],
       "expect": "The registration opens on its profile with the agency's code and name, its accounting officer and address from the directory, and \"Awaiting approval\". It is listed under State Agencies with Registration \"Awaiting approval\". Choosing the same agency again shows \"This agency is already registered as a taxpayer.\" under State Agency. Once approved it has a Tax ID with the agency sequence (…-AGY-… in the default format); the edit changes only the tax office.",
       "open": "/admin/taxpayers/state-agencies",
-      "tests": ["__tests__/state-agency-taxpayers.test.ts"],
+      "tests": [
+        "__tests__/state-agency-taxpayers.test.ts"
+      ],
       "watch": [
         "features/state-agency-taxpayers/ui/state-agency-taxpayers.page.tsx",
         "features/state-agency-taxpayers/ui/register-state-agency-dialog.tsx",
@@ -309,7 +335,9 @@
       ],
       "expect": "The officer sees \"You captured this registration. A Registration Supervisor must approve it.\" and no Approve button. Return stays disabled until remarks are typed. After the return the officer sees \"Returned for changes\" with the remarks and the buttons Edit, Submit again and Cancel registration (one Edit only). Approving shows \"Approved. Tax ID … issued.\"; the profile then shows the Tax ID, Active, \"Registered\" with the date and \"Tax Account: open since\" the date, and the taxpayer appears in the Individuals list. A supervisor of another tax office sees no approval buttons.",
       "open": "/approvals",
-      "tests": ["__tests__/registration-bar.test.ts"],
+      "tests": [
+        "__tests__/registration-bar.test.ts"
+      ],
       "watch": [
         "features/taxpayers/api/taxpayers-api.ts",
         "features/taxpayers/lib/registration-bar.ts",
@@ -384,7 +412,9 @@
       ],
       "expect": "\"This registration matches another\" lists each match: Matches on, the taxpayer (a link that opens in a new tab), the Tax ID or \"Awaiting approval\", and the registration status; nothing was saved. A short reason shows \"Give a reason of at least 10 characters.\" A valid reason saves the registration and opens it, with the matches under \"Accepted matches\". Submit again saves the reason first, then shows \"Submitted again for approval.\" A NIN match says \"This NIN is already registered\" and offers only Close.",
       "open": "/admin/taxpayers/individuals",
-      "tests": ["__tests__/duplicates-and-checks.test.ts"],
+      "tests": [
+        "__tests__/duplicates-and-checks.test.ts"
+      ],
       "watch": [
         "features/taxpayers/ui/duplicate-matches-dialog.tsx",
         "features/taxpayers/lib/taxpayer-errors.ts",
@@ -471,7 +501,9 @@
       ],
       "expect": "The officer sees a lock beside First, Middle and Last name and NIN (tooltip \"Needs the change-identity permission\"); the supervisor can edit them. About this change offers Took effect on (today, no future date), Reported by (An officer / An employer notice, which asks for the report date) and Remarks. The history lists each version: Version 1 \"Registered\" from Registration, then each change with What changed (the form's labels), Effective, Source, Reported and Remarks. The 31-day notice shows \"Late notice\"; the 30-day one doesn't. A version opens in a side panel with every particular, names in place of IDs, and the changed fields marked. Saving with nothing changed says \"No changes to save.\"",
       "open": "/admin/taxpayers/individuals",
-      "tests": ["__tests__/taxpayer-histories.test.ts"],
+      "tests": [
+        "__tests__/taxpayer-histories.test.ts"
+      ],
       "watch": [
         "features/taxpayers/ui/particulars-history.tsx",
         "features/taxpayers/ui/change-info-fields.tsx",
@@ -501,7 +533,9 @@
       ],
       "expect": "Employer offers only approved, active companies and State Agencies (\"Name — Tax ID\"), never individuals, registrations awaiting approval or dormant employers. The chosen employer shows in the box, including after switching to another. The profile shows Employer as \"Name — Tax ID\", a link that opens the employer. Its Employees tab lists the individual with Tax ID (a link), Name and Since (the date the change took effect). No employer removes the link: the profile shows \"—\" and the employer's tab says \"No approved individuals name this employer.\" Each change is a version in the Particulars history (\"Employer\").",
       "open": "/admin/taxpayers/individuals",
-      "tests": ["__tests__/employer-select.test.ts"],
+      "tests": [
+        "__tests__/employer-select.test.ts"
+      ],
       "watch": [
         "features/taxpayers/lib/employer-select.ts",
         "features/taxpayers/ui/employees.tsx",
@@ -545,13 +579,19 @@
         "Sign in at /login as the administrator.",
         "Open Organisation → Regions.",
         "Press Add region, fill the form and save.",
-        "Deactivate a region that has active tax offices."
+        "Deactivate a region that has active tax offices.",
+        "Press Add region again and type a code with a space, such as \"north west\"."
       ],
-      "expect": "The region is listed with its code in capitals; deactivating a region with active offices is refused with the reason.",
+      "expect": "The region is listed with its code in capitals; deactivating a region with active offices is refused with the reason. A code with a space or other characters is stopped under the field: \"Use capital letters, digits, hyphens or underscores, with no spaces\" (also on tax offices, State Agencies, LGAs, sectors, business lines and revenue heads).",
       "open": "/admin/regions",
       "watch": [
         "app/(dashboard)/admin/regions/page.tsx",
-        "features/regions/ui/regions.page.tsx"
+        "features/regions/ui/regions.page.tsx",
+        "lib/validation/code.ts",
+        "components/shared/code-name-master-data-page.tsx"
+      ],
+      "tests": [
+        "__tests__/language-and-code.test.ts"
       ]
     },
     {
@@ -701,13 +741,20 @@
         "Propose a new value with a start date.",
         "As a second user, approve it; or return it, edit it and resubmit."
       ],
-      "expect": "The parameter shows its Versions and Status history; the new value applies from its start date once approved.",
+      "expect": "The parameter shows its Versions and Status history; the new value applies from its start date once approved. Version dates read \"25 Nov 2026\". Each step says what happened (\"Approved. It applies from its effective date.\", \"Returned to the proposer with your remarks.\"). A proposal for a day that already has an approved value is refused when proposed. The same holds for legal citations and revenue-head rates; a new rate proposal starts with an empty Value.",
       "open": "/admin/parameters",
       "watch": [
         "app/(dashboard)/admin/parameters/page.tsx",
         "app/(dashboard)/admin/parameters/[code]/page.tsx",
         "features/parameters/ui/parameters.page.tsx",
-        "features/parameters/ui/parameter-detail.page.tsx"
+        "features/parameters/ui/parameter-detail.page.tsx",
+        "features/workflow/lib/action-message.ts",
+        "lib/format-day.ts",
+        "features/legal-citations/ui/legal-citation-detail.page.tsx",
+        "features/revenue-heads/ui/revenue-heads.page.tsx"
+      ],
+      "tests": [
+        "__tests__/workflow-message-and-day.test.ts"
       ]
     },
     {
@@ -822,10 +869,10 @@
       "steps": [
         "Sign in at /login as the administrator.",
         "Open System → Global settings.",
-        "Change a value on General, Mail, SMS and Security and press Save changes.",
+        "Change a value on Security, Mail and SMS and press Save changes.",
         "Press Test email configuration and Test SMS configuration."
       ],
-      "expect": "The changes are saved; the tests report \"Test email sent successfully.\" and \"Test SMS sent successfully.\" when the settings work.",
+      "expect": "The tabs are Security, Mail and SMS (no empty General tab); above them a line points to Organisation → Authority profile for the name, codes and branding. Passwords and keys are masked. The changes are saved; the tests report \"Test email sent successfully.\" and \"Test SMS sent successfully.\" when the settings work.",
       "open": "/admin/settings",
       "watch": [
         "app/(dashboard)/admin/settings/page.tsx",
@@ -916,7 +963,9 @@
       ],
       "expect": "Entries list Timestamp, Actor, Action, Entity type and Result; an entry opens \"Audit log details\" with the changes; a range over 31 days is refused.",
       "open": "/admin/audit-logs",
-      "tests": ["__tests__/audit-date-range.test.ts"],
+      "tests": [
+        "__tests__/audit-date-range.test.ts"
+      ],
       "watch": [
         "app/(dashboard)/admin/audit-logs/page.tsx",
         "features/audit-logs/ui/audit-logs.page.tsx"
@@ -987,7 +1036,9 @@
       ],
       "expect": "A new temporary password is shown once, and it signs in.",
       "open": "/admin/users",
-      "watch": ["features/users/ui/user-detail.page.tsx"]
+      "watch": [
+        "features/users/ui/user-detail.page.tsx"
+      ]
     },
     {
       "id": "access.roles",
@@ -1042,7 +1093,9 @@
       ],
       "expect": "Each page shows \"Can't reach the server\" with Try again, never an empty list, an empty form or \"Not ready\". A server fault says \"Couldn't load tax offices\" with a reference; a missing permission says \"You don't have permission\" without Try again.",
       "open": "/admin/tax-offices",
-      "tests": ["__tests__/error-states.test.ts"],
+      "tests": [
+        "__tests__/error-states.test.ts"
+      ],
       "watch": [
         "components/shared/load-error.tsx",
         "lib/api/describe-error.ts",
@@ -1100,7 +1153,9 @@
       ],
       "expect": "The profile saves; Short name is required and Authority code and Email are optional, as on the server. The currency and the region save. The default currency (NGN) is chosen on every opening. An untouched proposal is refused (\"Enter the rate for band 1\", \"Enter a value\") and nothing is sent.",
       "open": "/admin/authority-profile",
-      "tests": ["__tests__/broken-forms.test.ts"],
+      "tests": [
+        "__tests__/broken-forms.test.ts"
+      ],
       "watch": [
         "features/authority-profile/schemas.ts",
         "features/currencies/api/currencies-api.ts",
@@ -1124,7 +1179,9 @@
       ],
       "expect": "Taxpayers is a top-level item under Approvals, not under Access. Breadcrumbs use sentence case, show \"Details\" for a record ID and keep codes such as PIT_BANDS. Buttons read \"Add LGA\" and \"Change password\". A person without permission sees the no-permission page with no refused calls behind it. On a phone no page scrolls sideways; the registry tabs scroll on their own and the breadcrumb shortens instead of running into the search.",
       "open": "/admin/taxpayers",
-      "tests": ["__tests__/breadcrumbs.test.ts"],
+      "tests": [
+        "__tests__/breadcrumbs.test.ts"
+      ],
       "watch": [
         "components/app-sidebar.tsx",
         "components/layout/topbar.tsx",
@@ -1162,7 +1219,9 @@
         "components/nav-main.tsx",
         "components/ui/sidebar.tsx"
       ],
-      "tests": ["__tests__/user-menu.test.ts"]
+      "tests": [
+        "__tests__/user-menu.test.ts"
+      ]
     },
     {
       "id": "design.loading",
@@ -1180,7 +1239,9 @@
         "components/layout/auth-guard.tsx",
         "components/brand/loader-timing.ts"
       ],
-      "tests": ["__tests__/loader-timing.test.ts"]
+      "tests": [
+        "__tests__/loader-timing.test.ts"
+      ]
     },
     {
       "id": "design.masterdata",
@@ -1192,13 +1253,87 @@
       ],
       "expect": "On a phone every list is cards built from its columns: the first column as the title, the row's actions menu top right, the rest as labelled lines. Active and Inactive are a word and an icon (green, neutral), as are user statuses (Locked red, Pending amber). Parameters read as people say them: \"20%\", \"₦500,000.00\", \"1 Jan 2026\", \"Bands\", \"E-TDS\"; a missing value is a red \"No value\".",
       "open": "/admin/parameters",
-      "tests": ["__tests__/parameter-display.test.ts"],
+      "tests": [
+        "__tests__/parameter-display.test.ts"
+      ],
       "watch": [
         "components/data-table/data-table.tsx",
         "components/shared/basic-data-table.tsx",
         "components/shared/active-badge.tsx",
         "features/users/lib/user-display.tsx",
         "features/parameters/ui/parameters.page.tsx"
+      ]
+    },
+    {
+      "id": "access.users-lock",
+      "parent": "access",
+      "title": "Locked accounts and Unlock",
+      "steps": [
+        "Sign in as an administrator in one browser.",
+        "In another, sign in as a test user with a wrong password until it says the account is locked.",
+        "In the first browser open Administration → Users, find the user, and open the row's ⋯ menu.",
+        "Press Unlock and confirm; then sign in as the user with the right password."
+      ],
+      "expect": "The user shows \"Locked until 14:15\" (with a lock icon) in the list and on their page, instead of Active. Unlock asks first, then says \"Account unlocked. They can sign in now.\"; the badge goes back to Active and the user signs in at once. An administrator's password reset also unlocks.",
+      "open": "/admin/users",
+      "tests": [
+        "__tests__/user-lock.test.ts"
+      ],
+      "watch": [
+        "features/users/lib/user-display.tsx",
+        "features/users/ui/user-row-actions.tsx",
+        "features/users/ui/user-detail.page.tsx",
+        "features/users/ui/user-unlock-confirm-alert.tsx",
+        "features/users/usecases/unlock-user.usecase.ts"
+      ]
+    },
+    {
+      "id": "auth.same-password",
+      "parent": "auth",
+      "title": "A new password must be different",
+      "steps": [
+        "Sign in and open Change password from the menu at the top right.",
+        "Enter your current password in all three boxes and save."
+      ],
+      "expect": "\"The new password must be different from the current one\" under New password; nothing changes. The reset-by-link form says the same.",
+      "open": "/change-password",
+      "watch": [
+        "features/authentication/lib/auth-errors.ts"
+      ]
+    },
+    {
+      "id": "taxpayers.language-and-tax-id",
+      "parent": "taxpayers",
+      "title": "Language by name; one \"Awaiting approval\"",
+      "steps": [
+        "Open an approved individual taxpayer and look at Preferred language.",
+        "Register a taxpayer and open it before it is approved."
+      ],
+      "expect": "The language reads \"English\" (or \"Yorùbá (Yoruba)\"), never \"en\". Before approval the header shows \"Tax ID on approval\" and one \"Awaiting approval\" badge, not two.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/language-and-code.test.ts"
+      ],
+      "watch": [
+        "components/shared/language-name.tsx",
+        "lib/language-label.ts",
+        "features/taxpayers/lib/taxpayer-display.tsx"
+      ]
+    },
+    {
+      "id": "access.roles-modules",
+      "parent": "access",
+      "title": "Role permissions grouped by module, in sentence case",
+      "steps": [
+        "Open Access → Roles, press Add role, fill the code and name and press Next: Configure permissions."
+      ],
+      "expect": "Modules read \"Master data\", \"Taxpayer\", \"User\" (not \"MASTER DATA\"); ticking two permissions and saving says \"Role created.\"",
+      "open": "/admin/roles",
+      "tests": [
+        "__tests__/workflow-message-and-day.test.ts"
+      ],
+      "watch": [
+        "features/roles/lib/group-permissions-by-module.ts"
       ]
     }
   ]

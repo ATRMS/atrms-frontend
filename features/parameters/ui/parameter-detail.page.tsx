@@ -51,6 +51,8 @@ import {
   parameterProposalSchema,
   type ParameterProposalValues,
 } from "@/features/parameters/schemas"
+import { workflowActionMessage } from "@/features/workflow/lib/action-message"
+import { formatDay } from "@/lib/format-day"
 
 type FormValues = ParameterProposalValues
 export function ParameterDetailPage({ code }: { code: string }) {
@@ -155,11 +157,12 @@ export function ParameterDetailPage({ code }: { code: string }) {
         `${apiPaths.masterData.parameterVersion(code, current?.version ?? 0)}/${next}`,
         remarks
       ),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("parameters"),
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
+      notify.success(workflowActionMessage(variables.next))
     },
     onError: (caught) => notify.error(errorText(caught)),
   })
@@ -219,7 +222,7 @@ export function ParameterDetailPage({ code }: { code: string }) {
                 {formatParameterValue(version.value, parameter.data.valueType)}
               </span>
               <span>
-                {version.effectiveFrom}
+                {formatDay(version.effectiveFrom)}
                 {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
               </span>
               <Badge>{version.status}</Badge>

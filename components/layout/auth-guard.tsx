@@ -1,9 +1,13 @@
 "use client"
 
-import { type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 import { AtlasMarkLoader } from "@/components/brand/atlas-logo"
+import {
+  loaderElapsedMs,
+  loaderRemainingMs,
+} from "@/components/brand/loader-timing"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 
 export function AuthGuard({ children }: { children: ReactNode }) {
@@ -13,6 +17,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const [isCheckingSession, setIsCheckingSession] = useState(true)
+  const loaderRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -31,6 +36,11 @@ export function AuthGuard({ children }: { children: ReactNode }) {
           router.replace("/change-password")
         }
       } finally {
+        // Let the mark finish drawing before the page replaces it.
+        const wait = loaderRemainingMs(loaderElapsedMs(loaderRef.current))
+        if (wait > 0) {
+          await new Promise((resolve) => setTimeout(resolve, wait))
+        }
         if (isMounted) {
           setIsCheckingSession(false)
         }
@@ -46,7 +56,10 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   if (isCheckingSession) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center gap-4 text-sm text-muted-foreground">
+      <div
+        ref={loaderRef}
+        className="flex min-h-svh flex-col items-center justify-center gap-4 text-sm text-muted-foreground"
+      >
         <AtlasMarkLoader size={64} label="Restoring your session" />
         Restoring your session…
       </div>

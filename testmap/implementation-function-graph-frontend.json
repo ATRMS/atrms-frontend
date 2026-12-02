@@ -1172,13 +1172,15 @@
         "Reload any page while signed in.",
         "Open a list, then change its page or filter."
       ],
-      "expect": "Restoring the session shows the Atlas mark drawing itself. A list's first load shows skeleton rows; changing page keeps the old rows, dimmed, with a teal line running above the table until the new ones arrive.",
+      "expect": "Restoring the session shows the Atlas mark drawing itself, and the page appears only once the whole mark (both strokes and the land) is drawn, even when the session is restored instantly; with reduced motion the still mark shows and the page appears at once. A list's first load shows skeleton rows; changing page keeps the old rows, dimmed, with a teal line running above the table until the new ones arrive.",
       "open": "/admin/taxpayers",
       "watch": [
         "components/shared/progress-line.tsx",
         "components/data-table/data-table.tsx",
-        "components/layout/auth-guard.tsx"
-      ]
+        "components/layout/auth-guard.tsx",
+        "components/brand/loader-timing.ts"
+      ],
+      "tests": ["__tests__/loader-timing.test.ts"]
     },
     {
       "id": "design.masterdata",

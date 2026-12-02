@@ -8,16 +8,37 @@ import { useForm } from "react-hook-form"
 
 import { ApiErrorAlert } from "@/components/shared/api-error-alert"
 import { FormField } from "@/components/shared/form-field"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { resetPassword } from "@/features/authentication/actions/session.actions"
 import {
+  isDeadResetLink,
+  RESET_PASSWORD_FIELD_KEYS,
+} from "@/features/authentication/lib/auth-errors"
+import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/features/authentication/schemas"
 import { PreLoginLanguageSelect } from "@/features/authentication/ui/pre-login-language-select"
+import { applyApiFieldErrors } from "@/lib/form-errors"
+import type { ApiError } from "@/types/api"
+
+function DeadLink({ reason }: { reason: string }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Alert variant="destructive">
+        <AlertTitle>This reset link can&apos;t be used</AlertTitle>
+        <AlertDescription>{reason}</AlertDescription>
+      </Alert>
+      <Button asChild>
+        <Link href="/forgot-password">Request another link</Link>
+      </Button>
+    </div>
+  )
+}
 
 export function ResetPasswordPage({
   userId,
@@ -28,31 +49,37 @@ export function ResetPasswordPage({
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ApiError | null>(null)
+  const [dead, setDead] = useState(false)
   const form = useForm<ResetPasswordValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { newPassword: "", confirmPassword: "" },
   })
+  const incomplete = !userId || !token
 
   function onSubmit(values: ResetPasswordValues) {
-    if (!userId || !token) {
-      setError("This reset link is incomplete or has expired.")
-      return
-    }
-
+    if (!userId || !token) return
+    setError(null)
     startTransition(async () => {
-      try {
-        await resetPassword({ userId, token, newPassword: values.newPassword })
+      const result = await resetPassword({
+        userId,
+        token,
+        newPassword: values.newPassword,
+      })
+      if (result.ok) {
         router.replace("/login?passwordChanged=1")
-      } catch (caught) {
-        const message =
-          caught instanceof Error ? caught.message : "Password reset failed."
-        if (message.toLowerCase().includes("short")) {
-          form.setError("newPassword", { type: "server", message })
-        } else {
-          setError("This link has expired or was already used.")
-        }
+        return
       }
+      if (isDeadResetLink(result.error)) {
+        setDead(true)
+        return
+      }
+      const onField = applyApiFieldErrors(
+        result.error,
+        form.setError,
+        RESET_PASSWORD_FIELD_KEYS
+      )
+      if (!onField) setError(result.error)
     })
   }
 
@@ -70,55 +97,56 @@ export function ResetPasswordPage({
         <div className="mb-4">
           <PreLoginLanguageSelect />
         </div>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <FieldGroup>
-            <FormField
-              control={form.control}
-              name="newPassword"
-              label="New password"
-              required
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  id={field.name}
-                  type="password"
-                  autoComplete="new-password"
-                  aria-invalid={fieldState.invalid}
-                />
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="confirmPassword"
-              label="Confirm password"
-              required
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  id={field.name}
-                  type="password"
-                  autoComplete="new-password"
-                  aria-invalid={fieldState.invalid}
-                />
-              )}
-            />
-            {error ? (
-              <ApiErrorAlert
-                error={{ message: error, traceId: "" }}
-                title="Reset link unavailable"
+        {incomplete ? (
+          <DeadLink reason="The link is incomplete. Open it straight from the email, or request a new one." />
+        ) : dead ? (
+          <DeadLink reason="It has expired or was already used." />
+        ) : (
+          <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+            <FieldGroup>
+              <FormField
+                control={form.control}
+                name="newPassword"
+                label="New password"
+                required
+                render={({ field, fieldState }) => (
+                  <Input
+                    {...field}
+                    id={field.name}
+                    type="password"
+                    autoComplete="new-password"
+                    aria-invalid={fieldState.invalid}
+                  />
+                )}
               />
-            ) : null}
-            <Button type="submit" disabled={isPending}>
-              {isPending ? <Spinner data-icon="inline-start" /> : null}Change
-              password
-            </Button>
-            {error ? (
-              <Button asChild variant="link">
-                <Link href="/forgot-password">Request another link</Link>
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                label="Confirm password"
+                required
+                render={({ field, fieldState }) => (
+                  <Input
+                    {...field}
+                    id={field.name}
+                    type="password"
+                    autoComplete="new-password"
+                    aria-invalid={fieldState.invalid}
+                  />
+                )}
+              />
+              {error ? (
+                <ApiErrorAlert error={error} title="Password not changed" />
+              ) : null}
+              <Button type="submit" disabled={isPending}>
+                {isPending ? <Spinner data-icon="inline-start" /> : null}
+                Change password
               </Button>
-            ) : null}
-          </FieldGroup>
-        </form>
+            </FieldGroup>
+          </form>
+        )}
+        <Button asChild variant="link" className="mt-4 px-0">
+          <Link href="/login">Back to sign in</Link>
+        </Button>
       </section>
     </main>
   )

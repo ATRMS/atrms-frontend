@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CircleAlertIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { useForm } from "react-hook-form"
@@ -14,7 +14,9 @@ import {
   type LoginFormValues,
 } from "@/features/authentication/schemas"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { applyApiFieldErrors } from "@/lib/form-errors"
 import { FormField } from "@/components/shared/form-field"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -25,9 +27,16 @@ export type LoginPageProps = {
   appName: string
   next?: string
   branding?: PublicBranding | null
+  /** Arrived from a successful password reset. */
+  passwordChanged?: boolean
 }
 
-export function LoginPage({ appName, next, branding }: LoginPageProps) {
+export function LoginPage({
+  appName,
+  next,
+  branding,
+  passwordChanged,
+}: LoginPageProps) {
   const router = useRouter()
   const setSession = useAuthStore((state) => state.setSession)
   const [isPending, startTransition] = useTransition()
@@ -44,24 +53,21 @@ export function LoginPage({ appName, next, branding }: LoginPageProps) {
     setLoginError(null)
 
     startTransition(async () => {
-      try {
-        const session = await login(values.email, values.password)
-        setSession(session)
-        router.replace(
-          session.mustChangePassword
-            ? "/change-password"
-            : next?.startsWith("/")
-              ? next
-              : "/dashboard"
-        )
-      } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "Sign in failed. Please try again."
-
-        setLoginError(message)
+      const result = await login(values.email, values.password)
+      if (!result.ok) {
+        if (!applyApiFieldErrors(result.error, form.setError)) {
+          setLoginError(result.error.message)
+        }
+        return
       }
+      setSession(result.data)
+      router.replace(
+        result.data.mustChangePassword
+          ? "/change-password"
+          : next?.startsWith("/") && !next.startsWith("//")
+            ? next
+            : "/dashboard"
+      )
     })
   }
 
@@ -97,12 +103,19 @@ export function LoginPage({ appName, next, branding }: LoginPageProps) {
         <div className="mb-4">
           <PreLoginLanguageSelect />
         </div>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        {passwordChanged && !loginError ? (
+          <Alert className="mb-4">
+            <CircleCheckIcon aria-hidden />
+            <AlertTitle>Password changed</AlertTitle>
+            <AlertDescription>Sign in with your new password.</AlertDescription>
+          </Alert>
+        ) : null}
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
             <FormField
               control={form.control}
               name="email"
-              label="Email Address"
+              label="Email address"
               required
               render={({ field, fieldState }) => (
                 <Input

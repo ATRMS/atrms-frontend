@@ -10,7 +10,7 @@
     {
       "id": "access.sign-in",
       "parent": "access",
-      "title": "Sign in, session refresh and sign out",
+      "title": "Sign in with clear refusal messages, session refresh and sign out",
       "status": "done",
       "checks": ["auth.login", "auth.session"]
     },

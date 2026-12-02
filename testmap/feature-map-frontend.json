@@ -271,7 +271,7 @@
     {
       "id": "system.sidebar-state-foot",
       "parent": "system",
-      "title": "The state at the foot of the sidebar; the person (name, role, office) only at the top right",
+      "title": "The state at the foot of the sidebar; the person only at the top right, as their initials (name, role and office when opened); the teal bar on main menu items only",
       "status": "done",
       "checks": ["design.frame"]
     }

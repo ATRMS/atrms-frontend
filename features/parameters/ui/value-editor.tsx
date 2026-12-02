@@ -30,7 +30,7 @@ export function ValueEditor({
   try {
     bands = JSON.parse(value) as Band[]
   } catch {
-    bands = [{ upTo: null, rate: "0" }]
+    bands = [{ upTo: null, rate: "" }]
   }
   const change = (next: Band[]) => onChange(JSON.stringify(next))
   return (
@@ -56,7 +56,7 @@ export function ValueEditor({
           />
           <Input
             aria-label={`Band ${index + 1} rate`}
-            value={String(Number(band.rate) * 100)}
+            value={band.rate === "" ? "" : String(Number(band.rate) * 100)}
             inputMode="decimal"
             onChange={(event) =>
               change(
@@ -64,7 +64,11 @@ export function ValueEditor({
                   itemIndex === index
                     ? {
                         ...item,
-                        rate: String(Number(event.target.value) / 100),
+                        // An empty rate stays empty: it is never read as 0%.
+                        rate:
+                          event.target.value === ""
+                            ? ""
+                            : String(Number(event.target.value) / 100),
                       }
                     : item
                 )
@@ -102,7 +106,7 @@ export function ValueEditor({
                 ? { ...item, upTo: item.upTo ?? "0" }
                 : item
             ),
-            { upTo: null, rate: "0" },
+            { upTo: null, rate: "" },
           ])
         }
       >

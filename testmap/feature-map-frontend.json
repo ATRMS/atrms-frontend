@@ -231,9 +231,14 @@
     {
       "id": "system.error-states",
       "parent": "system",
-      "title": "Load errors, form refusals and plain validation messages, shown the same way everywhere",
+      "title": "Load errors, form refusals and plain validation messages, shown the same way everywhere; the five forms that couldn't be saved",
       "status": "done",
-      "checks": ["errors.load", "errors.forms", "errors.confirm"]
+      "checks": [
+        "errors.load",
+        "errors.forms",
+        "errors.confirm",
+        "errors.broken-forms"
+      ]
     }
   ]
 }

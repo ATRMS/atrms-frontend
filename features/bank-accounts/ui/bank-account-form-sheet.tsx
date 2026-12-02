@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useForm } from "react-hook-form"
 
 import {
@@ -97,23 +97,25 @@ function BankAccountCreateBody({
     [currencies]
   )
 
+  const defaultCurrencyIdRef = useRef(defaultCurrencyId)
   const form = useForm<BankAccountCreateFormValues>({
     resolver: zodResolver(bankAccountCreateSchema),
     defaultValues: emptyCreate,
   })
   const serverError = useFormServerError(form)
-
+  // Start each opening empty with the default currency chosen. The currency used to be set only
+  // when the list first loaded, so the reset on a later opening wiped it.
   useEffect(() => {
-    if (open) {
-      form.reset(emptyCreate)
-    }
+    if (!open) return
+    // In the reset itself: a value set just after a reset is lost when the fields re-register.
+    form.reset({ ...emptyCreate, currencyId: defaultCurrencyIdRef.current })
   }, [open, form])
-
+  // The currency list may arrive after the sheet opens: fill the currency then, and only it.
   useEffect(() => {
-    if (!defaultCurrencyId) return
-    const cid = form.getValues("currencyId")
-    if (!cid) form.setValue("currencyId", defaultCurrencyId)
-  }, [defaultCurrencyId, form])
+    defaultCurrencyIdRef.current = defaultCurrencyId
+    if (open && defaultCurrencyId && !form.getValues("currencyId"))
+      form.setValue("currencyId", defaultCurrencyId, { shouldDirty: false })
+  }, [open, form, defaultCurrencyId])
 
   return (
     <>

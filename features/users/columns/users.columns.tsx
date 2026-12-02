@@ -49,7 +49,12 @@ export const usersColumns: ColumnDef<UserListItem>[] = [
   {
     accessorKey: "status",
     header: "Status",
-    cell: ({ row }) => <UserStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <UserStatusBadge
+        status={row.original.status}
+        lockedUntil={row.original.lockedUntil}
+      />
+    ),
   },
   {
     id: "actions",

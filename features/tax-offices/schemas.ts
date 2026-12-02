@@ -1,12 +1,10 @@
 import { z } from "zod"
 
 import { uuidSchema } from "@/lib/schemas/common"
+import { masterDataCodeSchema } from "@/lib/validation/code"
 
 export const taxOfficeFormSchema = z.object({
-  code: z
-    .string()
-    .min(1, "Code is required")
-    .transform((s) => s.trim().toUpperCase()),
+  code: masterDataCodeSchema,
   name: z.string().min(1, "Name is required").trim(),
   regionId: uuidSchema,
   address: z.string().min(1, "Address is required").trim(),

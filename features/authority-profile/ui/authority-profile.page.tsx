@@ -105,7 +105,8 @@ export function AuthorityProfilePage() {
     onSuccess: () => {
       setChecking(true)
       notify.success("Checking the file…")
-      window.setTimeout(() => setChecking(false), 30000)
+      // The scan job runs about once a minute, so keep looking for the new image for 90 seconds.
+      window.setTimeout(() => setChecking(false), 90000)
     },
     onError: (caught) => {
       const error = normaliseError(caught)

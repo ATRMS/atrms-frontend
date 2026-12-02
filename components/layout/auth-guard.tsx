@@ -9,6 +9,7 @@ import {
   loaderRemainingMs,
 } from "@/components/brand/loader-timing"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { signInUrl } from "@/lib/sign-in-url"
 
 export function AuthGuard({ children }: { children: ReactNode }) {
   const user = useAuthStore((state) => state.user)
@@ -27,7 +28,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
         const ok = await hydrateFromSession()
 
         if (!ok && isMounted) {
-          router.replace(`/login?next=${encodeURIComponent(pathname)}`)
+          router.replace(signInUrl(pathname))
         } else if (
           ok &&
           isMounted &&

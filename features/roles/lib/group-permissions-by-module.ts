@@ -1,8 +1,21 @@
 import type { PermissionCatalogItem } from "@/features/roles/types"
 
-/** Display label for a permission `module` key from the API (e.g. `MASTER_DATA`). */
+/** Words that keep their capitals in a module's name. */
+const KEEP_UPPER = new Set(["TCC", "ETDS", "PAYE", "WHT", "LGA"])
+
+/**
+ * A permission `module` key from the API in sentence case: `MASTER_DATA` → "Master data",
+ * `ETDS` → "ETDS" (frontend audit M6).
+ */
 export function formatPermissionModuleLabel(moduleKey: string): string {
-  return moduleKey.replaceAll("_", " ")
+  const words = moduleKey.split("_").filter(Boolean)
+  return words
+    .map((w, i) => {
+      if (KEEP_UPPER.has(w)) return w
+      const lower = w.toLowerCase()
+      return i === 0 ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower
+    })
+    .join(" ")
 }
 
 export function groupPermissionsByModule(

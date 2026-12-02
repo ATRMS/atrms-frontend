@@ -30,6 +30,7 @@ export const apiPaths = {
     resetPassword: (id: string) =>
       `/users/${encodeURIComponent(id)}/reset-password` as const,
     status: (id: string) => `/users/${encodeURIComponent(id)}/status` as const,
+    unlock: (id: string) => `/users/${encodeURIComponent(id)}/unlock` as const,
     transfers: (id: string) =>
       `/users/${encodeURIComponent(id)}/transfers` as const,
     language: "/users/me/language",

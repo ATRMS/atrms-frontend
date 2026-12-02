@@ -24,6 +24,8 @@ import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import { LoadError } from "@/components/shared/load-error"
 import { Skeleton } from "@/components/ui/skeleton"
+import { workflowActionMessage } from "@/features/workflow/lib/action-message"
+import { formatDay } from "@/lib/format-day"
 export function LegalCitationDetailPage({ code }: { code: string }) {
   const client = useQueryClient()
   const canWrite = useAuthStore((state) =>
@@ -55,11 +57,12 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
         `${apiPaths.masterData.legalCitationVersion(code, current?.version ?? 0)}/${next}`,
         remarks
       ),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("legal-citations"),
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
+      notify.success(workflowActionMessage(variables.next))
     },
     onError: (caught) => notify.error(errorText(caught)),
   })
@@ -136,7 +139,7 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
               <Badge variant="outline">v{version.version}</Badge>
               <span>{version.title}</span>
               <span>
-                {version.effectiveFrom}
+                {formatDay(version.effectiveFrom)}
                 {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
               </span>
               <Badge>{version.status}</Badge>

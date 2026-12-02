@@ -10,6 +10,7 @@ import {
 } from "@/features/authentication/actions/session.actions"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { publicEnv, serverEnv } from "@/lib/config/env"
+import { signInUrl } from "@/lib/sign-in-url"
 import type { ApiError } from "@/types/api"
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & {
@@ -89,6 +90,19 @@ apiClient.interceptors.request.use(async (config) => {
   return config
 })
 
+/**
+ * Sends the browser to sign-in once, even when several requests on the page fail together, and
+ * keeps the page to come back to.
+ */
+let sendingToSignIn = false
+function sendToSignIn() {
+  if (typeof window === "undefined" || sendingToSignIn) return
+  sendingToSignIn = true
+  window.location.href = signInUrl(
+    `${window.location.pathname}${window.location.search}`
+  )
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -102,8 +116,7 @@ apiClient.interceptors.response.use(
       await useAuthStore.getState().logout()
 
       if (typeof window !== "undefined") {
-        const next = `${window.location.pathname}${window.location.search}`
-        window.location.href = `/login?next=${encodeURIComponent(next)}`
+        sendToSignIn()
       }
 
       return Promise.reject(normaliseError(error))
@@ -124,8 +137,7 @@ apiClient.interceptors.response.use(
         await useAuthStore.getState().logout()
 
         if (typeof window !== "undefined") {
-          const next = `${window.location.pathname}${window.location.search}`
-          window.location.href = `/login?next=${encodeURIComponent(next)}`
+          sendToSignIn()
         }
       }
     }

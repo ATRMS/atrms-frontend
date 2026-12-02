@@ -33,7 +33,6 @@ import { FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { LoadError } from "@/components/shared/load-error"
 import {
@@ -91,25 +90,22 @@ function SettingsForm({
       noValidate
     >
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <Tabs defaultValue="general" className="gap-6">
+        <p className="mb-4 text-sm text-muted-foreground">
+          The authority&apos;s name, codes and branding are under Organisation →{" "}
+          <Link
+            href="/admin/authority-profile"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Authority profile
+          </Link>
+          .
+        </p>
+        <Tabs defaultValue="security" className="gap-6">
           <TabsList>
-            <TabsTrigger value="general">General</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="mail">Mail</TabsTrigger>
             <TabsTrigger value="sms">SMS</TabsTrigger>
           </TabsList>
-
-          <TabsContent value="general">
-            <FieldGroup className="max-w-lg gap-4">
-              <Alert>
-                <AlertDescription>
-                  The authority&apos;s name and codes are under Organisation →{" "}
-                  <Link href="/admin/authority-profile">Authority profile</Link>
-                  .
-                </AlertDescription>
-              </Alert>
-            </FieldGroup>
-          </TabsContent>
 
           <TabsContent value="security">
             <FieldGroup className="max-w-lg gap-4">

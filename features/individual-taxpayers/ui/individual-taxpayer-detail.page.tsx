@@ -51,6 +51,7 @@ import { TaxpayerDetailTabs } from "@/features/taxpayers/ui/taxpayer-detail-tabs
 import { TaxpayerHeader } from "@/features/taxpayers/ui/taxpayer-header"
 import { AcceptedMatches } from "@/features/taxpayers/ui/accepted-matches"
 import { RegistrationActionBar } from "@/features/taxpayers/ui/registration-action-bar"
+import { LanguageName } from "@/components/shared/language-name"
 import { BackLink } from "@/components/shared/back-link"
 import { ProfileReadOnlyField } from "@/components/shared/profile-read-only-field"
 import { TaxOfficeLookup } from "@/components/shared/tax-office-lookup"
@@ -288,7 +289,7 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
               />
               <ProfileReadOnlyField
                 label="Preferred language"
-                value={detail.language}
+                value={<LanguageName code={detail.language} />}
               />
               <ProfileReadOnlyField
                 label="Profession"

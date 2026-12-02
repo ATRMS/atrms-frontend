@@ -55,7 +55,7 @@ function formatEffectiveDateOnly(value: string | null | undefined): string {
 
   const parsed = parse(value.trim(), "yyyy-MM-dd", new Date())
 
-  return isValid(parsed) ? format(parsed, "MMM d, yyyy") : value.trim()
+  return isValid(parsed) ? format(parsed, "d MMM yyyy") : value.trim()
 }
 
 /** Postgres-style timestamp e.g. `2026-05-14 22:46:15.464105+01`. */
@@ -72,7 +72,7 @@ function formatTransferCreatedAt(value: string | null | undefined): string {
     parsed = new Date(raw)
   }
 
-  return isValid(parsed) ? format(parsed, "MMM d, yyyy h:mm a") : raw
+  return isValid(parsed) ? format(parsed, "d MMM yyyy, HH:mm") : raw
 }
 
 function UserDetailLoaded({

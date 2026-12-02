@@ -1,5 +1,8 @@
 "use client"
 
+import Link from "next/link"
+import type { ReactNode } from "react"
+
 import { useCallback, useMemo } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import {
@@ -69,6 +72,11 @@ export interface DataTableProps<TData, TValue = unknown> {
   what?: string
   /** When set, the row is clickable and navigates client-side (e.g. profile). */
   getRowHref?: (row: TData) => string | undefined
+  /**
+   * On a phone (under 768 px) the rows become cards drawn by this; from a tablet up the table
+   * shows. Without it, the table shows at every width and scrolls inside its box.
+   */
+  renderCard?: (row: TData) => ReactNode
 }
 
 export function DataTable<TData, TValue = unknown>({
@@ -80,6 +88,7 @@ export function DataTable<TData, TValue = unknown>({
   what = "this list",
   filters,
   getRowHref,
+  renderCard,
 }: DataTableProps<TData, TValue>) {
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -172,7 +181,66 @@ export function DataTable<TData, TValue = unknown>({
         onFiltersPatch={handleFiltersPatch}
       />
 
-      <div className="overflow-hidden rounded-lg border bg-card">
+      {renderCard ? (
+        <div className="flex flex-col gap-3 md:hidden" aria-busy={isFetching}>
+          <ProgressLine active={refreshing} label={`Updating ${what}`} />
+          {isError ? (
+            <LoadError
+              error={error}
+              what={what}
+              onRetry={() => void refetch()}
+            />
+          ) : isFetching && !data ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col gap-2.5 rounded-xl border bg-card p-4"
+              >
+                <Skeleton className="h-5 w-3/5" />
+                <Skeleton className="h-4 w-4/5" />
+                <Skeleton className="h-4 w-2/5" />
+              </div>
+            ))
+          ) : rows.length ? (
+            rows.map((row, i) => {
+              const href = getRowHref?.(row)
+              const card = (
+                <div
+                  className={cn(
+                    "flex flex-col gap-2 rounded-xl border bg-card p-4 text-sm",
+                    refreshing && "opacity-60"
+                  )}
+                >
+                  {renderCard(row)}
+                </div>
+              )
+              return href ? (
+                <Link
+                  key={i}
+                  href={href}
+                  className="rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {card}
+                </Link>
+              ) : (
+                <div key={i}>{card}</div>
+              )
+            })
+          ) : (
+            <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border bg-card text-center text-muted-foreground">
+              <FileSearchIcon />
+              <p className="text-sm">{emptyMessage}</p>
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          "overflow-hidden rounded-lg border bg-card",
+          renderCard && "max-md:hidden"
+        )}
+      >
         <ProgressLine active={refreshing} label={`Updating ${what}`} />
         <Table>
           <TableHeader>

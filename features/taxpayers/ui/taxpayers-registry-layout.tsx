@@ -58,9 +58,9 @@ export function TaxpayersRegistryLayout({ children }: { children: ReactNode }) {
       <Tabs
         value={activeTab}
         aria-label="Taxpayer registry sections"
-        className="min-w-0 overflow-x-auto"
+        className="min-w-0 overflow-x-auto border-b"
       >
-        <TabsList className="w-max">
+        <TabsList variant="line" className="w-max">
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value} asChild>
               <Link href={tab.href}>{tab.label}</Link>

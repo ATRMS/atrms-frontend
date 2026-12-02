@@ -6,6 +6,7 @@ import { useMemo } from "react"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { fetchRegistrations } from "@/features/taxpayers/api/taxpayers-api"
 import { registrationColumns } from "@/features/taxpayers/columns/taxpayer-columns"
+import { TaxpayerCard } from "@/features/taxpayers/ui/taxpayer-card"
 import { taxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
@@ -96,6 +97,16 @@ export function RegistrationsPage() {
           what="registrations"
           emptyMessage="No registrations match your filters."
           getRowHref={taxpayerHref}
+          renderCard={(row) => (
+            <TaxpayerCard
+              name={row.displayName}
+              taxId={row.taxId}
+              category={row.category}
+              taxOfficeId={row.taxOfficeId}
+              status={row.status}
+              registrationStatus={row.registrationStatus}
+            />
+          )}
         />
       </div>
     </PermissionGate>

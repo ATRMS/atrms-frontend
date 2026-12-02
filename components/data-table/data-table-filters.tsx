@@ -272,7 +272,7 @@ function FilterDateInput({
         >
           <CalendarIcon className="mr-2 size-4 opacity-60" />
           <span className="truncate">
-            {selected ? format(selected, "PP") : placeholder}
+            {selected ? format(selected, "d MMM yyyy") : placeholder}
           </span>
         </Button>
       </PopoverTrigger>

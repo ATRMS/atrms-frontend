@@ -30,7 +30,7 @@ import { queryKeys } from "@/lib/query-keys"
 function when(raw: string | null): string | null {
   if (!raw) return null
   const d = parseISO(raw)
-  return isValid(d) ? format(d, "MMM d, yyyy") : raw
+  return isValid(d) ? format(d, "d MMM yyyy") : raw
 }
 
 function taxAccountStatusLabel(status: string): string {

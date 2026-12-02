@@ -14,12 +14,14 @@
       "steps": [
         "Open /login.",
         "Enter the administrator's Email address and Password and press Sign in.",
-        "Sign out, then try a wrong password, an unknown email and an inactive account."
+        "Sign out, then try a wrong password, an unknown email and an inactive account.",
+        "From another computer on the network, open the app by the machine's address (http://<address>:3000) and sign in."
       ],
-      "expect": "On a PC: the navy panel with the Atlas logo and the state's logo and name, the form on white; on a phone, a navy header over the form. The right password opens the Dashboard. A wrong email or password says \"The email or password isn't right\"; an inactive account \"This account isn't active\"; a locked one \"This account is locked\" with how long. The password box has Show password inside it; the button says \"Signing in…\" while it works.",
+      "expect": "On a PC: the navy panel with the Atlas logo and the state's logo and name, the form on white; on a phone, a navy header over the form. The right password opens the Dashboard. A wrong email or password says \"The email or password isn't right\"; an inactive account \"This account isn't active\"; a locked one \"This account is locked\" with how long. The password box has Show password inside it; the button says \"Signing in…\" while it works. Over plain http from another computer it signs in too when the app runs with AUTH_COOKIE_SECURE=false (see the README).",
       "open": "/login",
       "tests": [
         "__tests__/api-client.test.ts",
+        "__tests__/auth-cookies.test.ts",
         "__tests__/auth-errors.test.ts"
       ],
       "watch": [
@@ -31,7 +33,8 @@
         "features/authentication/lib/auth-errors.ts",
         "features/authentication/ui/auth-shell.tsx",
         "features/authentication/ui/login.page.tsx",
-        "lib/api/action-result.ts"
+        "lib/api/action-result.ts",
+        "lib/config/cookies.ts"
       ]
     },
     {

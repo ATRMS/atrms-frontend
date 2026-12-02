@@ -19,6 +19,7 @@ import type { LanguagesResponse } from "@/features/authentication/types"
 import { localError, type ActionResult } from "@/lib/api/action-result"
 import {
   applyAccessCookies,
+  authCookiesSecure,
   clearAuthCookies,
   getAccessTokenFromCookies,
   getRefreshTokenFromCookies,
@@ -63,7 +64,7 @@ export async function setPreLoginLanguage(language: string): Promise<void> {
   const store = await cookies()
   store.set("atrms_lang", language, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: authCookiesSecure(),
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 365,

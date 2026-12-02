@@ -3,7 +3,9 @@
 import { Fragment } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { BadgeCheckIcon, KeyRoundIcon, LogOutIcon } from "lucide-react"
+import { KeyRoundIcon, LogOutIcon } from "lucide-react"
+
+import { AtlasMark } from "@/components/brand/atlas-logo"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -52,12 +54,14 @@ export function Topbar() {
   }
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+    // White with a line under it on a PC; on a phone it is part of the navy frame.
+    <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-card transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 max-md:border-transparent max-md:bg-sidebar max-md:text-sidebar-accent-foreground">
       <div className="flex min-w-0 flex-1 items-center gap-2 pl-4">
-        <SidebarTrigger className="-ml-1" />
+        <SidebarTrigger className="-ml-1 max-md:hover:bg-sidebar-accent max-md:hover:text-sidebar-accent-foreground" />
+        <AtlasMark tone="on-dark" size={26} className="md:hidden" />
         <Separator
           orientation="vertical"
-          className="mr-2 data-vertical:h-4 data-vertical:self-auto"
+          className="mr-2 max-md:hidden data-vertical:h-4 data-vertical:self-auto"
         />
         <Breadcrumb className="min-w-0">
           <BreadcrumbList className="flex-nowrap">
@@ -71,7 +75,7 @@ export function Topbar() {
                     className={isLast ? "min-w-0" : "hidden md:inline-flex"}
                   >
                     {isLast ? (
-                      <BreadcrumbPage className="block truncate">
+                      <BreadcrumbPage className="block truncate max-md:font-semibold max-md:text-sidebar-accent-foreground">
                         {breadcrumb.label}
                       </BreadcrumbPage>
                     ) : (
@@ -89,7 +93,7 @@ export function Topbar() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="flex min-w-0 flex-[1.4] items-center justify-end gap-3 px-2 sm:px-3">
+      <div className="flex min-w-0 flex-[1.4] items-center justify-end gap-3 px-2 max-md:flex-1 sm:px-3">
         <TopbarTaxIdLookupGate />
       </div>
       <div className="flex items-center gap-2 px-4">
@@ -127,19 +131,17 @@ export function Topbar() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheckIcon />
-                Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <KeyRoundIcon />
-                Change password
+              <DropdownMenuItem asChild>
+                <Link href="/change-password">
+                  <KeyRoundIcon />
+                  Change password
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onLogout}>
               <LogOutIcon />
-              Logout
+              Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -21,7 +21,9 @@ import {
   type DataTableUrlState,
 } from "@/components/data-table/data-table-filters"
 import { LoadError } from "@/components/shared/load-error"
+import { ProgressLine } from "@/components/shared/progress-line"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import {
   Select,
   SelectContent,
@@ -130,6 +132,7 @@ export function DataTable<TData, TValue = unknown>({
   })
 
   const rows = data?.data ?? []
+  const refreshing = isFetching && Boolean(data)
   const meta = data?.meta
   const total = meta?.total ?? 0
 
@@ -169,7 +172,8 @@ export function DataTable<TData, TValue = unknown>({
         onFiltersPatch={handleFiltersPatch}
       />
 
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-hidden rounded-lg border bg-card">
+        <ProgressLine active={refreshing} label={`Updating ${what}`} />
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -201,7 +205,7 @@ export function DataTable<TData, TValue = unknown>({
                   />
                 </TableCell>
               </TableRow>
-            ) : isFetching ? (
+            ) : isFetching && !data ? (
               Array.from({ length: 10 }).map((_, rowIndex) => (
                 <TableRow key={rowIndex}>
                   {columns.map((_, cellIndex) => (
@@ -217,9 +221,11 @@ export function DataTable<TData, TValue = unknown>({
                 return (
                   <TableRow
                     key={row.id}
-                    className={
-                      href ? "cursor-pointer hover:bg-muted/60" : undefined
-                    }
+                    className={cn(
+                      href && "cursor-pointer hover:bg-muted/60",
+                      // Refreshing: the old rows stay, dimmed, until the new ones arrive.
+                      refreshing && "opacity-60"
+                    )}
                     onClick={
                       href
                         ? () => {

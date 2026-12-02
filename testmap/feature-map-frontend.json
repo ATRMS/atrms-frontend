@@ -246,6 +246,27 @@
       "title": "Navigation: Taxpayers at the top level, readable breadcrumbs, sentence case, no sideways scrolling on phones",
       "status": "done",
       "checks": ["errors.navigation"]
+    },
+    {
+      "id": "system.redesign-frame",
+      "parent": "system",
+      "title": "Redesign: brand theme, navy frame, logo, phone tabs and loading",
+      "status": "done",
+      "checks": ["design.frame", "design.loading"]
+    },
+    {
+      "id": "system.redesign-signin",
+      "parent": "system",
+      "title": "Redesign: signing in, forgotten and reset passwords, first sign-in",
+      "status": "done",
+      "checks": ["auth.login", "auth.change-password", "auth.forgot-reset"]
+    },
+    {
+      "id": "system.redesign-masterdata",
+      "parent": "system",
+      "title": "Redesign: master data and access as cards on phones, statuses with words and icons, readable parameters",
+      "status": "done",
+      "checks": ["design.masterdata"]
     }
   ]
 }

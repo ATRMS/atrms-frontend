@@ -17,7 +17,7 @@
         "Sign out, then try a wrong password, an unknown email and an inactive account.",
         "From another computer on the network, open the app by the machine's address (http://<address>:3000) and sign in."
       ],
-      "expect": "The right password opens the Dashboard. Each refusal stays on the sign-in page and shows the server's reason in plain words (\"Invalid credentials\", \"Account is inactive\", the lock notice), never a framework error. Over plain http from another computer it signs in too when the app runs with AUTH_COOKIE_SECURE=false (see the README).",
+      "expect": "On a PC: the navy panel with the Atlas logo and the state's logo and name, the form on white; on a phone, a navy header over the form. The right password opens the Dashboard. A wrong email or password says \"The email or password isn't right\"; an inactive account \"This account isn't active\"; a locked one \"This account is locked\" with how long. The password box has Show password inside it; the button says \"Signing in…\" while it works. Over plain http from another computer it signs in too when the app runs with AUTH_COOKIE_SECURE=false (see the README).",
       "open": "/login",
       "tests": [
         "__tests__/api-client.test.ts",
@@ -25,9 +25,13 @@
         "__tests__/auth-errors.test.ts"
       ],
       "watch": [
+        "app/(auth)/layout.tsx",
         "app/(auth)/login/page.tsx",
+        "components/shared/password-input.tsx",
         "features/authentication/actions/auth-requests.ts",
         "features/authentication/actions/session.actions.ts",
+        "features/authentication/lib/auth-errors.ts",
+        "features/authentication/ui/auth-shell.tsx",
         "features/authentication/ui/login.page.tsx",
         "lib/api/action-result.ts",
         "lib/config/cookies.ts"
@@ -1129,6 +1133,68 @@
         "features/taxpayers/ui/topbar-tax-id-lookup.tsx",
         "features/users/ui/users.page.tsx",
         "components/shared/code-name-master-data-page.tsx"
+      ]
+    },
+    {
+      "id": "design",
+      "title": "The look: Atlas brand",
+      "note": "Mockups: the Atlas RMS mockups canvas (Signing in, Taxpayers, Master data, Logo pages). Theme in app/globals.css; logo in components/brand/atlas-logo.tsx."
+    },
+    {
+      "id": "design.frame",
+      "parent": "design",
+      "title": "The navy frame on PC, tablet and phone",
+      "steps": [
+        "Sign in on a PC and look at the sidebar and top bar.",
+        "Narrow the window to a tablet (800 px), then to a phone (390 px).",
+        "On the phone, press Menu in the bottom bar."
+      ],
+      "expect": "PC: a navy sidebar with the Atlas logo in white and light teal, the state's logo and name under it, the selected item with a teal bar; a white top bar with breadcrumbs. Tablet: the sidebar is an icon rail. Phone: a navy top bar with the A and the page title, bottom tabs (Dashboard, Approvals with its count, Taxpayers, Menu); Menu opens the navy sidebar. No page scrolls sideways.",
+      "open": "/admin/taxpayers",
+      "watch": [
+        "app/globals.css",
+        "components/brand/atlas-logo.tsx",
+        "components/layout/sidebar-brand.tsx",
+        "components/layout/mobile-tab-bar.tsx",
+        "components/layout/topbar.tsx",
+        "components/layout/dashboard-shell.tsx",
+        "components/ui/sidebar.tsx",
+        "components/nav-main.tsx"
+      ]
+    },
+    {
+      "id": "design.loading",
+      "parent": "design",
+      "title": "Loading without flashes",
+      "steps": [
+        "Reload any page while signed in.",
+        "Open a list, then change its page or filter."
+      ],
+      "expect": "Restoring the session shows the Atlas mark drawing itself. A list's first load shows skeleton rows; changing page keeps the old rows, dimmed, with a teal line running above the table until the new ones arrive.",
+      "open": "/admin/taxpayers",
+      "watch": [
+        "components/shared/progress-line.tsx",
+        "components/data-table/data-table.tsx",
+        "components/layout/auth-guard.tsx"
+      ]
+    },
+    {
+      "id": "design.masterdata",
+      "parent": "design",
+      "title": "Master data and access screens in the new look",
+      "steps": [
+        "On a phone (390 px), open Regions, Bank accounts and Users.",
+        "On a PC, open Statutory parameters."
+      ],
+      "expect": "On a phone every list is cards built from its columns: the first column as the title, the row's actions menu top right, the rest as labelled lines. Active and Inactive are a word and an icon (green, neutral), as are user statuses (Locked red, Pending amber). Parameters read as people say them: \"20%\", \"₦500,000.00\", \"1 Jan 2026\", \"Bands\", \"E-TDS\"; a missing value is a red \"No value\".",
+      "open": "/admin/parameters",
+      "tests": ["__tests__/parameter-display.test.ts"],
+      "watch": [
+        "components/data-table/data-table.tsx",
+        "components/shared/basic-data-table.tsx",
+        "components/shared/active-badge.tsx",
+        "features/users/lib/user-display.tsx",
+        "features/parameters/ui/parameters.page.tsx"
       ]
     }
   ]

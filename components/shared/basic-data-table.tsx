@@ -22,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { AutoCard } from "@/components/data-table/data-table"
 import { LoadError } from "@/components/shared/load-error"
 import { cn } from "@/lib/utils"
 
@@ -93,44 +94,75 @@ export function BasicDataTable<TData, TValue = unknown>({
   } else if (isError) {
     tableBody = <LoadError error={error} what={what} onRetry={onRetry} />
   } else {
+    const headers = new Map(
+      (table.getHeaderGroups()[0]?.headers ?? []).map((h) => [h.column.id, h])
+    )
+    const rows = table.getRowModel().rows
     tableBody = (
-      <Table className={cn(className)}>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={colSpan} className="text-muted-foreground">
-                {emptyMessage}
-              </TableCell>
-            </TableRow>
+      <>
+        {/* On a phone the rows are cards built from the columns. */}
+        <div className="flex flex-col gap-3 md:hidden">
+          {rows.length === 0 ? (
+            <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+              {emptyMessage}
+            </p>
           ) : (
-            table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
+            rows.map((row) => (
+              <div
+                key={row.id}
+                className="flex flex-col gap-2 rounded-xl border bg-card p-4 text-sm"
+              >
+                <AutoCard row={row} headers={headers} />
+              </div>
             ))
           )}
-        </TableBody>
-      </Table>
+        </div>
+        <div className="overflow-hidden rounded-lg border bg-card max-md:hidden">
+          <Table className={cn(className)}>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={colSpan}
+                    className="text-muted-foreground"
+                  >
+                    {emptyMessage}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </>
     )
   }
 

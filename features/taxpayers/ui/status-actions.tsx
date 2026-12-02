@@ -35,7 +35,7 @@ import { notify } from "@/lib/notify"
 
 function dayText(raw: string): string {
   const d = parseISO(raw)
-  return isValid(d) ? format(d, "MMM d, yyyy") : "the date below"
+  return isValid(d) ? format(d, "d MMM yyyy") : "the date below"
 }
 
 /** Mark dormant, reactivate and deregister, each with a reason and an effective date. */

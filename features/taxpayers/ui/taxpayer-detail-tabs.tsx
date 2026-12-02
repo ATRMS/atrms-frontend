@@ -23,11 +23,15 @@ export function TaxpayerDetailTabs({
   employerTaxId?: string | null
   children: ReactNode
 }) {
-  if (!approved) return <div className="mt-8">{children}</div>
+  // The particulars sit on a white card; the histories bring their own tables.
+  const panel = (
+    <div className="rounded-xl border bg-card p-4 md:p-6">{children}</div>
+  )
+  if (!approved) return <div className="mt-8">{panel}</div>
   return (
     <Tabs defaultValue="particulars" className="mt-8 gap-4">
-      <div className="overflow-x-auto">
-        <TabsList>
+      <div className="overflow-x-auto border-b">
+        <TabsList variant="line">
           <TabsTrigger value="particulars">Particulars</TabsTrigger>
           <TabsTrigger value="history">Particulars history</TabsTrigger>
           <TabsTrigger value="status">Status history</TabsTrigger>
@@ -36,7 +40,7 @@ export function TaxpayerDetailTabs({
           ) : null}
         </TabsList>
       </div>
-      <TabsContent value="particulars">{children}</TabsContent>
+      <TabsContent value="particulars">{panel}</TabsContent>
       <TabsContent value="history">
         <ParticularsHistory taxpayerId={taxpayerId} />
       </TabsContent>

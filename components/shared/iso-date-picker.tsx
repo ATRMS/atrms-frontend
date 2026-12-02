@@ -60,7 +60,7 @@ export function IsoDatePicker({
             data-icon="inline-start"
             className="size-4 shrink-0 opacity-60"
           />
-          {selected ? format(selected, "PPP") : placeholder}
+          {selected ? format(selected, "d MMMM yyyy") : placeholder}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

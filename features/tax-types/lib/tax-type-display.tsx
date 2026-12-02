@@ -1,5 +1,6 @@
 "use client"
 
+import { ActiveBadge } from "@/components/shared/active-badge"
 import type {
   TaxTypeCategory,
   TaxTypeCollectingAuthority,
@@ -69,14 +70,7 @@ export function TaxTypeAuthorityBadge({
 }
 
 export function TaxTypeStatusBadge({ isActive }: { isActive: boolean }) {
-  return (
-    <Badge
-      variant={isActive ? "success" : "destructive"}
-      className="font-normal"
-    >
-      {isActive ? "Active" : "Inactive"}
-    </Badge>
-  )
+  return <ActiveBadge active={isActive} />
 }
 
 export function formatTaxTypeDefaultRate(

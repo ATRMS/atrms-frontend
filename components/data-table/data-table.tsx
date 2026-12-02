@@ -1,12 +1,16 @@
 "use client"
 
-import { useCallback, useMemo } from "react"
+import Link from "next/link"
+
+import { Fragment, useCallback, useMemo, type ReactNode } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import {
   flexRender,
   getCoreRowModel,
   type ColumnDef,
   useReactTable,
+  type Header,
+  type Row,
 } from "@tanstack/react-table"
 import { ChevronLeftIcon, ChevronRightIcon, FileSearchIcon } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
@@ -21,7 +25,9 @@ import {
   type DataTableUrlState,
 } from "@/components/data-table/data-table-filters"
 import { LoadError } from "@/components/shared/load-error"
+import { ProgressLine } from "@/components/shared/progress-line"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import {
   Select,
   SelectContent,
@@ -67,6 +73,11 @@ export interface DataTableProps<TData, TValue = unknown> {
   what?: string
   /** When set, the row is clickable and navigates client-side (e.g. profile). */
   getRowHref?: (row: TData) => string | undefined
+  /**
+   * On a phone (under 768 px) the rows become cards drawn by this; from a tablet up the table
+   * shows. Without it, the card is built from the columns (see AutoCard).
+   */
+  renderCard?: (row: TData) => ReactNode
 }
 
 export function DataTable<TData, TValue = unknown>({
@@ -78,6 +89,7 @@ export function DataTable<TData, TValue = unknown>({
   what = "this list",
   filters,
   getRowHref,
+  renderCard,
 }: DataTableProps<TData, TValue>) {
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -130,6 +142,7 @@ export function DataTable<TData, TValue = unknown>({
   })
 
   const rows = data?.data ?? []
+  const refreshing = isFetching && Boolean(data)
   const meta = data?.meta
   const total = meta?.total ?? 0
 
@@ -149,6 +162,9 @@ export function DataTable<TData, TValue = unknown>({
     enableSorting: false,
     pageCount,
   })
+  const headers = new Map(
+    (table.getHeaderGroups()[0]?.headers ?? []).map((h) => [h.column.id, h])
+  )
 
   const handleFiltersPatch = useCallback(
     (patch: Record<string, string>) => {
@@ -169,7 +185,62 @@ export function DataTable<TData, TValue = unknown>({
         onFiltersPatch={handleFiltersPatch}
       />
 
-      <div className="overflow-hidden rounded-lg border">
+      {/* On a phone the rows are cards: the list's own (renderCard) or built from its columns. */}
+      <div className="flex flex-col gap-3 md:hidden" aria-busy={isFetching}>
+        <ProgressLine active={refreshing} label={`Updating ${what}`} />
+        {isError ? (
+          <LoadError error={error} what={what} onRetry={() => void refetch()} />
+        ) : isFetching && !data ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex flex-col gap-2.5 rounded-xl border bg-card p-4"
+            >
+              <Skeleton className="h-5 w-3/5" />
+              <Skeleton className="h-4 w-4/5" />
+              <Skeleton className="h-4 w-2/5" />
+            </div>
+          ))
+        ) : table.getRowModel().rows.length ? (
+          table.getRowModel().rows.map((row) => {
+            const href = getRowHref?.(row.original)
+            const card = (
+              <div
+                className={cn(
+                  "flex flex-col gap-2 rounded-xl border bg-card p-4 text-sm",
+                  refreshing && "opacity-60"
+                )}
+              >
+                {renderCard ? (
+                  renderCard(row.original)
+                ) : (
+                  <AutoCard row={row} headers={headers} href={href} />
+                )}
+              </div>
+            )
+            // A card with its own actions menu can't also be one big link.
+            return href && renderCard ? (
+              <Link
+                key={row.id}
+                href={href}
+                className="rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {card}
+              </Link>
+            ) : (
+              <div key={row.id}>{card}</div>
+            )
+          })
+        ) : (
+          <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border bg-card text-center text-muted-foreground">
+            <FileSearchIcon />
+            <p className="text-sm">{emptyMessage}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="overflow-hidden rounded-lg border bg-card max-md:hidden">
+        <ProgressLine active={refreshing} label={`Updating ${what}`} />
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -201,7 +272,7 @@ export function DataTable<TData, TValue = unknown>({
                   />
                 </TableCell>
               </TableRow>
-            ) : isFetching ? (
+            ) : isFetching && !data ? (
               Array.from({ length: 10 }).map((_, rowIndex) => (
                 <TableRow key={rowIndex}>
                   {columns.map((_, cellIndex) => (
@@ -217,9 +288,11 @@ export function DataTable<TData, TValue = unknown>({
                 return (
                   <TableRow
                     key={row.id}
-                    className={
-                      href ? "cursor-pointer hover:bg-muted/60" : undefined
-                    }
+                    className={cn(
+                      href && "cursor-pointer hover:bg-muted/60",
+                      // Refreshing: the old rows stay, dimmed, until the new ones arrive.
+                      refreshing && "opacity-60"
+                    )}
                     onClick={
                       href
                         ? () => {
@@ -334,5 +407,62 @@ export function DataTable<TData, TValue = unknown>({
         </div>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * A row as a card, built from the table's columns: the first column is the title, a column with
+ * no header (the row's actions) sits at the top right, and the rest are labelled lines.
+ */
+export function AutoCard<TData>({
+  row,
+  headers,
+  href,
+}: {
+  row: Row<TData>
+  headers: Map<string, Header<TData, unknown>>
+  href?: string
+}) {
+  const cells = row.getVisibleCells()
+  const label = (id: string) => {
+    const header = headers.get(id)
+    if (!header) return null
+    const def = header.column.columnDef.header
+    if (!def) return null
+    return typeof def === "string" ? def : flexRender(def, header.getContext())
+  }
+  const [first, ...rest] = cells.filter((c) => label(c.column.id) !== null)
+  const actions = cells.filter((c) => label(c.column.id) === null)
+  if (!first) return null
+  const title = flexRender(first.column.columnDef.cell, first.getContext())
+  return (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 font-medium">
+          {href ? (
+            <Link href={href} className="hover:underline">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
+        </div>
+        {actions.map((cell) => (
+          <div key={cell.id} className="-my-1 -mr-2 shrink-0">
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </div>
+        ))}
+      </div>
+      <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+        {rest.map((cell) => (
+          <Fragment key={cell.id}>
+            <dt className="text-muted-foreground">{label(cell.column.id)}</dt>
+            <dd className="min-w-0 break-words">
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </dd>
+          </Fragment>
+        ))}
+      </dl>
+    </>
   )
 }

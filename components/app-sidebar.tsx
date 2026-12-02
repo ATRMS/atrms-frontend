@@ -3,7 +3,6 @@
 import * as React from "react"
 import {
   BanknoteIcon,
-  Building2Icon,
   CheckCheckIcon,
   ContactIcon,
   FileChartColumnIcon,
@@ -19,7 +18,7 @@ import { useQuery } from "@tanstack/react-query"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { SidebarBrand } from "@/components/layout/sidebar-brand"
 import {
   Sidebar,
   SidebarContent,
@@ -51,13 +50,6 @@ const data = {
     email: "admin@atrms.local",
     avatar: "",
   },
-  teams: [
-    {
-      name: process.env.NEXT_PUBLIC_APP_NAME ?? "ATRMS",
-      logo: <Building2Icon />,
-      plan: "Revenue Management",
-    },
-  ],
   navMain: [
     {
       title: "Dashboard",
@@ -329,7 +321,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <SidebarBrand />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={navMain} />

@@ -59,7 +59,7 @@ export function AuditLogDetailSheet({
   const detail = detailQuery.data ?? listItem
   const parsed = parseISO(detail.createdAt)
   const timestamp = isValid(parsed)
-    ? format(parsed, "MMM d, yyyy h:mm a")
+    ? format(parsed, "d MMM yyyy, HH:mm")
     : detail.createdAt
 
   const fullDetail = detailQuery.data

@@ -1,3 +1,4 @@
+import { ActiveBadge } from "@/components/shared/active-badge"
 import type { NotificationChannel } from "@/features/notification-templates/types"
 import { Badge } from "@/components/ui/badge"
 
@@ -18,9 +19,5 @@ export function NotificationTemplateStatusBadge({
 }: {
   isActive: boolean
 }) {
-  return (
-    <Badge variant={isActive ? "success" : "destructive"}>
-      {isActive ? "Active" : "Inactive"}
-    </Badge>
-  )
+  return <ActiveBadge active={isActive} />
 }

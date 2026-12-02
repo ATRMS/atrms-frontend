@@ -32,3 +32,45 @@ export function forgotPasswordProblem(error: ApiError): string | null {
     error.status === 0 || error.status === 429 || error.status >= 500
   return unanswered ? error.message : null
 }
+
+/** A refused sign-in, worded for the person signing in (the "Signing in" mockups). */
+export function signInRefusal(error: ApiError): {
+  title: string
+  body: string
+  tone: "bad" | "warn"
+} {
+  switch (error.messageKey) {
+    case "auth.credentials.invalid":
+      return {
+        title: "The email or password isn't right",
+        body: "Check both and try again. Too many wrong tries lock the account for a while.",
+        tone: "bad",
+      }
+    case "auth.account.locked":
+      // The server's own sentence says how long the lock lasts.
+      return {
+        title: "This account is locked",
+        body: error.message,
+        tone: "warn",
+      }
+    case "auth.account.not-active":
+      return {
+        title: "This account isn't active",
+        body: "Ask your administrator to reactivate it.",
+        tone: "warn",
+      }
+  }
+  if (error.status === 0)
+    return {
+      title: "Can't reach the server",
+      body: "Check your connection, then try again.",
+      tone: "bad",
+    }
+  if (error.status >= 500)
+    return {
+      title: "The server had a problem",
+      body: "Try again in a moment.",
+      tone: "bad",
+    }
+  return { title: "Not signed in", body: error.message, tone: "bad" }
+}

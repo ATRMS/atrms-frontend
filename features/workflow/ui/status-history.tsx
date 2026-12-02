@@ -50,7 +50,7 @@ export function StatusHistory({ instanceId }: { instanceId: string | null }) {
               className="text-xs text-muted-foreground"
               dateTime={item.actedAt}
             >
-              {format(new Date(item.actedAt), "PPp")}
+              {format(new Date(item.actedAt), "d MMM yyyy, HH:mm")}
             </time>
           </div>
           <p className="text-sm text-muted-foreground">

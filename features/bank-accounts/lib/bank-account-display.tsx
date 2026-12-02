@@ -1,14 +1,7 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge"
+import { ActiveBadge } from "@/components/shared/active-badge"
 
 export function BankAccountStatusBadge({ isActive }: { isActive: boolean }) {
-  return (
-    <Badge
-      variant={isActive ? "success" : "destructive"}
-      className="font-normal"
-    >
-      {isActive ? "Active" : "Inactive"}
-    </Badge>
-  )
+  return <ActiveBadge active={isActive} />
 }

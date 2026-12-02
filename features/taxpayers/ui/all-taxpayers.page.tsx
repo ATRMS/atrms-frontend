@@ -1,5 +1,6 @@
 "use client"
 
+import { TaxpayerCard } from "@/features/taxpayers/ui/taxpayer-card"
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
@@ -99,6 +100,15 @@ export function AllTaxpayersPage() {
           what="taxpayers"
           emptyMessage="No taxpayers match your filters."
           getRowHref={taxpayerHref}
+          renderCard={(row) => (
+            <TaxpayerCard
+              name={row.displayName}
+              taxId={row.taxId}
+              category={row.category}
+              taxOfficeId={row.taxOfficeId}
+              status={row.status}
+            />
+          )}
         />
       </div>
     </PermissionGate>

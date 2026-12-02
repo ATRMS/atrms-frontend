@@ -30,8 +30,5 @@ export function useUpdateRoleMutation() {
       })
       notify.success("Role updated.")
     },
-    onError: (error) => {
-      notify.error(error.message)
-    },
   })
 }

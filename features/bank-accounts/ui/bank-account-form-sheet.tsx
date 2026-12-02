@@ -40,6 +40,10 @@ import { fetchTaxTypesList } from "@/features/tax-types/api/tax-types-api"
 import { currenciesReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import { queryKeys } from "@/lib/query-keys"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 async function loadActiveTaxTypeSelectOptions(search: string) {
   const res = await fetchTaxTypesList({
@@ -97,6 +101,7 @@ function BankAccountCreateBody({
     resolver: zodResolver(bankAccountCreateSchema),
     defaultValues: emptyCreate,
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     if (open) {
@@ -122,7 +127,9 @@ function BankAccountCreateBody({
       <form
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={form.handleSubmit((values) => {
+          serverError.clear()
           createMutation.mutate(values, {
+            onError: serverError.onError,
             onSuccess: () => {
               form.reset(emptyCreate)
               onClose()
@@ -268,6 +275,7 @@ function BankAccountCreateBody({
           </FieldGroup>
         </div>
 
+        <FormErrorAlert className="mx-4" error={serverError.error} />
         <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
           <SheetClose asChild>
             <Button type="button" variant="outline">
@@ -307,6 +315,7 @@ function BankAccountEditBody({
       revenueHeadId: row.revenueHeadId ?? "",
     },
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     form.reset({
@@ -333,7 +342,9 @@ function BankAccountEditBody({
       <form
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={form.handleSubmit((values) => {
+          serverError.clear()
           updateMutation.mutate(values, {
+            onError: serverError.onError,
             onSuccess: () => onClose(),
           })
         })}
@@ -481,6 +492,7 @@ function BankAccountEditBody({
           </FieldGroup>
         </div>
 
+        <FormErrorAlert className="mx-4" error={serverError.error} />
         <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
           <SheetClose asChild>
             <Button type="button" variant="outline">

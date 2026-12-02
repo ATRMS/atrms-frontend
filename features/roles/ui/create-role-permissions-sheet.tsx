@@ -16,6 +16,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { LoadError } from "@/components/shared/load-error"
 
 export type CreateRolePermissionsSheetProps = {
   open: boolean
@@ -80,9 +81,11 @@ export function CreateRolePermissionsSheet({
         {catalogQuery.isPending ? (
           <Skeleton className="min-h-[240px] w-full rounded-lg" />
         ) : catalogQuery.isError ? (
-          <p className="text-sm text-destructive">
-            Could not load permissions catalog.
-          </p>
+          <LoadError
+            error={catalogQuery.error}
+            what="the permissions"
+            onRetry={() => void catalogQuery.refetch()}
+          />
         ) : (
           <div className="px-4">
             <PermissionPickerPanels

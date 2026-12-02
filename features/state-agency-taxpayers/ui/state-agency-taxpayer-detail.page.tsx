@@ -44,6 +44,7 @@ import { normaliseError } from "@/lib/api/client"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
+import { LoadError } from "@/components/shared/load-error"
 
 function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
   const can = useAuthStore((s) => s.hasPermission)
@@ -241,9 +242,11 @@ export function StateAgencyTaxpayerDetailPage({
             <Skeleton className="h-32 w-full max-w-xl" />
           </div>
         ) : detailQuery.isError ? (
-          <p className="text-sm text-destructive">
-            {normaliseError(detailQuery.error).message}
-          </p>
+          <LoadError
+            error={detailQuery.error}
+            what="this taxpayer"
+            onRetry={() => void detailQuery.refetch()}
+          />
         ) : (
           <DetailLoaded detail={detailQuery.data} />
         )}

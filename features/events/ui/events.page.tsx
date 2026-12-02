@@ -47,12 +47,15 @@ import { useAuthStore } from "@/features/authentication/store/auth-store"
 import type { Catalogue, EventType } from "@/features/events/types"
 import { fetchNotificationTemplatesList } from "@/features/notification-templates/api/notification-templates-api"
 import { fetchRolesList } from "@/features/roles/api/roles-api"
-import { apiClient, normaliseError } from "@/lib/api/client"
+import { apiClient } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import type { ApiResponse } from "@/types/api"
+import { LoadError } from "@/components/shared/load-error"
+import { errorText } from "@/lib/api/describe-error"
+import { Skeleton } from "@/components/ui/skeleton"
 
 type BindingForm = {
   channel: "EMAIL" | "SMS"
@@ -116,7 +119,7 @@ export function EventsPage() {
       client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("events"),
       }),
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   function submit(values: BindingForm) {
     if (!selected) return
@@ -150,125 +153,139 @@ export function EventsPage() {
           title="Events and notifications"
           description="Control notification bindings for system events."
         />
-        <div className="flex flex-wrap gap-3">
-          {catalogue.data?.backlog.map((item) => (
-            <Card key={item.topic} className="min-w-48">
-              <CardHeader>
-                <CardTitle className="text-base">{item.topic}</CardTitle>
-              </CardHeader>
-              <CardContent className="flex gap-2">
-                <Badge variant="outline">{item.pending} pending</Badge>
-                <Badge variant={item.parked ? "destructive" : "outline"}>
-                  {item.parked} parked
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-        {catalogue.data?.backlog.some((item) => item.parked > 0) ? (
-          <Alert variant="destructive">
-            <AlertTitle>Delivery backlog</AlertTitle>
-            <AlertDescription>
-              Some events failed repeatedly; contact support.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        {groups.map(([topic, events]) => (
-          <Card key={topic}>
-            <CardHeader>
-              <CardTitle>{topic}</CardTitle>
-              <CardDescription>
-                Event catalogue and notification bindings.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              {events?.map((event) => (
-                <div key={event.type} className="rounded-lg border p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="font-medium">{event.type}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {event.description}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Switch
-                        checked={event.enabled}
-                        disabled={!canWrite || mutate.isPending}
-                        aria-label={`Enable ${event.type}`}
-                        onCheckedChange={(enabled) =>
-                          mutate.mutate({
-                            path: apiPaths.masterData.eventDetail(event.type),
-                            method: "patch",
-                            body: { enabled },
-                          })
-                        }
-                      />
-                      {canWrite ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSelected(event)
-                            form.reset()
-                          }}
-                        >
-                          Add binding
-                        </Button>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="mt-4 overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Template</TableHead>
-                          <TableHead>Audience</TableHead>
-                          <TableHead>Channel</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead />
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {event.bindings.map((binding) => (
-                          <TableRow key={binding.id}>
-                            <TableCell className="font-mono">
-                              {binding.templateCode}
-                            </TableCell>
-                            <TableCell>{binding.audience}</TableCell>
-                            <TableCell>{binding.channel}</TableCell>
-                            <TableCell>
-                              {binding.enabled ? "Enabled" : "Disabled"}
-                            </TableCell>
-                            <TableCell>
-                              {canWrite ? (
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() =>
-                                    mutate.mutate({
-                                      path: apiPaths.masterData.eventBinding(
-                                        event.type,
-                                        binding.id
-                                      ),
-                                      method: "delete",
-                                    })
-                                  }
-                                >
-                                  Remove
-                                </Button>
-                              ) : null}
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
+        {catalogue.isPending ? (
+          <Skeleton className="h-64 w-full" />
+        ) : catalogue.isError ? (
+          <LoadError
+            error={catalogue.error}
+            what="the event catalogue"
+            onRetry={() => void catalogue.refetch()}
+          />
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-3">
+              {catalogue.data?.backlog.map((item) => (
+                <Card key={item.topic} className="min-w-48">
+                  <CardHeader>
+                    <CardTitle className="text-base">{item.topic}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex gap-2">
+                    <Badge variant="outline">{item.pending} pending</Badge>
+                    <Badge variant={item.parked ? "destructive" : "outline"}>
+                      {item.parked} parked
+                    </Badge>
+                  </CardContent>
+                </Card>
               ))}
-            </CardContent>
-          </Card>
-        ))}
+            </div>
+            {catalogue.data?.backlog.some((item) => item.parked > 0) ? (
+              <Alert variant="destructive">
+                <AlertTitle>Delivery backlog</AlertTitle>
+                <AlertDescription>
+                  Some events failed repeatedly; contact support.
+                </AlertDescription>
+              </Alert>
+            ) : null}
+            {groups.map(([topic, events]) => (
+              <Card key={topic}>
+                <CardHeader>
+                  <CardTitle>{topic}</CardTitle>
+                  <CardDescription>
+                    Event catalogue and notification bindings.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                  {events?.map((event) => (
+                    <div key={event.type} className="rounded-lg border p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="font-medium">{event.type}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {event.description}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Switch
+                            checked={event.enabled}
+                            disabled={!canWrite || mutate.isPending}
+                            aria-label={`Enable ${event.type}`}
+                            onCheckedChange={(enabled) =>
+                              mutate.mutate({
+                                path: apiPaths.masterData.eventDetail(
+                                  event.type
+                                ),
+                                method: "patch",
+                                body: { enabled },
+                              })
+                            }
+                          />
+                          {canWrite ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setSelected(event)
+                                form.reset()
+                              }}
+                            >
+                              Add binding
+                            </Button>
+                          ) : null}
+                        </div>
+                      </div>
+                      <div className="mt-4 overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Template</TableHead>
+                              <TableHead>Audience</TableHead>
+                              <TableHead>Channel</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead />
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {event.bindings.map((binding) => (
+                              <TableRow key={binding.id}>
+                                <TableCell className="font-mono">
+                                  {binding.templateCode}
+                                </TableCell>
+                                <TableCell>{binding.audience}</TableCell>
+                                <TableCell>{binding.channel}</TableCell>
+                                <TableCell>
+                                  {binding.enabled ? "Enabled" : "Disabled"}
+                                </TableCell>
+                                <TableCell>
+                                  {canWrite ? (
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() =>
+                                        mutate.mutate({
+                                          path: apiPaths.masterData.eventBinding(
+                                            event.type,
+                                            binding.id
+                                          ),
+                                          method: "delete",
+                                        })
+                                      }
+                                    >
+                                      Remove
+                                    </Button>
+                                  ) : null}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            ))}
+          </>
+        )}
         <Dialog
           open={Boolean(selected)}
           onOpenChange={(open) => {

@@ -39,9 +39,13 @@ import type { BrandingAsset } from "@/features/authority-profile/types"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { normaliseError } from "@/lib/api/client"
-import { applyApiFieldErrors } from "@/lib/form-errors"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
+import { LoadError } from "@/components/shared/load-error"
 
 const assets: BrandingAsset[] = ["logo", "banner", "emblem", "signature"]
 export function AuthorityProfilePage() {
@@ -77,6 +81,9 @@ export function AuthorityProfilePage() {
       website: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.authority-profile.state-code-invalid": "stateCode",
+  })
   useEffect(() => {
     if (profile.data)
       form.reset({
@@ -100,15 +107,7 @@ export function AuthorityProfilePage() {
       })
       notify.success("Authority profile saved.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.authority-profile.state-code-invalid": "stateCode",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const upload = useMutation({
     mutationFn: ({ asset, file }: { asset: BrandingAsset; file: File }) =>
@@ -134,6 +133,21 @@ export function AuthorityProfilePage() {
         <Skeleton className="h-96 w-full" />
       </div>
     )
+  // Never show the form over a failed load: saving it would wipe the real profile.
+  if (profile.isError)
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Authority profile"
+          description="Manage the authority identity used across Tax IDs and official documents."
+        />
+        <LoadError
+          error={profile.error}
+          what="the authority profile"
+          onRetry={() => void profile.refetch()}
+        />
+      </div>
+    )
   return (
     <PermissionGate
       permission={PermissionCodes.masterDataRead}
@@ -152,7 +166,13 @@ export function AuthorityProfilePage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={form.handleSubmit((values) => save.mutate(values))}>
+            <form
+              noValidate
+              onSubmit={form.handleSubmit((values) => {
+                serverError.clear()
+                save.mutate(values)
+              })}
+            >
               <FieldGroup>
                 <FormField
                   control={form.control}
@@ -309,6 +329,10 @@ export function AuthorityProfilePage() {
                     )}
                   />
                 </div>
+                <FormErrorAlert
+                  error={serverError.error}
+                  title="Profile not saved"
+                />
                 {canWrite ? (
                   <Button type="submit" disabled={save.isPending}>
                     Save profile

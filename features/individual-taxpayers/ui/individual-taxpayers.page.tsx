@@ -93,6 +93,7 @@ export function IndividualsTaxpayersPage() {
           queryKey={[...queryKeys.taxpayers.lists(), "individuals"]}
           queryFn={fetchIndividuals}
           filters={filters}
+          what="individual taxpayers"
           emptyMessage="No individual taxpayers match your filters."
           getRowHref={taxpayerHref}
         />

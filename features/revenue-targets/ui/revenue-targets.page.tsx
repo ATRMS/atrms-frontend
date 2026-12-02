@@ -84,6 +84,7 @@ export function RevenueTargetsPage() {
           queryKey={queryKeys.masterData.revenueTargetsLists()}
           queryFn={fetchRevenueTargetsList}
           filters={filters}
+          what="revenue targets"
           emptyMessage="No revenue targets match your filters."
         />
 

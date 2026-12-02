@@ -38,6 +38,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { taxOfficesReferenceSelectQueryOptions } from "@/lib/query/admin-reference-select-queries"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const initialCreateValues: CreateUserFormValues = {
   title: OPTIONAL_SELECT_NONE,
@@ -116,6 +120,7 @@ export function CreateUserSheet({ open, onOpenChange }: CreateUserSheetProps) {
     resolver: zodResolver(createUserFormSchema),
     defaultValues: initialCreateValues,
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     if (!open) {
@@ -134,7 +139,9 @@ export function CreateUserSheet({ open, onOpenChange }: CreateUserSheetProps) {
   }
 
   function onSubmit(values: CreateUserFormValues) {
+    serverError.clear()
     createMutation.mutate(toCreatePayload(values), {
+      onError: serverError.onError,
       onSuccess: (result) => {
         setTemporaryPassword(result.temporaryPassword ?? null)
         onOpenChange(false)
@@ -340,6 +347,7 @@ export function CreateUserSheet({ open, onOpenChange }: CreateUserSheetProps) {
               </FieldGroup>
             </div>
 
+            <FormErrorAlert className="mx-4" error={serverError.error} />
             <SheetFooter className="shrink-0 gap-2 border-t bg-muted/30 sm:flex-row sm:justify-end">
               <SheetClose asChild>
                 <Button type="button" variant="outline">

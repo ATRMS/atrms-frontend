@@ -74,6 +74,7 @@ export function TaxTypesPage() {
           queryKey={queryKeys.masterData.taxTypesLists()}
           queryFn={fetchTaxTypesList}
           filters={filters}
+          what="tax types"
           emptyMessage="No tax types match your filters."
         />
 

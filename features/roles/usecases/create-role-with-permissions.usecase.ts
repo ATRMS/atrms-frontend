@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { createRole, putRolePermissions } from "@/features/roles/api/roles-api"
 import type { CreateRoleDetailsValues } from "@/features/roles/schemas"
-import { normaliseError } from "@/lib/api/client"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -38,7 +38,7 @@ export function useCreateRoleWithPermissionsMutation() {
       notify.success("Role created.")
     },
     onError: (error: unknown) => {
-      notify.error(normaliseError(error).message)
+      notify.error(errorText(error))
     },
   })
 }

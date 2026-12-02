@@ -43,6 +43,10 @@ import {
   taxTypesActiveReferenceQueryOptions,
 } from "@/lib/query/admin-reference-select-queries"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 function amountToInputDisplay(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -114,6 +118,7 @@ export function RevenueTargetDialog({
     >,
     defaultValues: emptyDefaults,
   })
+  const serverError = useFormServerError(form)
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const watchedType = form.watch("taxTypeId")
@@ -239,11 +244,15 @@ export function RevenueTargetDialog({
             const id = editingRow?.id ?? resolvedId
 
             if (id) {
+              serverError.clear()
               updateMutation.mutate(values, {
+                onError: serverError.onError,
                 onSuccess: () => onOpenChange(false),
               })
             } else {
+              serverError.clear()
               createMutation.mutate(values, {
+                onError: serverError.onError,
                 onSuccess: () => onOpenChange(false),
               })
             }
@@ -405,6 +414,7 @@ export function RevenueTargetDialog({
             />
           </FieldGroup>
 
+          <FormErrorAlert error={serverError.error} />
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
               type="button"

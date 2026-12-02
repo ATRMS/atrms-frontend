@@ -39,16 +39,19 @@ import { fetchBankAccountsList } from "@/features/bank-accounts/api/bank-account
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import type { PaymentChannel } from "@/features/payment-channels/types"
-import { normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import {
   fetchMasterDataList,
   patchMasterDataRecord,
   saveMasterDataRecord,
 } from "@/lib/api/master-data"
-import { applyApiFieldErrors } from "@/lib/form-errors"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const types = [
   "BANK_BRANCH",
@@ -92,6 +95,11 @@ export function PaymentChannelsPage() {
       settlementAccountId: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.payment-channel.account-inactive": "settlementAccountId",
+    "master-data.payment-channel.type-invalid": "channelType",
+    "master-data.payment-channel.code-taken": "code",
+  })
   const save = useMutation({
     mutationFn: (values: Values) =>
       saveMasterDataRecord<PaymentChannel, Values>(
@@ -106,17 +114,7 @@ export function PaymentChannelsPage() {
       setOpen(false)
       notify.success("Payment channel saved.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.payment-channel.account-inactive": "settlementAccountId",
-          "master-data.payment-channel.type-invalid": "channelType",
-          "master-data.payment-channel.code-taken": "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const toggle = useMutation({
     mutationFn: (channel: PaymentChannel) =>
@@ -129,7 +127,7 @@ export function PaymentChannelsPage() {
       client.invalidateQueries({
         queryKey: queryKeys.masterData.resourceRoot("payment-channels"),
       }),
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
   const edit = useCallback(
     (channel: PaymentChannel | null) => {
@@ -250,6 +248,7 @@ export function PaymentChannelsPage() {
             )
           }
           filters={filters}
+          what="payment channels"
           emptyMessage="No payment channels match your filters."
         />
         <Dialog open={open} onOpenChange={setOpen}>
@@ -363,6 +362,7 @@ export function PaymentChannelsPage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"

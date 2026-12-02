@@ -35,6 +35,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { LoadError } from "@/components/shared/load-error"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 function SettingsForm({
   settings,
@@ -64,11 +69,14 @@ function SettingsForm({
   }, [settings, form])
 
   const isDirty = form.formState.isDirty
+  const serverError = useFormServerError(form)
 
   function onSubmit(values: SystemSettingsFormValues) {
+    serverError.clear()
     updateMutation.mutate(
       formValuesToUpdatePayload(values, { hadMailPassword, hadSmsApiKey }),
       {
+        onError: serverError.onError,
         onSuccess: (data) => {
           form.reset(systemSettingsToFormValues(data))
         },
@@ -297,7 +305,11 @@ function SettingsForm({
       </div>
 
       {!readOnly ? (
-        <div className="shrink-0 border-t bg-muted/30 px-0 py-4">
+        <div className="flex shrink-0 flex-col items-start gap-3 border-t bg-muted/30 px-0 py-4">
+          <FormErrorAlert
+            error={serverError.error}
+            title="Settings not saved"
+          />
           <Button type="submit" disabled={!isDirty || updateMutation.isPending}>
             {updateMutation.isPending ? "Saving…" : "Save changes"}
           </Button>
@@ -330,10 +342,11 @@ export function SystemSettingsPage() {
             <Skeleton className="h-64 w-full max-w-lg" />
           </div>
         ) : settingsQuery.isError ? (
-          <p className="text-sm text-destructive">
-            {(settingsQuery.error as Error)?.message ??
-              "Failed to load settings."}
-          </p>
+          <LoadError
+            error={settingsQuery.error}
+            what="the settings"
+            onRetry={() => void settingsQuery.refetch()}
+          />
         ) : settingsQuery.data ? (
           <SettingsForm settings={settingsQuery.data} readOnly={!canWrite} />
         ) : null}

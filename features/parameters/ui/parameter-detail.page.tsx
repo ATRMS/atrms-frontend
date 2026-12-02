@@ -36,8 +36,11 @@ import { VersionActionBar } from "@/features/workflow/ui/version-action-bar"
 import type { WorkflowAction } from "@/features/workflow/types"
 import { normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import { LoadError } from "@/components/shared/load-error"
+import { Skeleton } from "@/components/ui/skeleton"
 
 type FormValues = {
   value: string
@@ -144,9 +147,24 @@ export function ParameterDetailPage({ code }: { code: string }) {
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
     },
-    onError: (caught) => notify.error(normaliseError(caught).message),
+    onError: (caught) => notify.error(errorText(caught)),
   })
-  if (!parameter.data) return <p>Loading parameter…</p>
+  if (parameter.isPending || versions.isPending)
+    return <Skeleton className="h-64 w-full" />
+  if (parameter.isError || versions.isError)
+    return (
+      <div className="flex flex-col gap-6">
+        <BackLink href="/admin/parameters">Back to parameters</BackLink>
+        <LoadError
+          error={parameter.error ?? versions.error}
+          what="this parameter"
+          onRetry={() => {
+            void parameter.refetch()
+            void versions.refetch()
+          }}
+        />
+      </div>
+    )
   return (
     <div className="flex flex-col gap-6">
       <BackLink href="/admin/parameters">Back to parameters</BackLink>

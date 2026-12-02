@@ -43,10 +43,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { normaliseError } from "@/lib/api/client"
 import { queryKeys } from "@/lib/query-keys"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
 import { cn } from "@/lib/utils"
+import { LoadError } from "@/components/shared/load-error"
 
 const PAGE_SIZE = 20
 
@@ -78,9 +78,11 @@ export function ParticularsHistory({ taxpayerId }: { taxpayerId: string }) {
   if (query.isPending) return <Skeleton className="h-32 w-full" />
   if (query.isError) {
     return (
-      <p className="text-sm text-destructive">
-        {normaliseError(query.error).message}
-      </p>
+      <LoadError
+        error={query.error}
+        what="the particulars history"
+        onRetry={() => void query.refetch()}
+      />
     )
   }
 
@@ -188,9 +190,11 @@ function VersionSheet({
           {query.isPending ? (
             <Skeleton className="h-64 w-full" />
           ) : query.isError ? (
-            <p className="text-sm text-destructive">
-              {normaliseError(query.error).message}
-            </p>
+            <LoadError
+              error={query.error}
+              what="this version"
+              onRetry={() => void query.refetch()}
+            />
           ) : (
             <dl className="grid gap-3 sm:grid-cols-2">
               {particularFields(query.data.particulars).map((field) => {

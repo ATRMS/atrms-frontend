@@ -1018,6 +1018,67 @@
         "app/(dashboard)/admin/permissions/page.tsx",
         "features/permissions/ui/permissions.page.tsx"
       ]
+    },
+    {
+      "id": "errors",
+      "title": "Errors and refusals",
+      "note": "Shared pieces: components/shared/load-error.tsx, components/shared/form-error.tsx, lib/api/describe-error.ts, lib/validation/zod-messages.ts."
+    },
+    {
+      "id": "errors.load",
+      "parent": "errors",
+      "title": "A page that can't load says why",
+      "steps": [
+        "Sign in as the administrator and open Tax offices.",
+        "Stop the backend (or turn off the network) and press Try again.",
+        "Open Authority profile, Go-live check, Reports, Number formats, Events and Report registry the same way."
+      ],
+      "expect": "Each page shows \"Can't reach the server\" with Try again, never an empty list, an empty form or \"Not ready\". A server fault says \"Couldn't load tax offices\" with a reference; a missing permission says \"You don't have permission\" without Try again.",
+      "open": "/admin/tax-offices",
+      "tests": ["__tests__/error-states.test.ts"],
+      "watch": [
+        "components/shared/load-error.tsx",
+        "lib/api/describe-error.ts",
+        "components/data-table/data-table.tsx",
+        "components/shared/basic-data-table.tsx"
+      ]
+    },
+    {
+      "id": "errors.forms",
+      "parent": "errors",
+      "title": "A refused save shows where it belongs",
+      "steps": [
+        "Open Professions → Add profession and save a code that already exists.",
+        "Open Users → Add user and use an email that already exists.",
+        "Open Sectors → Add sector and save the code \"lower case!\".",
+        "Submit any create form empty."
+      ],
+      "expect": "A taken or invalid code shows under Code, a taken email under Email, with no toast. Anything not about one field shows at the top of the form with its reference. Empty fields say what's needed in plain words (\"Choose a currency\", \"Use at least 2 characters\"), never \"Invalid UUID\".",
+      "open": "/admin/professions",
+      "tests": [
+        "__tests__/error-states.test.ts",
+        "__tests__/form-errors.test.ts"
+      ],
+      "watch": [
+        "components/shared/form-error.tsx",
+        "lib/form-errors.ts",
+        "lib/validation/zod-messages.ts"
+      ]
+    },
+    {
+      "id": "errors.confirm",
+      "parent": "errors",
+      "title": "Confirm dialogs can be cancelled",
+      "steps": [
+        "Open Sectors and choose Deactivate on a row.",
+        "Open Regions and choose Deactivate on a region."
+      ],
+      "expect": "The dialog offers Cancel and a button named for the action (Deactivate or Activate).",
+      "open": "/admin/sectors",
+      "watch": [
+        "components/shared/code-name-master-data-page.tsx",
+        "features/regions/ui/regions.page.tsx"
+      ]
     }
   ]
 }

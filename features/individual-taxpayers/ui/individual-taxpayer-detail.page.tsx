@@ -64,6 +64,7 @@ import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
 import { professionsActiveReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
+import { LoadError } from "@/components/shared/load-error"
 
 function fullName(d: IndividualTaxpayer): string {
   return [d.firstName, d.middleName, d.lastName].filter(Boolean).join(" ")
@@ -346,9 +347,11 @@ export function IndividualTaxpayerDetailPage({
             <Skeleton className="h-32 w-full max-w-xl" />
           </div>
         ) : detailQuery.isError ? (
-          <p className="text-sm text-destructive">
-            {normaliseError(detailQuery.error).message}
-          </p>
+          <LoadError
+            error={detailQuery.error}
+            what="this taxpayer"
+            onRetry={() => void detailQuery.refetch()}
+          />
         ) : (
           <DetailLoaded detail={detailQuery.data} />
         )}

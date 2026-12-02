@@ -49,11 +49,14 @@ import {
   type BusinessLineValues,
 } from "@/features/business-lines/schemas"
 import type { BusinessLine } from "@/features/business-lines/types"
-import { normaliseError } from "@/lib/api/client"
-import { applyApiFieldErrors } from "@/lib/form-errors"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
+import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 export function BusinessLinesPage() {
   const client = useQueryClient()
@@ -68,6 +71,11 @@ export function BusinessLinesPage() {
     resolver: zodResolver(businessLineSchema),
     defaultValues: { code: "", name: "", sectorId: "" },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.business-line.sector-required": "sectorId",
+    "master-data.sector.inactive": "sectorId",
+    "master-data.business-line.code-taken": "code",
+  })
   const save = useMutation({
     mutationFn: (values: BusinessLineValues) =>
       saveBusinessLine(editing?.id ?? null, values),
@@ -78,17 +86,7 @@ export function BusinessLinesPage() {
       notify.success("Business line saved.")
       setOpen(false)
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.business-line.sector-required": "sectorId",
-          "master-data.sector.inactive": "sectorId",
-          "master-data.business-line.code-taken": "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const toggle = useMutation({
     mutationFn: (line: BusinessLine) =>
@@ -98,7 +96,7 @@ export function BusinessLinesPage() {
         queryKey: queryKeys.masterData.businessLinesRoot(),
       })
     },
-    onError: (error) => notify.error(normaliseError(error).message),
+    onError: (error) => notify.error(errorText(error)),
   })
   const edit = useCallback(
     (line: BusinessLine | null) => {
@@ -218,6 +216,7 @@ export function BusinessLinesPage() {
           queryKey={queryKeys.masterData.businessLinesLists()}
           queryFn={fetchBusinessLinesList}
           filters={filters}
+          what="business lines"
           emptyMessage="No business lines match your filters."
         />
         <Dialog open={open} onOpenChange={setOpen}>
@@ -294,6 +293,7 @@ export function BusinessLinesPage() {
                   )}
                 />
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"

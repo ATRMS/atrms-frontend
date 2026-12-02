@@ -36,16 +36,18 @@ import {
   type StateAgencyValues,
 } from "@/features/state-agencies/schemas"
 import type { StateAgency } from "@/features/state-agencies/types"
-import { normaliseError } from "@/lib/api/client"
 import { apiPaths } from "@/lib/api/endpoints"
 import {
   fetchMasterDataList,
   patchMasterDataRecord,
   saveMasterDataRecord,
 } from "@/lib/api/master-data"
-import { applyApiFieldErrors } from "@/lib/form-errors"
 import { notify } from "@/lib/notify"
 import { queryKeys } from "@/lib/query-keys"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 const filters: DataTableFilterConfig[] = [
   {
@@ -79,6 +81,9 @@ export function StateAgenciesPage() {
       email: "",
     },
   })
+  const serverError = useFormServerError(form, {
+    "master-data.state-agency.code-taken": "code",
+  })
   const save = useMutation({
     mutationFn: (values: StateAgencyValues) =>
       saveMasterDataRecord<StateAgency, StateAgencyValues>(
@@ -93,15 +98,7 @@ export function StateAgenciesPage() {
       setOpen(false)
       notify.success("State agency saved.")
     },
-    onError: (caught) => {
-      const error = normaliseError(caught)
-      if (
-        !applyApiFieldErrors(error, form.setError, {
-          "master-data.state-agency.code-taken": "code",
-        })
-      )
-        notify.error(error.message)
-    },
+    onError: serverError.onError,
   })
   const toggle = useMutation({
     mutationFn: (agency: StateAgency) =>
@@ -209,6 +206,7 @@ export function StateAgenciesPage() {
             )
           }
           filters={filters}
+          what="state agencies"
           emptyMessage="No state agencies match your filters."
         />
         <Dialog open={open} onOpenChange={setOpen}>
@@ -311,6 +309,7 @@ export function StateAgenciesPage() {
                   />
                 </div>
               </FieldGroup>
+              <FormErrorAlert error={serverError.error} />
               <DialogFooter>
                 <Button
                   type="button"

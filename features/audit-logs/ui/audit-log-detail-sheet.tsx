@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { notify } from "@/lib/notify"
+import { LoadError } from "@/components/shared/load-error"
 
 function JsonBlock({
   title,
@@ -83,10 +84,11 @@ export function AuditLogDetailSheet({
               <Skeleton className="h-32 w-full" />
             </div>
           ) : detailQuery.isError ? (
-            <p className="text-sm text-destructive">
-              {(detailQuery.error as Error)?.message ??
-                "Failed to load details."}
-            </p>
+            <LoadError
+              error={detailQuery.error}
+              what="this entry"
+              onRetry={() => void detailQuery.refetch()}
+            />
           ) : (
             <dl className="grid gap-4 text-sm">
               <div>

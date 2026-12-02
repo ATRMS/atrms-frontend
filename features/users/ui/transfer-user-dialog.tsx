@@ -44,6 +44,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { notify } from "@/lib/notify"
 import { taxOfficesReferenceSelectQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import { cn } from "@/lib/utils"
+import {
+  FormErrorAlert,
+  useFormServerError,
+} from "@/components/shared/form-error"
 
 function parseEffectiveDateField(value: string): Date | undefined {
   const trimmed = value.trim()
@@ -139,6 +143,7 @@ export function TransferUserDialog({
       effectiveDate: "",
     },
   })
+  const serverError = useFormServerError(form)
 
   useEffect(() => {
     if (open) {
@@ -157,7 +162,9 @@ export function TransferUserDialog({
       effectiveDate: values.effectiveDate.trim(),
     }
 
+    serverError.clear()
     transferMutation.mutate(payload, {
+      onError: serverError.onError,
       onSuccess: () => {
         onOpenChange(false)
         notify.success("Transfer submitted.")
@@ -247,6 +254,7 @@ export function TransferUserDialog({
             />
           </FieldGroup>
 
+          <FormErrorAlert error={serverError.error} />
           <DialogFooter showCloseButton={false}>
             <Button
               type="button"

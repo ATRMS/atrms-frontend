@@ -253,6 +253,13 @@
       "title": "Redesign: brand theme, navy frame, logo, phone tabs and loading",
       "status": "done",
       "checks": ["design.frame", "design.loading"]
+    },
+    {
+      "id": "system.redesign-signin",
+      "parent": "system",
+      "title": "Redesign: signing in, forgotten and reset passwords, first sign-in",
+      "status": "done",
+      "checks": ["auth.login", "auth.change-password", "auth.forgot-reset"]
     }
   ]
 }

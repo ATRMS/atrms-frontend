@@ -16,17 +16,21 @@
         "Enter the administrator's Email address and Password and press Sign in.",
         "Sign out, then try a wrong password, an unknown email and an inactive account."
       ],
-      "expect": "The right password opens the Dashboard. Each refusal stays on the sign-in page and shows the server's reason in plain words (\"Invalid credentials\", \"Account is inactive\", the lock notice), never a framework error.",
+      "expect": "On a PC: the navy panel with the Atlas logo and the state's logo and name, the form on white; on a phone, a navy header over the form. The right password opens the Dashboard. A wrong email or password says \"The email or password isn't right\"; an inactive account \"This account isn't active\"; a locked one \"This account is locked\" with how long. The password box has Show password inside it; the button says \"Signing in…\" while it works.",
       "open": "/login",
       "tests": [
         "__tests__/api-client.test.ts",
         "__tests__/auth-errors.test.ts"
       ],
       "watch": [
+        "app/(auth)/layout.tsx",
         "app/(auth)/login/page.tsx",
-        "features/authentication/ui/login.page.tsx",
-        "features/authentication/actions/session.actions.ts",
+        "components/shared/password-input.tsx",
         "features/authentication/actions/auth-requests.ts",
+        "features/authentication/actions/session.actions.ts",
+        "features/authentication/lib/auth-errors.ts",
+        "features/authentication/ui/auth-shell.tsx",
+        "features/authentication/ui/login.page.tsx",
         "lib/api/action-result.ts"
       ]
     },

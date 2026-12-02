@@ -1,5 +1,12 @@
 "use client"
 
+import {
+  CircleCheckIcon,
+  CircleMinusIcon,
+  ClockIcon,
+  LockIcon,
+  type LucideIcon,
+} from "lucide-react"
 import type { VariantProps } from "class-variance-authority"
 
 import type {
@@ -25,16 +32,22 @@ export function formatUserStatusLabel(status: UserAccountStatus): string {
 
 type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>
 
-const userStatusBadgeVariant: Record<UserAccountStatus, BadgeVariant> = {
-  ACTIVE: "success",
-  INACTIVE: "secondary",
-  LOCKED: "destructive",
-  PENDING: "pending",
+// A word and an icon for every status, never colour alone.
+const userStatusBadge: Record<
+  UserAccountStatus,
+  { variant: BadgeVariant; icon: LucideIcon }
+> = {
+  ACTIVE: { variant: "success", icon: CircleCheckIcon },
+  INACTIVE: { variant: "outline", icon: CircleMinusIcon },
+  LOCKED: { variant: "destructive", icon: LockIcon },
+  PENDING: { variant: "pending", icon: ClockIcon },
 }
 
 export function UserStatusBadge({ status }: { status: UserAccountStatus }) {
+  const style = userStatusBadge[status] ?? userStatusBadge.INACTIVE
   return (
-    <Badge variant={userStatusBadgeVariant[status]} className="font-normal">
+    <Badge variant={style.variant}>
+      <style.icon data-icon="inline-start" />
       {formatUserStatusLabel(status)}
     </Badge>
   )

@@ -1174,6 +1174,25 @@
         "components/data-table/data-table.tsx",
         "components/layout/auth-guard.tsx"
       ]
+    },
+    {
+      "id": "design.masterdata",
+      "parent": "design",
+      "title": "Master data and access screens in the new look",
+      "steps": [
+        "On a phone (390 px), open Regions, Bank accounts and Users.",
+        "On a PC, open Statutory parameters."
+      ],
+      "expect": "On a phone every list is cards built from its columns: the first column as the title, the row's actions menu top right, the rest as labelled lines. Active and Inactive are a word and an icon (green, neutral), as are user statuses (Locked red, Pending amber). Parameters read as people say them: \"20%\", \"₦500,000.00\", \"1 Jan 2026\", \"Bands\", \"E-TDS\"; a missing value is a red \"No value\".",
+      "open": "/admin/parameters",
+      "tests": ["__tests__/parameter-display.test.ts"],
+      "watch": [
+        "components/data-table/data-table.tsx",
+        "components/shared/basic-data-table.tsx",
+        "components/shared/active-badge.tsx",
+        "features/users/lib/user-display.tsx",
+        "features/parameters/ui/parameters.page.tsx"
+      ]
     }
   ]
 }

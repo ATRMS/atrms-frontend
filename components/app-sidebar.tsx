@@ -17,8 +17,7 @@ import { usePathname } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 
 import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
-import { SidebarBrand } from "@/components/layout/sidebar-brand"
+import { SidebarBrand, SidebarState } from "@/components/layout/sidebar-brand"
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +30,6 @@ import {
   PermissionCodes,
   type PermissionCode,
 } from "@/features/authentication/lib/permission-codes"
-import type { AuthSessionPayload } from "@/features/authentication/types"
 import { fetchWorkflowInbox } from "@/features/workflow/api/workflow-api"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -45,11 +43,6 @@ type NavItem = {
 }
 
 const data = {
-  user: {
-    name: "ATRMS Admin",
-    email: "admin@atrms.local",
-    avatar: "",
-  },
   navMain: [
     {
       title: "Dashboard",
@@ -249,16 +242,6 @@ const data = {
   ],
 }
 
-function sidebarNavUser(user: AuthSessionPayload["user"] | null) {
-  if (!user) return data.user
-
-  return {
-    name: user.fullName || user.email,
-    email: user.email,
-    avatar: "",
-  }
-}
-
 function filterByPermission(
   items: NavItem[],
   hasPermission: (code: string) => boolean
@@ -302,7 +285,6 @@ function withActiveState(pathname: string, items: NavItem[]) {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
-  const authUser = useAuthStore((state) => state.user)
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const inbox = useQuery({
     queryKey: [...queryKeys.workflow.inbox(), "badge"],
@@ -327,7 +309,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={sidebarNavUser(authUser)} />
+        <SidebarState />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

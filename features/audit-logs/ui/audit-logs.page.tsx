@@ -158,7 +158,7 @@ export function AuditLogsPage() {
 
   const fromLabel = useMemo(() => {
     const d = parseISO(draft.from)
-    return isValid(d) ? format(d, "MMM d, yyyy") : draft.from
+    return isValid(d) ? format(d, "d MMM yyyy") : draft.from
   }, [draft.from])
 
   return (

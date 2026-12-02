@@ -54,7 +54,7 @@ export const auditLogsColumns: ColumnDef<AuditLogListItem>[] = [
       return (
         <span className="text-sm whitespace-nowrap">
           {isValid(parsed)
-            ? format(parsed, "MMM d, yyyy h:mm a")
+            ? format(parsed, "d MMM yyyy, HH:mm")
             : row.original.createdAt}
         </span>
       )

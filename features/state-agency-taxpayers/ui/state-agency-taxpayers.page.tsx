@@ -6,6 +6,7 @@ import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { fetchStateAgencyTaxpayers } from "@/features/state-agency-taxpayers/api/state-agency-taxpayers-api"
 import { stateAgencyTaxpayerColumns } from "@/features/state-agency-taxpayers/columns/state-agency-taxpayer-columns"
 import { RegisterStateAgencyDialog } from "@/features/state-agency-taxpayers/ui/register-state-agency-dialog"
+import { TaxpayerCard } from "@/features/taxpayers/ui/taxpayer-card"
 import { taxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
@@ -53,6 +54,15 @@ export function StateAgencyTaxpayersPage() {
           what="State Agency taxpayers"
           emptyMessage="No State Agency is registered as a taxpayer yet."
           getRowHref={taxpayerHref}
+          renderCard={(row) => (
+            <TaxpayerCard
+              name={row.agencyName}
+              taxId={row.taxId}
+              category={row.category}
+              taxOfficeId={row.taxOfficeId}
+              status={row.status}
+            />
+          )}
         />
 
         <PermissionGate permission={PermissionCodes.taxpayerCreate}>

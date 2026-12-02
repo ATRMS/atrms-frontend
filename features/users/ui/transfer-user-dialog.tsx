@@ -87,7 +87,7 @@ function TransferEffectiveDatePicker({
             data-icon="inline-start"
             className="size-4 shrink-0 opacity-60"
           />
-          {selected ? format(selected, "PPP") : "Pick a date"}
+          {selected ? format(selected, "d MMMM yyyy") : "Pick a date"}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

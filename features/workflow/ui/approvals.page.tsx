@@ -2,11 +2,13 @@
 import Link from "next/link"
 import type { ColumnDef } from "@tanstack/react-table"
 import { format } from "date-fns"
+import { AlarmClockIcon } from "lucide-react"
 import { useMemo } from "react"
 import { DataTable } from "@/components/data-table/data-table"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { openTaxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
@@ -44,7 +46,8 @@ export function ApprovalsPage() {
       {
         accessorKey: "submittedAt",
         header: "Submitted",
-        cell: ({ row }) => format(new Date(row.original.submittedAt), "PPp"),
+        cell: ({ row }) =>
+          format(new Date(row.original.submittedAt), "d MMM yyyy, HH:mm"),
       },
       {
         accessorKey: "dueAt",
@@ -58,7 +61,7 @@ export function ApprovalsPage() {
                   : undefined
               }
             >
-              {format(new Date(row.original.dueAt), "PPp")}
+              {format(new Date(row.original.dueAt), "d MMM yyyy, HH:mm")}
             </span>
           ) : (
             "—"
@@ -96,6 +99,30 @@ export function ApprovalsPage() {
           filters={[]}
           what="approvals"
           emptyMessage="No approvals are waiting for you."
+          getRowHref={(item) => inboxHref(item) ?? undefined}
+          renderCard={(item) => (
+            <>
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-medium">{item.workflowName}</span>
+                {item.overdue ? (
+                  <Badge variant="destructive">
+                    <AlarmClockIcon data-icon="inline-start" />
+                    Overdue
+                  </Badge>
+                ) : null}
+              </div>
+              <span className="font-mono text-[13px]">
+                {item.entityReference}
+              </span>
+              <span className="text-muted-foreground">
+                From {item.makerName} ·{" "}
+                {format(new Date(item.submittedAt), "d MMM yyyy")}
+                {item.dueAt
+                  ? ` · due ${format(new Date(item.dueAt), "d MMM yyyy")}`
+                  : ""}
+              </span>
+            </>
+          )}
         />
       </div>
     </PermissionGate>

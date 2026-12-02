@@ -1,4 +1,13 @@
 import { format, isValid, parseISO } from "date-fns"
+import {
+  CircleCheckIcon,
+  CirclePauseIcon,
+  CircleSlashIcon,
+  CircleXIcon,
+  ClockIcon,
+  Undo2Icon,
+  type LucideIcon,
+} from "lucide-react"
 
 import type {
   RegistrationStatus,
@@ -50,7 +59,7 @@ export function TaxpayerCategoryBadge({
 }) {
   return (
     <Badge
-      variant={category === "INDIVIDUAL" ? "outline" : "secondary"}
+      variant={category === "INDIVIDUAL" ? "outline" : "info"}
       className="font-normal"
     >
       {categoryLabel(category)}
@@ -58,13 +67,14 @@ export function TaxpayerCategoryBadge({
   )
 }
 
-const STATUS_VARIANT: Record<
+// Every status is a word and an icon, never colour alone (the design system's Badge rule).
+const STATUS_STYLE: Record<
   TaxpayerStatus,
-  "success" | "secondary" | "destructive"
+  { variant: "success" | "outline" | "destructive"; icon: LucideIcon }
 > = {
-  ACTIVE: "success",
-  DORMANT: "secondary",
-  DEREGISTERED: "destructive",
+  ACTIVE: { variant: "success", icon: CircleCheckIcon },
+  DORMANT: { variant: "outline", icon: CirclePauseIcon },
+  DEREGISTERED: { variant: "destructive", icon: CircleXIcon },
 }
 
 const STATUS_LABEL: Record<TaxpayerStatus, string> = {
@@ -83,9 +93,17 @@ export function TaxpayerStatusBadge({
 }: {
   status: TaxpayerStatus | null
 }) {
-  if (!status) return <Badge variant="pending">Awaiting approval</Badge>
+  if (!status)
+    return (
+      <Badge variant="pending">
+        <ClockIcon data-icon="inline-start" />
+        Awaiting approval
+      </Badge>
+    )
+  const style = STATUS_STYLE[status] ?? STATUS_STYLE.DORMANT
   return (
-    <Badge variant={STATUS_VARIANT[status] ?? "secondary"}>
+    <Badge variant={style.variant}>
+      <style.icon data-icon="inline-start" />
       {taxpayerStatusLabel(status)}
     </Badge>
   )
@@ -99,6 +117,20 @@ const REGISTRATION_LABEL: Record<RegistrationStatus, string> = {
   CANCELLED: "Cancelled",
 }
 
+const REGISTRATION_STYLE: Record<
+  RegistrationStatus,
+  {
+    variant: "success" | "pending" | "destructive" | "outline"
+    icon: LucideIcon
+  }
+> = {
+  PENDING: { variant: "pending", icon: ClockIcon },
+  RETURNED: { variant: "pending", icon: Undo2Icon },
+  APPROVED: { variant: "success", icon: CircleCheckIcon },
+  REJECTED: { variant: "destructive", icon: CircleXIcon },
+  CANCELLED: { variant: "outline", icon: CircleSlashIcon },
+}
+
 export function registrationStatusLabel(status: RegistrationStatus): string {
   return REGISTRATION_LABEL[status] ?? status
 }
@@ -108,15 +140,13 @@ export function RegistrationStatusBadge({
 }: {
   status: RegistrationStatus
 }) {
-  const variant =
-    status === "APPROVED"
-      ? "success"
-      : status === "PENDING"
-        ? "pending"
-        : status === "RETURNED"
-          ? "secondary"
-          : "outline"
-  return <Badge variant={variant}>{registrationStatusLabel(status)}</Badge>
+  const style = REGISTRATION_STYLE[status] ?? REGISTRATION_STYLE.CANCELLED
+  return (
+    <Badge variant={style.variant}>
+      <style.icon data-icon="inline-start" />
+      {registrationStatusLabel(status)}
+    </Badge>
+  )
 }
 
 /** The Tax ID, or a note that it comes on approval. */
@@ -136,7 +166,7 @@ export function TaxIdText({ taxId }: { taxId: string | null }) {
 export function formatTaxpayerDate(raw: string | null): string {
   if (!raw) return "—"
   const parsed = parseISO(raw)
-  return isValid(parsed) ? format(parsed, "MMM d, yyyy") : raw
+  return isValid(parsed) ? format(parsed, "d MMM yyyy") : raw
 }
 
 export const TAXPAYER_STATUS_FILTER_OPTIONS = [

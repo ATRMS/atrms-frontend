@@ -6,10 +6,29 @@ import { Select as SelectPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
+/**
+ * Radix reports an empty value when it is handed a value before its options have registered
+ * (its hidden native select has no matching option yet), which wiped values set by a form
+ * reset, such as a preselected default currency. No option can have the value "", so an empty
+ * report is never a person's choice and is ignored.
+ */
 function Select({
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      onValueChange={
+        onValueChange
+          ? (value) => {
+              if (value !== "") onValueChange(value)
+            }
+          : undefined
+      }
+      {...props}
+    />
+  )
 }
 
 function SelectGroup({

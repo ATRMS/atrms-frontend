@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { PencilIcon, PowerIcon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 
 import {
@@ -93,6 +93,7 @@ function RegionDialog({
   const serverError = useFormServerError(form, {
     "master-data.region.code-taken": "code",
   })
+  const clearServerError = serverError.clear
   const mutation = useMutation({
     mutationFn: (values: RegionFormValues) =>
       saveRegion(region?.id ?? null, values),
@@ -106,18 +107,19 @@ function RegionDialog({
     onError: serverError.onError,
   })
 
-  function handleOpenChange(next: boolean) {
-    if (next)
-      form.reset({
-        code: region?.code ?? "",
-        name: region?.name ?? "",
-        description: region?.description ?? "",
-      })
-    onOpenChange(next)
-  }
+  // The dialog is opened by the page (Add, or a row's Edit), so fill the form whenever it opens.
+  useEffect(() => {
+    if (!open) return
+    clearServerError()
+    form.reset({
+      code: region?.code ?? "",
+      name: region?.name ?? "",
+      description: region?.description ?? "",
+    })
+  }, [open, region, form, clearServerError])
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{region ? "Edit region" : "Add region"}</DialogTitle>

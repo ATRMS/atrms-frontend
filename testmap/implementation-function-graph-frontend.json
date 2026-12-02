@@ -1069,6 +1069,30 @@
         "components/shared/code-name-master-data-page.tsx",
         "features/regions/ui/regions.page.tsx"
       ]
+    },
+    {
+      "id": "errors.broken-forms",
+      "parent": "errors",
+      "title": "Forms that used to fail now save",
+      "steps": [
+        "On a new installation, fill Organisation → Authority profile and press Save profile.",
+        "Add a currency.",
+        "Edit a region and change its name.",
+        "Open Add bank account twice.",
+        "Open a statutory parameter (try PIT_BANDS and a rate) and press Submit proposal without entering anything."
+      ],
+      "expect": "The profile saves; Short name is required and Authority code and Email are optional, as on the server. The currency and the region save. The default currency (NGN) is chosen on every opening. An untouched proposal is refused (\"Enter the rate for band 1\", \"Enter a value\") and nothing is sent.",
+      "open": "/admin/authority-profile",
+      "tests": ["__tests__/broken-forms.test.ts"],
+      "watch": [
+        "features/authority-profile/schemas.ts",
+        "features/currencies/api/currencies-api.ts",
+        "features/regions/ui/regions.page.tsx",
+        "features/bank-accounts/ui/bank-account-form-sheet.tsx",
+        "components/ui/select.tsx",
+        "features/parameters/schemas.ts",
+        "features/parameters/ui/value-editor.tsx"
+      ]
     }
   ]
 }

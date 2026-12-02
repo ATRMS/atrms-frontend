@@ -267,6 +267,13 @@
       "title": "Redesign: master data and access as cards on phones, statuses with words and icons, readable parameters",
       "status": "done",
       "checks": ["design.masterdata"]
+    },
+    {
+      "id": "system.sidebar-state-foot",
+      "parent": "system",
+      "title": "The state at the foot of the sidebar; the person (name, role, office) only at the top right",
+      "status": "done",
+      "checks": ["design.frame"]
     }
   ]
 }

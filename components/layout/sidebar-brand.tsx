@@ -51,49 +51,51 @@ export function StateCrest({
   )
 }
 
-/**
- * The top of the navy sidebar: the Atlas logo (On dark), then the state that runs it. The state's
- * logo and name sit under Atlas, never in its place. Collapsed to the icon rail, only the mark shows.
- */
+/** The top of the navy sidebar: the Atlas logo (On dark); collapsed to the icon rail, the mark. */
 export function SidebarBrand() {
+  return (
+    <Link
+      href="/dashboard"
+      className="flex items-center rounded-md px-1 py-1 outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+    >
+      <AtlasLogo
+        tone="on-dark"
+        height={30}
+        className="group-data-[collapsible=icon]:hidden"
+      />
+      <AtlasMark
+        tone="on-dark"
+        size={28}
+        className="hidden group-data-[collapsible=icon]:block"
+      />
+    </Link>
+  )
+}
+
+/**
+ * The foot of the navy sidebar: the state that runs this Atlas, its logo, name and short name.
+ * It sits under Atlas, never in its place; the person signed in is at the top right.
+ */
+export function SidebarState() {
   const branding = useQuery(publicBrandingQuery())
   const name = branding.data?.name
-
+  if (!name) return null
   return (
-    <div className="flex flex-col gap-3">
-      <Link
-        href="/dashboard"
-        className="flex items-center rounded-md px-1 py-1 outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-      >
-        <AtlasLogo
-          tone="on-dark"
-          height={30}
-          className="group-data-[collapsible=icon]:hidden"
-        />
-        <AtlasMark
-          tone="on-dark"
-          size={28}
-          className="hidden group-data-[collapsible=icon]:block"
-        />
-      </Link>
-      {name ? (
-        <div
-          title={name}
-          className="flex items-center gap-2.5 rounded-lg bg-sidebar-accent p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
-        >
-          <StateCrest branding={branding.data} size={32} />
-          <div className="flex min-w-0 flex-col text-[13px] leading-[18px] group-data-[collapsible=icon]:hidden">
-            <span className="truncate font-semibold text-sidebar-accent-foreground">
-              {name}
-            </span>
-            {branding.data?.shortName ? (
-              <span className="truncate text-sidebar-foreground">
-                {branding.data.shortName}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+    <div
+      title={name}
+      className="flex items-center gap-2.5 rounded-lg bg-sidebar-accent p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
+    >
+      <StateCrest branding={branding.data} size={32} />
+      <div className="flex min-w-0 flex-col text-[13px] leading-[18px] group-data-[collapsible=icon]:hidden">
+        <span className="truncate font-semibold text-sidebar-accent-foreground">
+          {name}
+        </span>
+        {branding.data?.shortName ? (
+          <span className="truncate text-sidebar-foreground">
+            {branding.data.shortName}
+          </span>
+        ) : null}
+      </div>
     </div>
   )
 }

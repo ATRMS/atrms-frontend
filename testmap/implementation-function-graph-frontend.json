@@ -1149,18 +1149,20 @@
         "Narrow the window to a tablet (800 px), then to a phone (390 px).",
         "On the phone, press Menu in the bottom bar."
       ],
-      "expect": "PC: a navy sidebar with the Atlas logo in white and light teal, the state's logo and name under it, the selected item with a teal bar; a white top bar with breadcrumbs. Tablet: the sidebar is an icon rail. Phone: a navy top bar with the A and the page title, bottom tabs (Dashboard, Approvals with its count, Taxpayers, Menu); Menu opens the navy sidebar. No page scrolls sideways.",
+      "expect": "PC: a navy sidebar with the Atlas logo in white and light teal at the top, the menu, and the state's logo and name at its foot; the selected item has a teal bar. A white top bar with breadcrumbs and, at the right, the person's name and role (\"Registration Supervisor, Headquarters\") beside a navy circle with their initials; its menu has Change password, Language and Sign out. No user panel in the sidebar. Tablet: the icon rail. Phone: a navy top bar with the A, the page title and white initials; bottom tabs (Dashboard, Approvals with its count, Taxpayers, Menu). No page scrolls sideways.",
       "open": "/admin/taxpayers",
       "watch": [
         "app/globals.css",
         "components/brand/atlas-logo.tsx",
-        "components/layout/sidebar-brand.tsx",
-        "components/layout/mobile-tab-bar.tsx",
-        "components/layout/topbar.tsx",
         "components/layout/dashboard-shell.tsx",
-        "components/ui/sidebar.tsx",
-        "components/nav-main.tsx"
-      ]
+        "components/layout/mobile-tab-bar.tsx",
+        "components/layout/sidebar-brand.tsx",
+        "components/layout/topbar.tsx",
+        "components/layout/user-menu.tsx",
+        "components/nav-main.tsx",
+        "components/ui/sidebar.tsx"
+      ],
+      "tests": ["__tests__/user-menu.test.ts"]
     },
     {
       "id": "design.loading",

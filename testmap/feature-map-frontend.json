@@ -142,7 +142,12 @@
         "masterdata.tax-offices",
         "masterdata.state-agencies",
         "masterdata.lgas",
-        "masterdata.search-boxes"
+        "masterdata.search-boxes",
+        "masterdata.generated-codes",
+        "masterdata.delete",
+        "masterdata.office-region-inactive",
+        "masterdata.agency-initials",
+        "masterdata.bulk-load"
       ]
     },
     {
@@ -261,7 +266,8 @@
         "errors.load",
         "errors.forms",
         "errors.confirm",
-        "errors.broken-forms"
+        "errors.broken-forms",
+        "errors.phone-format"
       ]
     },
     {
@@ -300,7 +306,8 @@
       "title": "Redesign: master data and access as cards on phones, statuses with words and icons, readable parameters",
       "status": "done",
       "checks": [
-        "design.masterdata"
+        "design.masterdata",
+        "masterdata.row-buttons"
       ]
     },
     {

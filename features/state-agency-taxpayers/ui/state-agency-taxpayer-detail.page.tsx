@@ -1,6 +1,6 @@
 "use client"
 
-import { FormErrorAlert } from "@/components/shared/form-error-alert"
+import { TopFormError } from "@/components/shared/top-form-error"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
@@ -167,7 +167,7 @@ function DetailLoaded({ detail }: { detail: StateAgencyTaxpayer }) {
               onSubmit={form.handleSubmit(save)}
               noValidate
             >
-              <FormErrorAlert message={formError} />
+              <TopFormError message={formError} />
               <StateAgencyFormFields
                 control={form.control}
                 withAgency={false}

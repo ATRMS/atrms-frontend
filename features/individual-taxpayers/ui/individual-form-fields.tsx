@@ -1,5 +1,6 @@
 "use client"
 
+import { PhoneInput } from "@/components/shared/phone-input"
 import { useRegistrationOffices } from "@/features/taxpayers/ui/use-registration-offices"
 import { useQuery } from "@tanstack/react-query"
 import { useWatch, type Control } from "react-hook-form"
@@ -257,12 +258,7 @@ export function IndividualFormFields({
             label="Phone"
             required
             render={({ field, fieldState }) => (
-              <Input
-                {...field}
-                type="tel"
-                autoComplete="tel"
-                aria-invalid={fieldState.invalid}
-              />
+              <PhoneInput {...field} aria-invalid={fieldState.invalid} />
             )}
           />
           <FormField

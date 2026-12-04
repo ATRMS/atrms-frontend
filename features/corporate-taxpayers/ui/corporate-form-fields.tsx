@@ -1,5 +1,6 @@
 "use client"
 
+import { PhoneInput } from "@/components/shared/phone-input"
 import { useRegistrationOffices } from "@/features/taxpayers/ui/use-registration-offices"
 import { useQuery } from "@tanstack/react-query"
 import { PlusIcon, TrashIcon } from "lucide-react"
@@ -285,7 +286,7 @@ export function CorporateFormFields({
             name="phone"
             label="Company phone"
             render={({ field, fieldState }) => (
-              <Input {...field} type="tel" aria-invalid={fieldState.invalid} />
+              <PhoneInput {...field} aria-invalid={fieldState.invalid} />
             )}
           />
           <FormField
@@ -315,7 +316,7 @@ export function CorporateFormFields({
             label="Contact phone"
             required
             render={({ field, fieldState }) => (
-              <Input {...field} type="tel" aria-invalid={fieldState.invalid} />
+              <PhoneInput {...field} aria-invalid={fieldState.invalid} />
             )}
           />
           <FormField
@@ -404,11 +405,7 @@ export function CorporateFormFields({
                 name={`directors.${index}.phone`}
                 label="Phone"
                 render={({ field, fieldState }) => (
-                  <Input
-                    {...field}
-                    type="tel"
-                    aria-invalid={fieldState.invalid}
-                  />
+                  <PhoneInput {...field} aria-invalid={fieldState.invalid} />
                 )}
               />
               <FormField

@@ -1396,10 +1396,164 @@
       "watch": [
         "features/taxpayers/lib/registration-offices.ts",
         "features/taxpayers/ui/use-registration-offices.ts",
-        "components/shared/form-error-alert.tsx"
+        "components/shared/top-form-error.tsx"
       ],
       "added": {
         "pr": 25,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "masterdata.generated-codes",
+      "parent": "masterdata",
+      "title": "Codes are generated: no code box when adding",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open Organisation → Regions and press Add region: only Name and Description are asked.",
+        "Save, then do the same on Tax offices, Sectors, Business lines and Professions.",
+        "Press Edit on one of them."
+      ],
+      "expect": "Each new entry is listed with a code such as AKIRS-REG-001 (the authority's short name, then REG, TO, SEC, BL or PRF and a number). On Edit the code is shown but can't be changed.",
+      "open": "/admin/regions",
+      "tests": [
+        "__tests__/master-data-bulk-and-codes.test.ts"
+      ],
+      "watch": [
+        "features/regions/ui/regions.page.tsx",
+        "features/tax-offices/ui/tax-office-form-sheet.tsx",
+        "components/shared/code-name-master-data-page.tsx",
+        "features/business-lines/ui/business-lines.page.tsx",
+        "features/professions/ui/profession-upsert-dialog.tsx"
+      ],
+      "added": {
+        "pr": 26,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "masterdata.delete",
+      "parent": "masterdata",
+      "title": "Delete an entry nothing uses",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Add a region and press Delete on its row, then Delete in the dialog.",
+        "Press Delete on a region that has tax offices."
+      ],
+      "expect": "The unused region disappears with \"… deleted.\" The region in use is refused in the dialog: \"Can't delete this region\" and \"… is in use, so it can't be deleted. Deactivate it instead\". The same works on State Agencies, LGAs, Tax offices, Sectors, Business lines and Professions.",
+      "open": "/admin/regions",
+      "watch": [
+        "components/shared/delete-record-dialog.tsx"
+      ],
+      "added": {
+        "pr": 26,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "masterdata.row-buttons",
+      "parent": "masterdata",
+      "title": "Actions are buttons on the row, not a ⋯ menu",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Open any list with actions: Regions, Tax offices, Users, Roles, Currencies, Audit logs."
+      ],
+      "expect": "Each row shows its actions as small buttons (Edit, Deactivate or Activate, Delete, …), Delete in red. A button that can't be used is greyed and says why on hover.",
+      "open": "/admin/users",
+      "watch": [
+        "components/data-table/data-table-row-actions.tsx"
+      ],
+      "added": {
+        "pr": 26,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "masterdata.office-region-inactive",
+      "parent": "masterdata",
+      "title": "A tax office in an inactive region can't be activated",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Deactivate a tax office, then its region.",
+        "Back on Tax offices, look at that office's Activate button."
+      ],
+      "expect": "Activate is greyed; hovering it says \"Its region is inactive. Activate the region first.\" After the region is activated, the button works.",
+      "open": "/admin/tax-offices",
+      "watch": [
+        "features/tax-offices/ui/tax-office-row-actions.tsx",
+        "features/regions/ui/regions.page.tsx"
+      ],
+      "added": {
+        "pr": 26,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "masterdata.bulk-load",
+      "parent": "masterdata",
+      "title": "Load the state's LGAs, upload sectors, load the standard professions",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Organisation → LGAs: press Load the state's LGAs (the authority profile needs its state code).",
+        "Classification → Sectors: press Upload sectors, choose a CSV whose first line is name, and Upload. Then try a file with an empty name and a repeated name.",
+        "Classification → Professions: press Load standard professions, then press it again."
+      ],
+      "expect": "LGAs: \"20 LGAs added…\" for Lagos; pressed again, \"Every LGA of the state is already listed.\" Sectors: \"2 sectors added.\" with generated codes; the bad file adds nothing and lists each line to fix. Professions: about 290 added; pressed again, \"Every standard profession is already listed.\"",
+      "open": "/admin/lgas",
+      "tests": [
+        "__tests__/master-data-bulk-and-codes.test.ts"
+      ],
+      "watch": [
+        "components/shared/preload-button.tsx",
+        "features/sectors/ui/upload-sectors-dialog.tsx",
+        "features/sectors/lib/sector-upload.ts"
+      ],
+      "added": {
+        "pr": 26,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "masterdata.agency-initials",
+      "parent": "masterdata",
+      "title": "State Agency initials; email on its own row",
+      "steps": [
+        "Sign in at /login as the administrator.",
+        "Organisation → State Agencies → Add State Agency (or Edit one).",
+        "Type initials \"mof\"; then \"m o f\"."
+      ],
+      "expect": "Code and Initials sit side by side; Phone and Email are each on their own row. \"mof\" is shown and saved as MOF and listed in the Initials column; \"M O F\" is refused under Initials.",
+      "open": "/admin/state-agencies",
+      "tests": [
+        "__tests__/master-data-bulk-and-codes.test.ts"
+      ],
+      "watch": [
+        "features/state-agencies/ui/state-agencies.page.tsx",
+        "features/state-agencies/schemas.ts"
+      ],
+      "added": {
+        "pr": 26,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "errors.phone-format",
+      "parent": "errors",
+      "title": "Phone numbers are grouped as you type",
+      "steps": [
+        "Open any form with a phone: Register individual, Register corporate (company, contact and directors), Tax offices, State Agencies, Users, Authority profile.",
+        "Type 08031234567, then +2348031234567."
+      ],
+      "expect": "The box shows 0803 123 4567, and +234 803 123 4567. Letters and extra digits are ignored. The number is saved without spaces.",
+      "open": "/admin/taxpayers/individuals",
+      "tests": [
+        "__tests__/phone-format.test.ts"
+      ],
+      "watch": [
+        "lib/phone.ts",
+        "components/shared/phone-input.tsx"
+      ],
+      "added": {
+        "pr": 26,
         "on": "2026-12-04"
       }
     }

@@ -1,6 +1,6 @@
 "use client"
 
-import { FormErrorAlert } from "@/components/shared/form-error-alert"
+import { TopFormError } from "@/components/shared/top-form-error"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -117,7 +117,7 @@ export function RegisterIndividualSheet({
           noValidate
         >
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-4">
-            <FormErrorAlert message={formError} />
+            <TopFormError message={formError} />
             {registryDown ? (
               <RegistryUnavailableAlert pending={registerMutation.isPending} />
             ) : null}

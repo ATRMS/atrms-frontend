@@ -5,7 +5,7 @@ export function toTaxOfficeWritePayload(
   values: TaxOfficeFormValues
 ): TaxOfficeWritePayload {
   return {
-    code: values.code,
+    code: values.code || undefined,
     name: values.name,
     regionId: values.regionId,
     address: values.address,

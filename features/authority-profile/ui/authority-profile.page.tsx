@@ -1,5 +1,6 @@
 "use client"
 
+import { PhoneInput } from "@/components/shared/phone-input"
 import Image from "next/image"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -293,11 +294,10 @@ export function AuthorityProfilePage() {
                     name="phone"
                     label="Phone"
                     render={({ field, fieldState }) => (
-                      <Input
+                      <PhoneInput
                         {...field}
                         value={field.value ?? ""}
                         id={field.name}
-                        type="tel"
                         disabled={!canWrite}
                         aria-invalid={fieldState.invalid}
                       />

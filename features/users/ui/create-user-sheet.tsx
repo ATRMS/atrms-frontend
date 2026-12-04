@@ -1,5 +1,6 @@
 "use client"
 
+import { PhoneInput } from "@/components/shared/phone-input"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
@@ -294,11 +295,9 @@ export function CreateUserSheet({ open, onOpenChange }: CreateUserSheetProps) {
                   name="phone"
                   label="Phone"
                   render={({ field, fieldState }) => (
-                    <Input
+                    <PhoneInput
                       {...field}
                       id={field.name}
-                      type="tel"
-                      autoComplete="tel"
                       aria-invalid={fieldState.invalid}
                     />
                   )}

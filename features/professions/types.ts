@@ -6,6 +6,7 @@ export interface ProfessionListItem {
 }
 
 export type ProfessionWritePayload = {
-  code: string
+  /** Left out when adding: the server generates it. */
+  code?: string
   name: string
 }

@@ -4,7 +4,7 @@ import { ActiveBadge } from "@/components/shared/active-badge"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
-import { PencilIcon, PowerIcon } from "lucide-react"
+import { PencilIcon, PowerIcon, Trash2Icon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 
@@ -16,6 +16,7 @@ import { DataTableRowActions } from "@/components/data-table/data-table-row-acti
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
+import { DeleteRecordDialog } from "@/components/shared/delete-record-dialog"
 import { FormField } from "@/components/shared/form-field"
 import { Button } from "@/components/ui/button"
 import {
@@ -52,6 +53,7 @@ import type { BusinessLine } from "@/features/business-lines/types"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
 import { errorText } from "@/lib/api/describe-error"
 import { notify } from "@/lib/notify"
+import { apiPaths } from "@/lib/api/endpoints"
 import { queryKeys } from "@/lib/query-keys"
 import {
   FormErrorAlert,
@@ -65,6 +67,7 @@ export function BusinessLinesPage() {
   )
   const [editing, setEditing] = useState<BusinessLine | null>(null)
   const [open, setOpen] = useState(false)
+  const [deleting, setDeleting] = useState<BusinessLine | null>(null)
   const { data: lookup } = useQuery(lookupsQueryOptions(["sectors"]))
   const sectors = useMemo(() => lookup?.sectors ?? [], [lookup?.sectors])
   const form = useForm<BusinessLineInput, unknown, BusinessLineValues>({
@@ -150,6 +153,13 @@ export function BusinessLinesPage() {
                       icon: PowerIcon,
                       onSelect: () => toggle.mutate(row.original),
                     },
+                    {
+                      id: "delete",
+                      label: "Delete",
+                      icon: Trash2Icon,
+                      variant: "destructive",
+                      onSelect: () => setDeleting(row.original),
+                    },
                   ],
                 },
               ]}
@@ -223,6 +233,7 @@ export function BusinessLinesPage() {
               </DialogTitle>
               <DialogDescription>
                 Every business line belongs to an active sector.
+                {editing ? "" : " The code is generated when you save."}
               </DialogDescription>
             </DialogHeader>
             <form
@@ -230,23 +241,21 @@ export function BusinessLinesPage() {
               onSubmit={form.handleSubmit((values) => save.mutate(values))}
             >
               <FieldGroup>
-                <FormField
-                  control={form.control}
-                  name="code"
-                  label="Code"
-                  required
-                  render={({ field, fieldState }) => (
-                    <Input
-                      {...field}
-                      id={field.name}
-                      readOnly={Boolean(editing)}
-                      aria-invalid={fieldState.invalid}
-                      onChange={(event) =>
-                        field.onChange(event.target.value.toUpperCase())
-                      }
-                    />
-                  )}
-                />
+                {editing ? (
+                  <FormField
+                    control={form.control}
+                    name="code"
+                    label="Code"
+                    render={({ field }) => (
+                      <Input
+                        {...field}
+                        id={field.name}
+                        readOnly
+                        aria-readonly
+                      />
+                    )}
+                  />
+                ) : null}
                 <FormField
                   control={form.control}
                   name="name"
@@ -305,6 +314,13 @@ export function BusinessLinesPage() {
             </form>
           </DialogContent>
         </Dialog>
+        <DeleteRecordDialog
+          record={deleting}
+          singular="business line"
+          path={apiPaths.masterData.businessLineDetail}
+          invalidate={queryKeys.masterData.businessLinesRoot()}
+          onClose={() => setDeleting(null)}
+        />
       </div>
     </PermissionGate>
   )

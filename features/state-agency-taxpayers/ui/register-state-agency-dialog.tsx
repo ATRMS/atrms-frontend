@@ -1,6 +1,6 @@
 "use client"
 
-import { FormErrorAlert } from "@/components/shared/form-error-alert"
+import { TopFormError } from "@/components/shared/top-form-error"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -85,7 +85,7 @@ export function RegisterStateAgencyDialog({
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
         >
-          <FormErrorAlert message={formError} />
+          <TopFormError message={formError} />
           <StateAgencyFormFields control={form.control} withAgency />
           <DialogFooter>
             <Button

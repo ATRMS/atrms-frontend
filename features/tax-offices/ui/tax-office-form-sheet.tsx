@@ -1,5 +1,6 @@
 "use client"
 
+import { PhoneInput } from "@/components/shared/phone-input"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useMemo } from "react"
@@ -136,7 +137,7 @@ export function TaxOfficeFormSheet({
           <SheetDescription>
             {taxOffice
               ? "Codes cannot be changed after creation."
-              : "Register a tax office and link it to a region."}
+              : "Register a tax office and link it to a region. The code is generated when you save."}
           </SheetDescription>
         </SheetHeader>
 
@@ -153,26 +154,7 @@ export function TaxOfficeFormSheet({
                   </span>
                   <span className="font-mono text-sm">{taxOffice.code}</span>
                 </div>
-              ) : (
-                <FormField
-                  control={form.control}
-                  name="code"
-                  label="Code"
-                  required
-                  render={({ field, fieldState }) => (
-                    <Input
-                      {...field}
-                      id={field.name}
-                      autoComplete="off"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="e.g. ENU-NORTH"
-                      onChange={(e) =>
-                        field.onChange(e.target.value.toUpperCase())
-                      }
-                    />
-                  )}
-                />
-              )}
+              ) : null}
 
               <FormField
                 control={form.control}
@@ -240,13 +222,10 @@ export function TaxOfficeFormSheet({
                 label="Phone"
                 required
                 render={({ field, fieldState }) => (
-                  <Input
+                  <PhoneInput
                     {...field}
                     id={field.name}
-                    type="tel"
-                    autoComplete="tel"
                     aria-invalid={fieldState.invalid}
-                    placeholder="+234…"
                   />
                 )}
               />

@@ -1,5 +1,7 @@
 "use client"
 
+import { apiPaths } from "@/lib/api/endpoints"
+import { PreloadButton } from "@/components/shared/preload-button"
 import { useMemo, useState } from "react"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
@@ -55,9 +57,21 @@ export function ProfessionsPage() {
           description="Maintain occupation codes used on individual registrations."
           action={
             <PermissionGate permission={PermissionCodes.masterDataWrite}>
-              <Button type="button" onClick={() => setCreateOpen(true)}>
-                Add profession
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <PreloadButton
+                  path={apiPaths.masterData.professionsPreload}
+                  label="Load standard professions"
+                  invalidate={queryKeys.masterData.professionsRoot()}
+                  done={(added) =>
+                    added === 0
+                      ? "Every standard profession is already listed."
+                      : `${added} professions added.`
+                  }
+                />
+                <Button type="button" onClick={() => setCreateOpen(true)}>
+                  Add profession
+                </Button>
+              </div>
             </PermissionGate>
           }
         />

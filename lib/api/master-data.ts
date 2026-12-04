@@ -39,3 +39,27 @@ export async function patchMasterDataRecord<TRecord>(
   const response = await apiClient.patch<ApiResponse<TRecord>>(path, body)
   return unwrapApiPayload(response.data)
 }
+
+/** Deletes a record nothing uses (a soft delete on the server); 409 `master-data.entry.in-use` otherwise. */
+export async function deleteMasterDataRecord(path: string): Promise<void> {
+  await apiClient.delete(path)
+}
+
+/** Posts to an action with no body, such as a preload, and returns its answer. */
+export async function postMasterDataAction<T>(path: string): Promise<T> {
+  const response = await apiClient.post<ApiResponse<T>>(path)
+  return unwrapApiPayload(response.data)
+}
+
+/** Sends a file as the multipart part `file`, and returns the answer. */
+export async function uploadMasterDataFile<T>(
+  path: string,
+  file: File
+): Promise<T> {
+  const body = new FormData()
+  body.append("file", file)
+  const response = await apiClient.post<ApiResponse<T>>(path, body, {
+    headers: { "Content-Type": "multipart/form-data" },
+  })
+  return unwrapApiPayload(response.data)
+}

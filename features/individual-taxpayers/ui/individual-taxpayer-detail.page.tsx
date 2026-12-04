@@ -1,6 +1,6 @@
 "use client"
 
-import { FormErrorAlert } from "@/components/shared/form-error-alert"
+import { TopFormError } from "@/components/shared/top-form-error"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
@@ -193,7 +193,7 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
               onSubmit={form.handleSubmit(save)}
               noValidate
             >
-              <FormErrorAlert message={formError} />
+              <TopFormError message={formError} />
               {registryDown ? (
                 <RegistryUnavailableAlert pending={updateMutation.isPending} />
               ) : null}

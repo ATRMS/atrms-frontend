@@ -1,6 +1,6 @@
 export interface Region {
   id: string
-  code: string
+  code?: string
   name: string
   description: string | null
   active: boolean
@@ -8,7 +8,7 @@ export interface Region {
 
 export type RegionListItem = Region
 export type RegionWritePayload = {
-  code: string
+  code?: string
   name: string
   description?: string
 }

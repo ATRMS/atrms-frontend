@@ -1,10 +1,7 @@
 import { z } from "zod"
 
+/** Adding a profession: only its name; the server generates the code. */
 export const professionCreateSchema = z.object({
-  code: z
-    .string()
-    .min(1, "Code is required")
-    .transform((s) => s.trim().toUpperCase()),
   name: z.string().min(1, "Name is required").trim(),
 })
 

@@ -39,7 +39,7 @@ export async function saveBusinessLine(
       )
     : await apiClient.post<ApiResponse<BusinessLine>>(
         apiPaths.masterData.businessLines,
-        payload
+        { ...payload, code: undefined }
       )
   return unwrapApiPayload(response.data)
 }

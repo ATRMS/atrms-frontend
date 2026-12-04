@@ -1,7 +1,16 @@
 "use client"
 
-import { CircleCheckIcon, CircleOffIcon, PencilLineIcon } from "lucide-react"
+import {
+  CircleCheckIcon,
+  CircleOffIcon,
+  PencilLineIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { useState } from "react"
+
+import { DeleteRecordDialog } from "@/components/shared/delete-record-dialog"
+import { apiPaths } from "@/lib/api/endpoints"
+import { queryKeys } from "@/lib/query-keys"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
@@ -19,6 +28,7 @@ export function ProfessionRowActions({
   const [editOpen, setEditOpen] = useState(false)
   const [deactivateOpen, setDeactivateOpen] = useState(false)
   const [activateOpen, setActivateOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const canWrite = useAuthStore((s) =>
     s.hasPermission(PermissionCodes.masterDataWrite)
@@ -56,6 +66,16 @@ export function ProfessionRowActions({
     })
   }
 
+  if (canWrite) {
+    lifecycleItems.push({
+      id: "delete",
+      label: "Delete",
+      icon: Trash2Icon,
+      variant: "destructive" as const,
+      onSelect: () => setDeleting(true),
+    })
+  }
+
   const groups = []
 
   if (primaryItems.length > 0) {
@@ -76,6 +96,13 @@ export function ProfessionRowActions({
         subjectLabel={profession.name}
         menuTitle={profession.code}
         groups={groups}
+      />
+      <DeleteRecordDialog
+        record={deleting ? profession : null}
+        singular="profession"
+        path={apiPaths.masterData.professionDetail}
+        invalidate={queryKeys.masterData.professionsRoot()}
+        onClose={() => setDeleting(false)}
       />
       <ProfessionUpsertDialog
         open={editOpen}

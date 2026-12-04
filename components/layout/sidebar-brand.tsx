@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 
 import { AtlasLogo, AtlasMark } from "@/components/brand/atlas-logo"
+import { brandingImageSrc } from "@/features/authority-profile/lib/branding-image"
 import { fetchPublicBranding } from "@/features/authority-profile/api/authority-profile-api"
 import type { PublicBranding } from "@/features/authority-profile/types"
 import { queryKeys } from "@/lib/query-keys"
@@ -37,7 +38,7 @@ export function StateCrest({
     >
       {branding?.logo ? (
         <Image
-          src={branding.logo.url}
+          src={brandingImageSrc(branding.logo.url)}
           alt=""
           width={size}
           height={size}

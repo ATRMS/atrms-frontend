@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { workflowActionMessage } from "@/features/workflow/lib/action-message"
+import {
+  proposalSavedMessage,
+  workflowActionMessage,
+} from "@/features/workflow/lib/action-message"
 import { formatDay } from "@/lib/format-day"
 
 describe("workflowActionMessage", () => {
@@ -9,6 +12,13 @@ describe("workflowActionMessage", () => {
     expect(workflowActionMessage("return")).toMatch(/^Returned/)
     expect(workflowActionMessage("reject")).toBe("Rejected.")
     expect(workflowActionMessage("submit")).toMatch(/^Submitted/)
+  })
+})
+
+describe("proposalSavedMessage", () => {
+  it("says a new proposal is submitted, and an edited returned one only saved", () => {
+    expect(proposalSavedMessage("Rate", false)).toBe("Rate proposal submitted.")
+    expect(proposalSavedMessage("Rate", true)).toMatch(/Press Submit again/)
   })
 })
 

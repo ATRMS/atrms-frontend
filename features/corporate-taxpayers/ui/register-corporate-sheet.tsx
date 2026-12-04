@@ -1,5 +1,6 @@
 "use client"
 
+import { FormErrorAlert } from "@/components/shared/form-error-alert"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -23,7 +24,6 @@ import {
 } from "@/features/taxpayers/ui/duplicate-matches-dialog"
 import { RegistryUnavailableAlert } from "@/features/taxpayers/ui/registry-check"
 import type { RegisterCorporatePayload } from "@/features/corporate-taxpayers/types"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -117,11 +117,7 @@ export function RegisterCorporateSheet({
           noValidate
         >
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-4">
-            {formError ? (
-              <Alert variant="destructive">
-                <AlertDescription>{formError}</AlertDescription>
-              </Alert>
-            ) : null}
+            <FormErrorAlert message={formError} />
             {registryDown ? (
               <RegistryUnavailableAlert pending={registerMutation.isPending} />
             ) : null}

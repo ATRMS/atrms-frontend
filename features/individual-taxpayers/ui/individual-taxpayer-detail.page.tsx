@@ -1,5 +1,6 @@
 "use client"
 
+import { FormErrorAlert } from "@/components/shared/form-error-alert"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
@@ -57,7 +58,6 @@ import { ProfileReadOnlyField } from "@/components/shared/profile-read-only-fiel
 import { TaxOfficeLookup } from "@/components/shared/tax-office-lookup"
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { normaliseError } from "@/lib/api/client"
@@ -193,11 +193,7 @@ function DetailLoaded({ detail }: { detail: IndividualTaxpayer }) {
               onSubmit={form.handleSubmit(save)}
               noValidate
             >
-              {formError ? (
-                <Alert variant="destructive">
-                  <AlertDescription>{formError}</AlertDescription>
-                </Alert>
-              ) : null}
+              <FormErrorAlert message={formError} />
               {registryDown ? (
                 <RegistryUnavailableAlert pending={updateMutation.isPending} />
               ) : null}

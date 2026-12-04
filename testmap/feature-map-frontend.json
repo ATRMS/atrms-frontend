@@ -104,7 +104,8 @@
         "taxpayers.individual",
         "taxpayers.corporate",
         "taxpayers.state-agency",
-        "taxpayers.language-and-tax-id"
+        "taxpayers.language-and-tax-id",
+        "taxpayers.office-scope"
       ],
       "note": "Reworked in PR #3 for Epic 08; State Agency taxpayers added in PR #5."
     },
@@ -140,7 +141,8 @@
         "masterdata.regions",
         "masterdata.tax-offices",
         "masterdata.state-agencies",
-        "masterdata.lgas"
+        "masterdata.lgas",
+        "masterdata.search-boxes"
       ]
     },
     {
@@ -165,7 +167,8 @@
         "masterdata.parameters",
         "masterdata.legal-citations",
         "masterdata.go-live",
-        "masterdata.revenue-targets"
+        "masterdata.revenue-targets",
+        "masterdata.resubmit-and-dates"
       ]
     },
     {

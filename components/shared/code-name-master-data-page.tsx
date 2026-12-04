@@ -87,6 +87,7 @@ export interface CodeNameMasterDataPageProps {
 }
 
 const filters: DataTableFilterConfig[] = [
+  { type: "search", placeholder: "Search code or name…" },
   {
     type: "select",
     paramKey: "active",

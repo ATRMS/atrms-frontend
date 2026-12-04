@@ -31,6 +31,7 @@ import {
 } from "@/features/legal-citations/schemas"
 import type { CitationVersion } from "@/features/legal-citations/types"
 import { notify } from "@/lib/notify"
+import { proposalSavedMessage } from "@/features/workflow/lib/action-message"
 import { queryKeys } from "@/lib/query-keys"
 import {
   FormErrorAlert,
@@ -109,7 +110,9 @@ export function CitationFormDialog({
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
       onOpenChange(false)
       onSaved?.(saved.code)
-      notify.success("Citation proposal submitted.")
+      notify.success(
+        proposalSavedMessage("Citation", version?.status === "RETURNED")
+      )
     },
     onError: serverError.onError,
   })

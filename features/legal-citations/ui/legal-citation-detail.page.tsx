@@ -140,7 +140,9 @@ export function LegalCitationDetailPage({ code }: { code: string }) {
               <span>{version.title}</span>
               <span>
                 {formatDay(version.effectiveFrom)}
-                {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
+                {version.effectiveTo
+                  ? ` → ${formatDay(version.effectiveTo)}`
+                  : ""}
               </span>
               <Badge>{version.status}</Badge>
             </Button>

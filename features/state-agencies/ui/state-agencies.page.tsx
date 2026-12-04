@@ -51,6 +51,10 @@ import {
 
 const filters: DataTableFilterConfig[] = [
   {
+    type: "search",
+    placeholder: "Search code or name…",
+  },
+  {
     type: "select",
     paramKey: "active",
     label: "Status",

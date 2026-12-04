@@ -53,6 +53,7 @@ import {
 } from "@/features/parameters/schemas"
 import { workflowActionMessage } from "@/features/workflow/lib/action-message"
 import { formatDay } from "@/lib/format-day"
+import { proposalSavedMessage } from "@/features/workflow/lib/action-message"
 
 type FormValues = ParameterProposalValues
 export function ParameterDetailPage({ code }: { code: string }) {
@@ -141,7 +142,9 @@ export function ParameterDetailPage({ code }: { code: string }) {
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
       setOpen(false)
-      notify.success("Parameter proposal submitted.")
+      notify.success(
+        proposalSavedMessage("Parameter", selected?.status === "RETURNED")
+      )
     },
     onError: serverError.onError,
   })
@@ -223,7 +226,9 @@ export function ParameterDetailPage({ code }: { code: string }) {
               </span>
               <span>
                 {formatDay(version.effectiveFrom)}
-                {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
+                {version.effectiveTo
+                  ? ` → ${formatDay(version.effectiveTo)}`
+                  : ""}
               </span>
               <Badge>{version.status}</Badge>
             </Button>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useRegistrationOffices } from "@/features/taxpayers/ui/use-registration-offices"
 import { useQuery } from "@tanstack/react-query"
 import { useWatch, type Control } from "react-hook-form"
 
@@ -38,7 +39,6 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { queryKeys } from "@/lib/query-keys"
-import { taxOfficesActiveReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
 
 /** Radix Select can't hold an empty value, so "the state's default" has its own. */
@@ -63,9 +63,8 @@ export function IndividualFormFields({
   /** An approved taxpayer's names and NIN, for a user without taxpayer:change-identity. */
   lockIdentity?: boolean
 }) {
-  const { data: taxOffices = [], isPending: taxOfficesPending } = useQuery(
-    taxOfficesActiveReferenceQueryOptions()
-  )
+  const { offices: sortedOffices, isPending: taxOfficesPending } =
+    useRegistrationOffices(control, "taxOfficeId")
   const { data: lookups, isPending: lgasPending } = useQuery(
     lookupsQueryOptions(["lgas"])
   )
@@ -80,9 +79,6 @@ export function IndividualFormFields({
   })
   const ninCheck = useRegistryCheck(
     ninCheckRequest({ nin, firstName, lastName, dateOfBirth })
-  )
-  const sortedOffices = [...taxOffices].sort((a, b) =>
-    a.name.localeCompare(b.name)
   )
   const lgas = lookups?.lgas ?? []
 

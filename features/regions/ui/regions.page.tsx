@@ -346,7 +346,10 @@ export function RegionsPage() {
           columns={columns}
           queryKey={queryKeys.masterData.regionsLists()}
           queryFn={fetchRegionsList}
-          filters={[statusFilter]}
+          filters={[
+            { type: "search", placeholder: "Search code or name…" },
+            statusFilter,
+          ]}
           what="regions"
           emptyMessage="No regions match your filters."
         />

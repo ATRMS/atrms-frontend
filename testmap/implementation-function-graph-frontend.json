@@ -1335,6 +1335,73 @@
       "watch": [
         "features/roles/lib/group-permissions-by-module.ts"
       ]
+    },
+    {
+      "id": "masterdata.resubmit-and-dates",
+      "parent": "masterdata",
+      "title": "Editing a returned proposal saves it; end dates read as days",
+      "steps": [
+        "Propose a rate on a revenue head as one user and Return it as a second user with a remark.",
+        "As the first user, open the returned proposal, change it and save."
+      ],
+      "expect": "The message reads \"Changes saved. Press Submit again to send it for approval.\" (not \"submitted\"). A version that has ended shows its end date as a day, such as 31 Dec 2026, not 2026-12-31T00:00:00Z. The same holds for statutory parameters and legal citation wording.",
+      "open": "/admin/revenue-heads",
+      "tests": [
+        "__tests__/workflow-message-and-day.test.ts"
+      ],
+      "watch": [
+        "features/workflow/lib/action-message.ts",
+        "features/revenue-heads/ui/revenue-heads.page.tsx",
+        "features/parameters/ui/parameter-detail.page.tsx",
+        "features/legal-citations/ui/citation-form-dialog.tsx"
+      ],
+      "added": {
+        "pr": 25,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "masterdata.search-boxes",
+      "parent": "masterdata",
+      "title": "Search by code or name on regions, State Agencies, sectors and LGAs",
+      "steps": [
+        "Open Organisation → Regions and type part of a region's name in \"Search code or name…\".",
+        "Do the same on State Agencies, Sectors and LGAs."
+      ],
+      "expect": "The list narrows to the matching rows on each page; clearing the box brings the rest back.",
+      "open": "/admin/regions",
+      "watch": [
+        "features/regions/ui/regions.page.tsx",
+        "features/state-agencies/ui/state-agencies.page.tsx",
+        "components/shared/code-name-master-data-page.tsx"
+      ],
+      "added": {
+        "pr": 25,
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "taxpayers.office-scope",
+      "parent": "taxpayers",
+      "title": "The tax office list holds only the officer's offices; a refusal is always seen",
+      "steps": [
+        "Sign in as a Registration Officer whose role is limited to one tax office.",
+        "Open Taxpayers and press Register individual (then Register corporate, and Register State Agency)."
+      ],
+      "expect": "The Tax office field already holds the officer's office and lists no other. An officer limited to a region sees only that region's offices. If a save is refused, the form scrolls up to the red message saying why, instead of seeming to do nothing.",
+      "open": "/admin/taxpayers/individuals",
+      "tests": [
+        "__tests__/registration-offices.test.ts"
+      ],
+      "watch": [
+        "features/taxpayers/lib/registration-offices.ts",
+        "features/taxpayers/ui/use-registration-offices.ts",
+        "components/shared/form-error-alert.tsx"
+      ],
+      "added": {
+        "pr": 25,
+        "on": "2026-12-04"
+      }
     }
   ]
 }

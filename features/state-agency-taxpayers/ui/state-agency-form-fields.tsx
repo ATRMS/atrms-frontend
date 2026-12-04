@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { queryKeys } from "@/lib/query-keys"
-import { taxOfficesActiveReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
+import { useRegistrationOffices } from "@/features/taxpayers/ui/use-registration-offices"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
 
 const DEFAULT_LANGUAGE = "__default__"
@@ -32,8 +32,9 @@ export function StateAgencyFormFields({
   control: Control<StateAgencyFormInput>
   withAgency: boolean
 }) {
-  const { data: taxOffices = [], isPending: officesPending } = useQuery(
-    taxOfficesActiveReferenceQueryOptions()
+  const { offices, isPending: officesPending } = useRegistrationOffices(
+    control,
+    "taxOfficeId"
   )
   const { data: lookups, isPending: lookupsPending } = useQuery(
     lookupsQueryOptions(["lgas", "stateAgencies"])
@@ -43,7 +44,6 @@ export function StateAgencyFormFields({
     queryFn: loadLanguages,
     staleTime: 5 * 60 * 1000,
   })
-  const offices = [...taxOffices].sort((a, b) => a.name.localeCompare(b.name))
   const lgas = lookups?.lgas ?? []
   const agencies = [...(lookups?.stateAgencies ?? [])].sort((a, b) =>
     a.name.localeCompare(b.name)

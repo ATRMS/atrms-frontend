@@ -25,7 +25,8 @@
       "status": "done",
       "checks": [
         "auth.branding",
-        "auth.language"
+        "auth.language",
+        "masterdata.branding-anywhere"
       ]
     },
     {

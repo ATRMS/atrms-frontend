@@ -1556,6 +1556,30 @@
         "pr": 26,
         "on": "2026-12-04"
       }
+    },
+    {
+      "id": "masterdata.branding-anywhere",
+      "parent": "masterdata",
+      "title": "The state's logo shows on every computer, and stays",
+      "steps": [
+        "Sign in as the administrator and upload a logo on Organisation → Authority profile; wait for \"Checking the file…\" to finish.",
+        "On another computer on the network, open the sign-in page.",
+        "Sign in there and leave a page open for over ten minutes."
+      ],
+      "expect": "The logo shows in the white circle on the sign-in page and at the foot of the sidebar on both computers, and is still there after ten minutes. Its address is on the API (…/api/v1/public/branding/logo?v=…), not the file store.",
+      "open": "/login",
+      "tests": [
+        "__tests__/branding-image.test.ts"
+      ],
+      "watch": [
+        "features/authority-profile/lib/branding-image.ts",
+        "components/layout/sidebar-brand.tsx",
+        "features/authority-profile/ui/authority-profile.page.tsx"
+      ],
+      "added": {
+        "pr": 27,
+        "on": "2026-12-04"
+      }
     }
   ]
 }

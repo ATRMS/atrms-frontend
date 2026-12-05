@@ -1,5 +1,7 @@
 "use client"
 
+import { PhoneInput } from "@/components/shared/phone-input"
+import { useRegistrationOffices } from "@/features/taxpayers/ui/use-registration-offices"
 import { useQuery } from "@tanstack/react-query"
 import { PlusIcon, TrashIcon } from "lucide-react"
 import { useFieldArray, useWatch, type Control } from "react-hook-form"
@@ -40,7 +42,6 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { queryKeys } from "@/lib/query-keys"
-import { taxOfficesActiveReferenceQueryOptions } from "@/lib/query/admin-reference-select-queries"
 import { lookupsQueryOptions } from "@/lib/query/lookups"
 
 const DEFAULT_LANGUAGE = "__default__"
@@ -64,8 +65,9 @@ export function CorporateFormFields({
     control,
     name: "directors",
   })
-  const { data: taxOffices = [], isPending: officesPending } = useQuery(
-    taxOfficesActiveReferenceQueryOptions()
+  const { offices, isPending: officesPending } = useRegistrationOffices(
+    control,
+    "taxOfficeId"
   )
   const { data: lookups, isPending: lgasPending } = useQuery(
     lookupsQueryOptions(["lgas"])
@@ -80,7 +82,6 @@ export function CorporateFormFields({
     name: ["cacNumber", "companyName"],
   })
   const cacCheck = useRegistryCheck(cacCheckRequest({ cacNumber, companyName }))
-  const offices = [...taxOffices].sort((a, b) => a.name.localeCompare(b.name))
   const lgas = lookups?.lgas ?? []
 
   return (
@@ -285,7 +286,7 @@ export function CorporateFormFields({
             name="phone"
             label="Company phone"
             render={({ field, fieldState }) => (
-              <Input {...field} type="tel" aria-invalid={fieldState.invalid} />
+              <PhoneInput {...field} aria-invalid={fieldState.invalid} />
             )}
           />
           <FormField
@@ -315,7 +316,7 @@ export function CorporateFormFields({
             label="Contact phone"
             required
             render={({ field, fieldState }) => (
-              <Input {...field} type="tel" aria-invalid={fieldState.invalid} />
+              <PhoneInput {...field} aria-invalid={fieldState.invalid} />
             )}
           />
           <FormField
@@ -404,11 +405,7 @@ export function CorporateFormFields({
                 name={`directors.${index}.phone`}
                 label="Phone"
                 render={({ field, fieldState }) => (
-                  <Input
-                    {...field}
-                    type="tel"
-                    aria-invalid={fieldState.invalid}
-                  />
+                  <PhoneInput {...field} aria-invalid={fieldState.invalid} />
                 )}
               />
               <FormField

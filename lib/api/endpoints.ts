@@ -111,6 +111,7 @@ export const apiPaths = {
     authorityBranding: (asset: string) =>
       `/master-data/authority-profile/branding/${encodeURIComponent(asset)}` as const,
     sectors: "/master-data/sectors",
+    sectorsImport: "/master-data/sectors/import",
     sectorDetail: (id: string) =>
       `/master-data/sectors/${encodeURIComponent(id)}` as const,
     sectorActivate: (id: string) =>
@@ -125,6 +126,7 @@ export const apiPaths = {
     stateAgencyDeactivate: (id: string) =>
       `/master-data/state-agencies/${encodeURIComponent(id)}/deactivate` as const,
     lgas: "/master-data/lgas",
+    lgasPreload: "/master-data/lgas/preload",
     lgaDetail: (id: string) =>
       `/master-data/lgas/${encodeURIComponent(id)}` as const,
     lgaActivate: (id: string) =>
@@ -220,6 +222,7 @@ export const apiPaths = {
     bankAccountDeactivate: (id: string) =>
       `/master-data/bank-accounts/${encodeURIComponent(id)}/deactivate` as const,
     professions: "/master-data/professions",
+    professionsPreload: "/master-data/professions/preload",
     professionDetail: (id: string) =>
       `/master-data/professions/${encodeURIComponent(id)}` as const,
     professionActivate: (id: string) =>

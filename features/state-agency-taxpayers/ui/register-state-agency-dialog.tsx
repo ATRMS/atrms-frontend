@@ -1,5 +1,6 @@
 "use client"
 
+import { TopFormError } from "@/components/shared/top-form-error"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -16,7 +17,6 @@ import {
 import { StateAgencyFormFields } from "@/features/state-agency-taxpayers/ui/state-agency-form-fields"
 import { useRegisterStateAgencyTaxpayerMutation } from "@/features/state-agency-taxpayers/usecases/register-state-agency-taxpayer.usecase"
 import { taxpayerHref } from "@/features/taxpayers/lib/taxpayer-display"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -85,11 +85,7 @@ export function RegisterStateAgencyDialog({
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
         >
-          {formError ? (
-            <Alert variant="destructive">
-              <AlertDescription>{formError}</AlertDescription>
-            </Alert>
-          ) : null}
+          <TopFormError message={formError} />
           <StateAgencyFormFields control={form.control} withAgency />
           <DialogFooter>
             <Button

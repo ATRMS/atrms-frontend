@@ -2,18 +2,13 @@
 
 import * as React from "react"
 import type { LucideIcon } from "lucide-react"
-import { MoreHorizontalIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 export type DataTableRowActionItem = {
@@ -22,6 +17,8 @@ export type DataTableRowActionItem = {
   icon: LucideIcon
   onSelect?: () => void
   disabled?: boolean
+  /** Why the action is disabled, or what it does; shown on hover and read by screen readers. */
+  hint?: string
   variant?: "default" | "destructive"
 }
 
@@ -32,9 +29,9 @@ export type DataTableRowActionGroup = {
 }
 
 export type DataTableRowActionsProps = {
-  /** Used for the trigger `aria-label` (e.g. user email or row title). */
+  /** Names the row for screen readers (e.g. user email or row title). */
   subjectLabel: string
-  /** Optional first line in the menu (e.g. email); omit for icon-only context. */
+  /** Kept for callers; the buttons are labelled by `subjectLabel`. */
   menuTitle?: string
   groups: readonly DataTableRowActionGroup[]
   triggerClassName?: string
@@ -42,64 +39,78 @@ export type DataTableRowActionsProps = {
 }
 
 /**
- * Shared “⋯” row actions menu for data tables (shadcn-style).
+ * A row's actions as buttons on the row (demo feedback, 4 Dec 2026), in the order of their groups.
+ * A destructive action is tinted red. A disabled one keeps its place and says why on hover.
  */
 export function DataTableRowActions({
   subjectLabel,
-  menuTitle,
   groups,
   triggerClassName,
   contentClassName,
 }: DataTableRowActionsProps) {
+  const items = groups.flatMap((g) => g.items)
+  if (items.length === 0) return null
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className={cn(
-            "shrink-0 text-muted-foreground hover:text-foreground",
-            triggerClassName
-          )}
-          aria-label={`Open actions for ${subjectLabel}`}
-        >
-          <MoreHorizontalIcon />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={cn("w-56", contentClassName)}>
-        {menuTitle ? (
-          <>
-            <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
-              {menuTitle}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-          </>
-        ) : null}
-        {groups.map((group, groupIndex) => (
-          <React.Fragment key={group.id ?? `group-${groupIndex}`}>
-            {groupIndex > 0 ? <DropdownMenuSeparator /> : null}
-            <DropdownMenuGroup>
-              {group.items.map((item) => {
-                const Icon = item.icon
-                return (
-                  <DropdownMenuItem
-                    key={item.id}
-                    variant={item.variant}
-                    disabled={item.disabled}
-                    onSelect={() => {
-                      item.onSelect?.()
-                    }}
-                  >
-                    <Icon />
-                    {item.label}
-                  </DropdownMenuItem>
-                )
-              })}
-            </DropdownMenuGroup>
-          </React.Fragment>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div
+      role="group"
+      aria-label={`Actions for ${subjectLabel}`}
+      className={cn(
+        "flex flex-wrap items-center justify-end gap-1",
+        contentClassName
+      )}
+    >
+      {items.map((item) => (
+        <RowActionButton
+          key={item.id}
+          item={item}
+          subjectLabel={subjectLabel}
+          className={triggerClassName}
+        />
+      ))}
+    </div>
+  )
+}
+
+function RowActionButton({
+  item,
+  subjectLabel,
+  className,
+}: {
+  item: DataTableRowActionItem
+  subjectLabel: string
+  className?: string
+}) {
+  const Icon = item.icon
+  const button = (
+    <Button
+      type="button"
+      size="sm"
+      variant={item.variant === "destructive" ? "destructive" : "ghost"}
+      disabled={item.disabled}
+      aria-label={`${item.label} ${subjectLabel}`}
+      aria-description={item.hint}
+      onClick={(event) => {
+        event.stopPropagation()
+        item.onSelect?.()
+      }}
+      className={cn(
+        item.variant === "destructive" ? undefined : "text-muted-foreground",
+        className
+      )}
+    >
+      <Icon data-icon="inline-start" />
+      {item.label}
+    </Button>
+  )
+  if (!item.hint) return button
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {/* A disabled button gets no pointer events, so the tooltip hangs on a wrapper. */}
+        <span tabIndex={item.disabled ? 0 : undefined}>{button}</span>
+      </TooltipTrigger>
+      <TooltipContent>{item.hint}</TooltipContent>
+    </Tooltip>
   )
 }

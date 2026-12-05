@@ -13,9 +13,11 @@ export interface AuthorityProfile {
 }
 export type BrandingAsset = "logo" | "banner" | "emblem" | "signature"
 export interface BrandingImage {
+  /** A path on the API, such as /api/v1/public/branding/logo?v=…; use brandingImageSrc to load it. */
   url: string
   contentType: string
-  expiresAt: string
+  /** Always null now: the path doesn't expire. */
+  expiresAt: string | null
 }
 export interface PublicBranding {
   name: string

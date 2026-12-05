@@ -78,6 +78,7 @@ import {
 } from "@/components/shared/form-error"
 import { workflowActionMessage } from "@/features/workflow/lib/action-message"
 import { formatDay } from "@/lib/format-day"
+import { proposalSavedMessage } from "@/features/workflow/lib/action-message"
 
 function displayRate(version: RateVersion | null | undefined) {
   if (!version) return "No approved rate in force"
@@ -232,7 +233,9 @@ export function RevenueHeadsPage() {
       })
       await client.invalidateQueries({ queryKey: queryKeys.workflow.inbox() })
       setRateOpen(false)
-      notify.success("Rate proposal submitted.")
+      notify.success(
+        proposalSavedMessage("Rate", editingRateVersion?.status === "RETURNED")
+      )
     },
     onError: rateServerError.onError,
   })
@@ -577,7 +580,9 @@ export function RevenueHeadsPage() {
                       <span>{displayRate(version)}</span>
                       <span>
                         {formatDay(version.effectiveFrom)}
-                        {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
+                        {version.effectiveTo
+                          ? ` → ${formatDay(version.effectiveTo)}`
+                          : ""}
                       </span>
                       <Badge>{version.status}</Badge>
                     </button>

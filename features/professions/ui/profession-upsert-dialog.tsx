@@ -31,17 +31,14 @@ import {
 } from "@/components/shared/form-error"
 
 type ProfessionCreateInput = {
-  code: string
   name: string
 }
 
 type ProfessionCreateOutput = {
-  code: string
   name: string
 }
 
 const emptyCreate: ProfessionCreateInput = {
-  code: "",
   name: "",
 }
 
@@ -73,7 +70,7 @@ function ProfessionCreateBody({
       <DialogHeader>
         <DialogTitle>Add profession</DialogTitle>
         <DialogDescription>
-          Codes are stored uppercase and must be unique.
+          The code is generated when you save, and can&apos;t change.
         </DialogDescription>
       </DialogHeader>
 
@@ -91,22 +88,6 @@ function ProfessionCreateBody({
         })}
       >
         <FieldGroup>
-          <FormField
-            control={form.control}
-            name="code"
-            label="Code"
-            required
-            render={({ field, fieldState }) => (
-              <Input
-                {...field}
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                placeholder="e.g. LAWYER"
-                autoComplete="off"
-                onChange={(e) => field.onChange(e.target.value.toUpperCase())}
-              />
-            )}
-          />
           <FormField
             control={form.control}
             name="name"

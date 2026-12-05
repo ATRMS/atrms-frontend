@@ -5,7 +5,7 @@ import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
-import { PencilIcon, PowerIcon } from "lucide-react"
+import { PencilIcon, PowerIcon, Trash2Icon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 
@@ -17,6 +17,7 @@ import { DataTableRowActions } from "@/components/data-table/data-table-row-acti
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
+import { DeleteRecordDialog } from "@/components/shared/delete-record-dialog"
 import { FormField } from "@/components/shared/form-field"
 import {
   AlertDialog,
@@ -53,6 +54,7 @@ import {
   type RegionFormValues,
 } from "@/features/regions/schemas"
 import type { Region } from "@/features/regions/types"
+import { apiPaths } from "@/lib/api/endpoints"
 import { ApiErrorCodes } from "@/lib/api/error-codes"
 import { normaliseError } from "@/lib/api/client"
 import { errorText } from "@/lib/api/describe-error"
@@ -125,6 +127,7 @@ function RegionDialog({
           <DialogTitle>{region ? "Edit region" : "Add region"}</DialogTitle>
           <DialogDescription>
             Regions group tax offices for administration.
+            {region ? "" : " The code is generated when you save."}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -132,24 +135,16 @@ function RegionDialog({
           onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
         >
           <FieldGroup>
-            <FormField
-              control={form.control}
-              name="code"
-              label="Code"
-              required
-              render={({ field, fieldState }) => (
-                <Input
-                  {...field}
-                  id={field.name}
-                  readOnly={Boolean(region)}
-                  aria-readonly={Boolean(region)}
-                  aria-invalid={fieldState.invalid}
-                  onChange={(event) =>
-                    field.onChange(event.target.value.toUpperCase())
-                  }
-                />
-              )}
-            />
+            {region ? (
+              <FormField
+                control={form.control}
+                name="code"
+                label="Code"
+                render={({ field }) => (
+                  <Input {...field} id={field.name} readOnly aria-readonly />
+                )}
+              />
+            ) : null}
             <FormField
               control={form.control}
               name="name"
@@ -204,11 +199,16 @@ function RegionActions({ region }: { region: Region }) {
   const [editOpen, setEditOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [blocked, setBlocked] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const mutation = useMutation({
     mutationFn: () => setRegionActive(region, !region.active),
     onSuccess: async () => {
       await client.invalidateQueries({
         queryKey: queryKeys.masterData.regionsRoot(),
+      })
+      // Tax offices read active regions from the lookups to know whether they can be activated.
+      await client.invalidateQueries({
+        queryKey: queryKeys.masterData.lookups([]),
       })
       setConfirmOpen(false)
       notify.success(`Region ${region.active ? "deactivated" : "activated"}.`)
@@ -241,6 +241,13 @@ function RegionActions({ region }: { region: Region }) {
                 icon: PowerIcon,
                 onSelect: () => setConfirmOpen(true),
               },
+              {
+                id: "delete",
+                label: "Delete",
+                icon: Trash2Icon,
+                variant: "destructive",
+                onSelect: () => setDeleting(true),
+              },
             ],
           },
         ]}
@@ -249,6 +256,13 @@ function RegionActions({ region }: { region: Region }) {
         region={region}
         open={editOpen}
         onOpenChange={setEditOpen}
+      />
+      <DeleteRecordDialog
+        record={deleting ? region : null}
+        singular="region"
+        path={apiPaths.masterData.regionDetail}
+        invalidate={queryKeys.masterData.regionsRoot()}
+        onClose={() => setDeleting(false)}
       />
       <AlertDialog
         open={confirmOpen}
@@ -346,7 +360,10 @@ export function RegionsPage() {
           columns={columns}
           queryKey={queryKeys.masterData.regionsLists()}
           queryFn={fetchRegionsList}
-          filters={[statusFilter]}
+          filters={[
+            { type: "search", placeholder: "Search code or name…" },
+            statusFilter,
+          ]}
           what="regions"
           emptyMessage="No regions match your filters."
         />

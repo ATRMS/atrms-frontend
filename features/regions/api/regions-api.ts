@@ -33,10 +33,10 @@ export async function saveRegion(
         apiPaths.masterData.regionDetail(id),
         payload
       )
-    : await apiClient.post<ApiResponse<Region>>(
-        apiPaths.masterData.regions,
-        payload
-      )
+    : await apiClient.post<ApiResponse<Region>>(apiPaths.masterData.regions, {
+        ...payload,
+        code: undefined,
+      })
   return unwrapApiPayload(response.data)
 }
 

@@ -1,7 +1,18 @@
 "use client"
 
-import { CircleCheckIcon, CircleOffIcon, PencilLineIcon } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
+import {
+  CircleCheckIcon,
+  CircleOffIcon,
+  PencilLineIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { useState } from "react"
+
+import { DeleteRecordDialog } from "@/components/shared/delete-record-dialog"
+import { apiPaths } from "@/lib/api/endpoints"
+import { lookupsQueryOptions } from "@/lib/query/lookups"
+import { queryKeys } from "@/lib/query-keys"
 
 import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
@@ -19,6 +30,14 @@ export function TaxOfficeRowActions({
   const [editOpen, setEditOpen] = useState(false)
   const [deactivateOpen, setDeactivateOpen] = useState(false)
   const [activateOpen, setActivateOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  // The lookups list active regions only, so an office whose region is missing there can't be activated.
+  const { data: lookups, isPending: regionsPending } = useQuery(
+    lookupsQueryOptions(["regions"])
+  )
+  const regionActive =
+    regionsPending ||
+    (lookups?.regions ?? []).some((r) => r.id === taxOffice.regionId)
 
   const canWrite = useAuthStore((s) =>
     s.hasPermission(PermissionCodes.masterDataWrite)
@@ -52,7 +71,21 @@ export function TaxOfficeRowActions({
       id: "activate",
       label: "Activate",
       icon: CircleCheckIcon,
+      disabled: !regionActive,
+      hint: regionActive
+        ? undefined
+        : "Its region is inactive. Activate the region first.",
       onSelect: () => setActivateOpen(true),
+    })
+  }
+
+  if (canWrite) {
+    lifecycleItems.push({
+      id: "delete",
+      label: "Delete",
+      icon: Trash2Icon,
+      variant: "destructive" as const,
+      onSelect: () => setDeleting(true),
     })
   }
 
@@ -87,6 +120,13 @@ export function TaxOfficeRowActions({
         taxOfficeName={taxOffice.name}
         open={deactivateOpen}
         onOpenChange={setDeactivateOpen}
+      />
+      <DeleteRecordDialog
+        record={deleting ? taxOffice : null}
+        singular="tax office"
+        path={apiPaths.masterData.taxOfficeDetail}
+        invalidate={queryKeys.masterData.taxOfficesRoot()}
+        onClose={() => setDeleting(false)}
       />
       <ActivateTaxOfficeAlert
         taxOfficeId={taxOffice.id}

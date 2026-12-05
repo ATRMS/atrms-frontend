@@ -5,8 +5,8 @@ import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
-import { PencilIcon, PowerIcon } from "lucide-react"
-import { useCallback, useMemo, useState } from "react"
+import { PencilIcon, PowerIcon, Trash2Icon } from "lucide-react"
+import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -18,6 +18,7 @@ import { DataTableRowActions } from "@/components/data-table/data-table-row-acti
 import { PermissionDeniedFallback } from "@/components/layout/permission-denied-fallback"
 import { PermissionGate } from "@/components/layout/permission-gate"
 import { PageHeader } from "@/components/layout/page-header"
+import { DeleteRecordDialog } from "@/components/shared/delete-record-dialog"
 import { FormField } from "@/components/shared/form-field"
 import {
   AlertDialog,
@@ -64,12 +65,12 @@ export interface CodeNameRecord {
   active: boolean
 }
 
-const schema = z.object({
-  code: masterDataCodeSchema,
-  name: z.string().trim().min(1, "Name is required"),
-})
-type Values = z.infer<typeof schema>
-type Inputs = z.input<typeof schema>
+const name = z.string().trim().min(1, "Name is required")
+const typedCode = z.object({ code: masterDataCodeSchema, name })
+/** A generated code: never typed, so not sent on create, and unchanged on edit. */
+const generatedCode = z.object({ code: z.string(), name })
+type Values = z.infer<typeof typedCode>
+type Inputs = z.input<typeof typedCode>
 
 export interface CodeNameMasterDataPageProps {
   resource: string
@@ -80,13 +81,20 @@ export interface CodeNameMasterDataPageProps {
   detailPath: (id: string) => string
   activatePath: (id: string) => string
   deactivatePath: (id: string) => string
+  /** Where DELETE goes; defaults to the detail path. */
+  deletePath?: (id: string) => string
   codeTakenKey: string
+  /** The server generates the code from a number format: no code field when adding. */
+  generatedCode?: boolean
+  /** More buttons beside "Add …", such as a preload or an upload. */
+  headerActions?: ReactNode
   blockedCode?: string
   blockedMessage?: string
   blockedHref?: (record: CodeNameRecord) => string
 }
 
 const filters: DataTableFilterConfig[] = [
+  { type: "search", placeholder: "Search code or name…" },
   {
     type: "select",
     paramKey: "active",
@@ -118,8 +126,9 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
   const [formOpen, setFormOpen] = useState(false)
   const [confirming, setConfirming] = useState<CodeNameRecord | null>(null)
   const [blocked, setBlocked] = useState(false)
+  const [deleting, setDeleting] = useState<CodeNameRecord | null>(null)
   const form = useForm<Inputs, unknown, Values>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(props.generatedCode ? generatedCode : typedCode),
     defaultValues: { code: "", name: "" },
   })
   const serverError = useFormServerError(form, {
@@ -129,10 +138,10 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
 
   const save = useMutation({
     mutationFn: (values: Values) =>
-      saveMasterDataRecord<CodeNameRecord, Values>(
+      saveMasterDataRecord<CodeNameRecord, Partial<Values>>(
         props.collectionPath,
         editing ? props.detailPath(editing.id) : null,
-        values
+        props.generatedCode && !editing ? { name: values.name } : values
       ),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: rootKey })
@@ -210,6 +219,13 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
                       icon: PowerIcon,
                       onSelect: () => setConfirming(row.original),
                     },
+                    {
+                      id: "delete",
+                      label: "Delete",
+                      icon: Trash2Icon,
+                      variant: "destructive",
+                      onSelect: () => setDeleting(row.original),
+                    },
                   ],
                 },
               ]}
@@ -235,9 +251,12 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
           description={props.description}
           action={
             canWrite ? (
-              <Button onClick={() => openForm(null)}>
-                Add {inSentence(props.singular)}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {props.headerActions}
+                <Button onClick={() => openForm(null)}>
+                  Add {inSentence(props.singular)}
+                </Button>
+              </div>
             ) : null
           }
         />
@@ -258,7 +277,11 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
                 {editing ? "Edit" : "Add"} {inSentence(props.singular)}
               </DialogTitle>
               <DialogDescription>
-                Codes cannot be changed after creation.
+                {props.generatedCode
+                  ? editing
+                    ? "The code was generated when it was added, and can't change."
+                    : "The code is generated when you save."
+                  : "Codes cannot be changed after creation."}
               </DialogDescription>
             </DialogHeader>
             <form
@@ -266,24 +289,26 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
               onSubmit={form.handleSubmit((values) => save.mutate(values))}
             >
               <FieldGroup>
-                <FormField
-                  control={form.control}
-                  name="code"
-                  label="Code"
-                  required
-                  render={({ field, fieldState }) => (
-                    <Input
-                      {...field}
-                      id={field.name}
-                      readOnly={Boolean(editing)}
-                      aria-readonly={Boolean(editing)}
-                      aria-invalid={fieldState.invalid}
-                      onChange={(event) =>
-                        field.onChange(event.target.value.toUpperCase())
-                      }
-                    />
-                  )}
-                />
+                {props.generatedCode && !editing ? null : (
+                  <FormField
+                    control={form.control}
+                    name="code"
+                    label="Code"
+                    required={!props.generatedCode}
+                    render={({ field, fieldState }) => (
+                      <Input
+                        {...field}
+                        id={field.name}
+                        readOnly={Boolean(editing)}
+                        aria-readonly={Boolean(editing)}
+                        aria-invalid={fieldState.invalid}
+                        onChange={(event) =>
+                          field.onChange(event.target.value.toUpperCase())
+                        }
+                      />
+                    )}
+                  />
+                )}
                 <FormField
                   control={form.control}
                   name="name"
@@ -314,6 +339,13 @@ export function CodeNameMasterDataPage(props: CodeNameMasterDataPageProps) {
             </form>
           </DialogContent>
         </Dialog>
+        <DeleteRecordDialog
+          record={deleting}
+          singular={inSentence(props.singular)}
+          path={props.deletePath ?? props.detailPath}
+          invalidate={rootKey}
+          onClose={() => setDeleting(null)}
+        />
         <AlertDialog
           open={Boolean(confirming)}
           onOpenChange={(open) => {

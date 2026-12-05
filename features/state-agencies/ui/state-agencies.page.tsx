@@ -1,10 +1,12 @@
 "use client"
 
+import { DeleteRecordDialog } from "@/components/shared/delete-record-dialog"
+import { PhoneInput } from "@/components/shared/phone-input"
 import { ActiveBadge } from "@/components/shared/active-badge"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
-import { PencilIcon, PowerIcon } from "lucide-react"
+import { PencilIcon, PowerIcon, Trash2Icon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import {
@@ -51,6 +53,10 @@ import {
 
 const filters: DataTableFilterConfig[] = [
   {
+    type: "search",
+    placeholder: "Search code or name…",
+  },
+  {
     type: "select",
     paramKey: "active",
     label: "Status",
@@ -70,11 +76,13 @@ export function StateAgenciesPage() {
   )
   const [editing, setEditing] = useState<StateAgency | null>(null)
   const [open, setOpen] = useState(false)
+  const [deleting, setDeleting] = useState<StateAgency | null>(null)
   const form = useForm<StateAgencyInput, unknown, StateAgencyValues>({
     resolver: zodResolver(stateAgencySchema),
     defaultValues: {
       code: "",
       name: "",
+      initials: "",
       accountingOfficer: "",
       address: "",
       phone: "",
@@ -83,6 +91,7 @@ export function StateAgenciesPage() {
   })
   const serverError = useFormServerError(form, {
     "master-data.state-agency.code-taken": "code",
+    "master-data.state-agency.initials-invalid": "initials",
   })
   const save = useMutation({
     mutationFn: (values: StateAgencyValues) =>
@@ -119,6 +128,7 @@ export function StateAgenciesPage() {
       form.reset({
         code: agency?.code ?? "",
         name: agency?.name ?? "",
+        initials: agency?.initials ?? "",
         accountingOfficer: agency?.accountingOfficer ?? "",
         address: agency?.address ?? "",
         phone: agency?.phone ?? "",
@@ -132,6 +142,11 @@ export function StateAgenciesPage() {
     () => [
       { accessorKey: "code", header: "Code" },
       { accessorKey: "name", header: "Name" },
+      {
+        accessorKey: "initials",
+        header: "Initials",
+        cell: ({ row }) => row.original.initials || "—",
+      },
       {
         accessorKey: "accountingOfficer",
         header: "Accounting officer",
@@ -165,6 +180,13 @@ export function StateAgenciesPage() {
                       label: row.original.active ? "Deactivate" : "Activate",
                       icon: PowerIcon,
                       onSelect: () => toggle.mutate(row.original),
+                    },
+                    {
+                      id: "delete",
+                      label: "Delete",
+                      icon: Trash2Icon,
+                      variant: "destructive",
+                      onSelect: () => setDeleting(row.original),
                     },
                   ],
                 },
@@ -218,23 +240,43 @@ export function StateAgenciesPage() {
               onSubmit={form.handleSubmit((values) => save.mutate(values))}
             >
               <FieldGroup>
-                <FormField
-                  control={form.control}
-                  name="code"
-                  label="Code"
-                  required
-                  render={({ field, fieldState }) => (
-                    <Input
-                      {...field}
-                      id={field.name}
-                      readOnly={Boolean(editing)}
-                      aria-invalid={fieldState.invalid}
-                      onChange={(event) =>
-                        field.onChange(event.target.value.toUpperCase())
-                      }
-                    />
-                  )}
-                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="code"
+                    label="Code"
+                    required
+                    render={({ field, fieldState }) => (
+                      <Input
+                        {...field}
+                        id={field.name}
+                        readOnly={Boolean(editing)}
+                        aria-invalid={fieldState.invalid}
+                        onChange={(event) =>
+                          field.onChange(event.target.value.toUpperCase())
+                        }
+                      />
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="initials"
+                    label="Initials"
+                    description="Such as MOF, where the agency is named briefly."
+                    render={({ field, fieldState }) => (
+                      <Input
+                        {...field}
+                        value={field.value ?? ""}
+                        id={field.name}
+                        maxLength={10}
+                        aria-invalid={fieldState.invalid}
+                        onChange={(event) =>
+                          field.onChange(event.target.value.toUpperCase())
+                        }
+                      />
+                    )}
+                  />
+                </div>
                 <FormField
                   control={form.control}
                   name="name"
@@ -274,36 +316,33 @@ export function StateAgenciesPage() {
                     />
                   )}
                 />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    label="Phone"
-                    render={({ field, fieldState }) => (
-                      <Input
-                        {...field}
-                        value={field.value ?? ""}
-                        id={field.name}
-                        type="tel"
-                        aria-invalid={fieldState.invalid}
-                      />
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    label="Email"
-                    render={({ field, fieldState }) => (
-                      <Input
-                        {...field}
-                        value={field.value ?? ""}
-                        id={field.name}
-                        type="email"
-                        aria-invalid={fieldState.invalid}
-                      />
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  label="Phone"
+                  render={({ field, fieldState }) => (
+                    <PhoneInput
+                      {...field}
+                      value={field.value ?? ""}
+                      id={field.name}
+                      aria-invalid={fieldState.invalid}
+                    />
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  label="Email"
+                  render={({ field, fieldState }) => (
+                    <Input
+                      {...field}
+                      value={field.value ?? ""}
+                      id={field.name}
+                      type="email"
+                      aria-invalid={fieldState.invalid}
+                    />
+                  )}
+                />
               </FieldGroup>
               <FormErrorAlert error={serverError.error} />
               <DialogFooter>
@@ -321,6 +360,13 @@ export function StateAgenciesPage() {
             </form>
           </DialogContent>
         </Dialog>
+        <DeleteRecordDialog
+          record={deleting}
+          singular="State Agency"
+          path={apiPaths.masterData.stateAgencyDetail}
+          invalidate={queryKeys.masterData.resourceRoot("state-agencies")}
+          onClose={() => setDeleting(null)}
+        />
       </div>
     </PermissionGate>
   )

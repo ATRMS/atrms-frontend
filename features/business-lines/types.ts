@@ -8,7 +8,7 @@ export interface BusinessLine {
 }
 export type BusinessLineListItem = BusinessLine
 export type BusinessLineWritePayload = {
-  code: string
+  code?: string
   name: string
   sectorId: string
 }

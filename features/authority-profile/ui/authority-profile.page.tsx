@@ -1,5 +1,7 @@
 "use client"
 
+import { brandingImageSrc } from "@/features/authority-profile/lib/branding-image"
+import { PhoneInput } from "@/components/shared/phone-input"
 import Image from "next/image"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -293,11 +295,10 @@ export function AuthorityProfilePage() {
                     name="phone"
                     label="Phone"
                     render={({ field, fieldState }) => (
-                      <Input
+                      <PhoneInput
                         {...field}
                         value={field.value ?? ""}
                         id={field.name}
-                        type="tel"
                         disabled={!canWrite}
                         aria-invalid={fieldState.invalid}
                       />
@@ -355,7 +356,7 @@ export function AuthorityProfilePage() {
                   <div className="flex min-h-24 items-center justify-center rounded-md bg-muted">
                     {image ? (
                       <Image
-                        src={image.url}
+                        src={brandingImageSrc(image.url)}
                         alt={`Current ${asset}`}
                         width={240}
                         height={96}

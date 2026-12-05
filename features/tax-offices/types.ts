@@ -11,7 +11,8 @@ export interface TaxOfficeListItem {
 }
 
 export type TaxOfficeWritePayload = {
-  code: string
+  /** Left out when adding: the server generates it. */
+  code?: string
   name: string
   regionId: string
   address: string

@@ -1,6 +1,7 @@
 /** Labels for the route segments, in sentence case. */
 const LABELS: Record<string, string> = {
   approvals: "Approvals",
+  accounts: "Tax Accounts",
   "audit-logs": "Audit trail",
   "authority-profile": "Authority profile",
   "bank-accounts": "Bank accounts",

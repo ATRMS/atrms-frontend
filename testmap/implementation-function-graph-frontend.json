@@ -1746,6 +1746,54 @@
       }
     },
     {
+      "id": "tax.accounts-list",
+      "parent": "tax",
+      "title": "Tax Accounts: totals for the whole filter",
+      "steps": [
+        "Sign in as a Collection Officer and open Tax → Tax Accounts.",
+        "Choose Category Individual, then a Tax office, then an As of date.",
+        "With more than 20 accounts, go to page 2.",
+        "Press a taxpayer's name."
+      ],
+      "expect": "Above the table: Accounts, Debits, Credits and the Balance in words, for every account the filters match, not only the page; page 2 shows the same totals. The table has Taxpayer, Tax ID, Category, Tax office, Debits, Credits and Balance (\"₦650,000.00 owed\", \"₦20,000.00 in credit\", \"₦0.00\"). The filters and page stay after a reload. A name opens the taxpayer's page on the Tax Account tab.",
+      "open": "/tax/accounts",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/tax-accounts.page.tsx",
+        "features/tax-accounts/api/tax-accounts-api.ts"
+      ],
+      "added": {
+        "pr": 31,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.accounts-list-access",
+      "parent": "tax",
+      "title": "Who sees Tax Accounts, and which accounts",
+      "steps": [
+        "Sign in as an officer of one tax office and open Tax → Tax Accounts.",
+        "Sign in as a Registration Officer and open /tax/accounts."
+      ],
+      "expect": "The officer sees only their own office's accounts, and Tax Office lists \"All my offices\". The Registration Officer has no Tax group in the sidebar, and the address shows \"Access restricted\" for Tax Accounts.",
+      "open": "/tax/accounts",
+      "tests": [
+        "__tests__/tax-account.test.tsx"
+      ],
+      "watch": [
+        "components/app-sidebar.tsx",
+        "lib/breadcrumbs.ts",
+        "features/tax-accounts/ui/tax-accounts.page.tsx"
+      ],
+      "added": {
+        "pr": 31,
+        "on": "2026-12-06"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

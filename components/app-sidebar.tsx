@@ -72,6 +72,11 @@ const data = {
           url: "/tax/calculator",
           permission: PermissionCodes.taxCalculate,
         },
+        {
+          title: "Tax Accounts",
+          url: "/tax/accounts",
+          permission: PermissionCodes.taxAccountRead,
+        },
       ],
     },
     {

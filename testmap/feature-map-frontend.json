@@ -167,7 +167,12 @@
       "id": "tax.accounts-list",
       "parent": "tax",
       "title": "F908: the Tax Accounts list",
-      "status": "next"
+      "status": "done",
+      "checks": [
+        "tax.accounts-list",
+        "tax.accounts-list-access"
+      ],
+      "note": "PR #31: /tax/accounts with its filters in the address, the totals for the filter, and Tax Accounts in the sidebar."
     },
     {
       "id": "tax.opening-balances",

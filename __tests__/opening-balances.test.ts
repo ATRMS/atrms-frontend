@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
 
 vi.mock("server-only", () => ({}))
+vi.mock("@/features/authentication/actions/session.actions", () => ({
+  getAccessToken: vi.fn(),
+  refreshAuthCookies: vi.fn(),
+  logout: vi.fn(),
+  getSession: vi.fn(),
+}))
 
 import {
   openingBalanceActions,
@@ -12,6 +18,8 @@ import {
   toOpeningBalanceRequest,
 } from "@/features/tax-accounts/schemas"
 import type { OpeningBalance } from "@/features/tax-accounts/types"
+import { evidenceErrorText } from "@/features/tax-accounts/ui/opening-balance-review.page"
+import { inboxHref } from "@/features/workflow/ui/approvals.page"
 
 /** The one recorded from the backend tests (guide F910). */
 const submitted: OpeningBalance = {
@@ -116,14 +124,7 @@ describe("the opening balance form", () => {
 })
 
 describe("Approvals and the evidence", () => {
-  it("opens an opening balance from the inbox by its own id", async () => {
-    vi.mock("@/features/authentication/actions/session.actions", () => ({
-      getAccessToken: vi.fn(),
-      refreshAuthCookies: vi.fn(),
-      logout: vi.fn(),
-      getSession: vi.fn(),
-    }))
-    const { inboxHref } = await import("@/features/workflow/ui/approvals.page")
+  it("opens an opening balance from the inbox by its own id", () => {
     expect(
       inboxHref({
         entityType: "OPENING_BALANCE",
@@ -132,9 +133,7 @@ describe("Approvals and the evidence", () => {
       } as Parameters<typeof inboxHref>[0])
     ).toBe("/tax/opening-balances/a8f352a7")
   })
-  it("says the file is still being checked while the scan runs", async () => {
-    const { evidenceErrorText } =
-      await import("@/features/tax-accounts/ui/opening-balance-review.page")
+  it("says the file is still being checked while the scan runs", () => {
     const pending = {
       status: 409,
       error: "Conflict",

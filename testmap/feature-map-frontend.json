@@ -146,7 +146,7 @@
         "tax.calculator-missing-parameter",
         "tax.calculator-access"
       ],
-      "note": "PR #29: permissions, endpoints, query keys, the Tax sidebar group, lib/money.ts, and the five tabs of /tax/calculator."
+      "note": "PR #29: permissions, endpoints, query keys, the Tax sidebar group, lib/money.ts, and the five tabs of /tax/calculator. PR #34: the accommodation income's help text follows the Act (Q12)."
     },
     {
       "id": "tax.account",

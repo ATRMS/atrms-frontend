@@ -1498,7 +1498,8 @@
       "added": {
         "pr": 29,
         "on": "2026-12-06"
-      }
+      },
+      "note": "The employee's annual income for the accommodation cap is gross income from the employment, other benefits in kind included, without the accommodation (BA decision Q12, 6 Dec 2026); its help text says so (PR #34)."
     },
     {
       "id": "tax.calculator-penalty",

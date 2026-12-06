@@ -1,7 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 
 import {
@@ -13,9 +13,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { normaliseError } from "@/lib/api/client"
 import { queryKeys } from "@/lib/query-keys"
 
-/** Reads the taxpayer's summary and replaces itself with the category's detail page. */
+/**
+ * Reads the taxpayer's summary and replaces itself with the category's detail page, passing the
+ * query string on, so `/admin/taxpayers/open/{id}?tab=tax-account` opens the Tax Account tab.
+ */
 export function OpenTaxpayerPage({ id }: { id: string }) {
   const router = useRouter()
+  const search = useSearchParams().toString()
   const { data, error, isError } = useQuery({
     queryKey: queryKeys.taxpayers.summary(id),
     queryFn: () => fetchTaxpayerSummary(id),
@@ -23,8 +27,9 @@ export function OpenTaxpayerPage({ id }: { id: string }) {
   })
 
   useEffect(() => {
-    if (data) router.replace(taxpayerHref(data))
-  }, [data, router])
+    if (data)
+      router.replace(`${taxpayerHref(data)}${search ? `?${search}` : ""}`)
+  }, [data, router, search])
 
   if (isError) {
     const err = normaliseError(error)

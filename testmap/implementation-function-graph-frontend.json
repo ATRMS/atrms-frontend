@@ -1602,6 +1602,150 @@
       }
     },
     {
+      "id": "tax.account-balances",
+      "parent": "tax",
+      "title": "The Tax Account tab: balance in words and by tax type",
+      "steps": [
+        "Sign in as a Collection Officer of the taxpayer's office and open an approved taxpayer with entries.",
+        "Open the Tax Account tab.",
+        "Click a tax type's card, then click it again."
+      ],
+      "expect": "\"Balance on {today}\" in large type in words (\"₦650,000.00 owed\", \"₦20,000.00 in credit\" or \"₦0.00\"), never with a minus sign, with Debits and Credits beside it. One card per tax type with its balance in words. Clicking a card filters the ledger to that tax type and marks the card; clicking again shows every tax type. A new account says \"No entries yet\".",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/tax-account-tab.tsx",
+        "features/taxpayers/ui/taxpayer-detail-tabs.tsx",
+        "lib/money.ts"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-ledger",
+      "parent": "tax",
+      "title": "The ledger: running balance, filters and reversals",
+      "steps": [
+        "On the Tax Account tab, look at the Ledger.",
+        "Find a line that was reversed, and press \"See the reversal\".",
+        "Choose a tax year and a From date; reload the page."
+      ],
+      "expect": "Lines oldest first with Date, Tax type, Year, Description, Reference, Debit, Credit and Balance (\"300.00 owed\"). The reversed line is struck through with a Reversed badge; \"See the reversal\" jumps to the reversal, which says \"Undoes {reference}\". A payment says \"Pays {reference}\". There is no Edit or Delete. The filters stay after a reload (they are in the address), \"Opening balance …\" shows above the table when From is set, and the closing balance is under it.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/ledger.tsx",
+        "features/tax-accounts/lib/ledger-display.ts",
+        "features/tax-accounts/ui/tax-account-tab.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-arrears",
+      "parent": "tax",
+      "title": "Arrears with penalty and interest",
+      "steps": [
+        "On the Tax Account tab, open Arrears.",
+        "Choose an As of date after a liability's due date.",
+        "Press the arrow at the start of an overdue row."
+      ],
+      "expect": "One row per amount still owed: Due, Paid, Balance, a \"{n} days overdue\" badge (or \"Due {date}\" when not yet due), Penalty, Interest and Total. The arrow opens the interest periods (From, To, Days, Yearly rate, Amount). Totals under the table: Balance, Of which overdue, Penalty, Interest, Total; then \"Penalty and interest are worked out to {day}; they are not yet charged to the account.\" and Parameters used.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/arrears.tsx",
+        "features/tax-calculator/ui/result-parts.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-arrears-no-mpr",
+      "parent": "tax",
+      "title": "Arrears when the MPR has no approved value",
+      "steps": [
+        "On the Tax Account tab, open Arrears and choose an As of date with no approved MPR (for example in 2099)."
+      ],
+      "expect": "A warning \"Penalty and interest are not shown\" with a link \"Open MPR in Statutory parameters\". The balances still show; Penalty and Interest show \"—\", not 0.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/arrears.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-statement",
+      "parent": "tax",
+      "title": "Download a statement, and the list of versions",
+      "steps": [
+        "On the Tax Account tab, press Download statement.",
+        "Keep From 1 January and To today, All tax types; press Make statement.",
+        "Open Statements and press Download on version 1.",
+        "Make another statement with From after To."
+      ],
+      "expect": "A PDF named like \"Ada-Obi_{Tax ID}_StatementOfAccount_2026.pdf\" is saved, and the toast says \"Statement version 1 made. Verification code ….\" Statements lists it with its period, tax type, closing balance in words, language, date and code; the next is version 2. From after To shows the server's reason under From and makes nothing.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/statements.tsx",
+        "features/tax-accounts/api/tax-accounts-api.ts"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-link-and-access",
+      "parent": "tax",
+      "title": "A link to the tab, and who sees it",
+      "steps": [
+        "Open /admin/taxpayers/open/{taxpayer id}?tab=tax-account.",
+        "Switch tabs and watch the address.",
+        "Sign in as a Registration Officer and open the same taxpayer."
+      ],
+      "expect": "The link opens the category's detail page on the Tax Account tab. The address follows the open tab (?tab=history, and so on). The Registration Officer has no Tax Account tab, and ?tab=tax-account opens Particulars instead.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/taxpayers/ui/taxpayer-detail-tabs.tsx",
+        "features/taxpayers/ui/open-taxpayer.page.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

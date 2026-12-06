@@ -152,7 +152,16 @@
       "id": "tax.account",
       "parent": "tax",
       "title": "F905 to F907: the Tax Account tab (balances, ledger, arrears, statements)",
-      "status": "next"
+      "status": "done",
+      "checks": [
+        "tax.account-balances",
+        "tax.account-ledger",
+        "tax.account-arrears",
+        "tax.account-arrears-no-mpr",
+        "tax.account-statement",
+        "tax.account-link-and-access"
+      ],
+      "note": "PR #30: the Tax Account tab on an approved taxpayer, with the balance and the ledger, the arrears, and statements. The detail page keeps its tab in the address (?tab=). The Opening balances sub-tab and its button come with F909."
     },
     {
       "id": "tax.accounts-list",

@@ -106,7 +106,9 @@ export function ParameterDetailPage({ code }: { code: string }) {
           : String(item.value)
       : parameter.data?.valueType === "BANDS"
         ? JSON.stringify([{ upTo: null, rate: "" }])
-        : ""
+        : parameter.data?.valueType === "YES_NO"
+          ? "false"
+          : ""
     serverError.clear()
     form.reset({
       value: raw,
@@ -126,6 +128,8 @@ export function ParameterDetailPage({ code }: { code: string }) {
         value = Number(values.value)
       if (parameter.data.valueType === "BANDS")
         value = JSON.parse(values.value) as ParameterValue
+      // The backend refuses "true" as a string: a Yes/No value is a JSON boolean.
+      if (parameter.data.valueType === "YES_NO") value = values.value === "true"
       return saveParameterVersion(
         code,
         selected?.status === "RETURNED" ? selected.version : null,

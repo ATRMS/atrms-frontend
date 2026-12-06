@@ -179,7 +179,11 @@
       "id": "tax.yes-no-parameter",
       "parent": "tax",
       "title": "F911: the Yes/No statutory parameter",
-      "status": "next"
+      "status": "done",
+      "checks": [
+        "tax.yes-no-parameter"
+      ],
+      "note": "PR #32: the YES_NO value type, a switch in the proposal form that sends a JSON boolean, and Yes or No wherever a value shows."
     },
     {
       "id": "masterdata",

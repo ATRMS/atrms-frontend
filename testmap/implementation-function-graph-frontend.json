@@ -1746,6 +1746,33 @@
       }
     },
     {
+      "id": "tax.yes-no-parameter",
+      "parent": "tax",
+      "title": "A Yes/No statutory parameter: OPENING_BALANCE_CHARGES",
+      "steps": [
+        "Sign in as a State System Administrator and open Revenue and law → Statutory parameters.",
+        "Find OPENING_BALANCE_CHARGES and open it.",
+        "Propose a new value: turn the switch on, choose an effective date and type a source reference; save.",
+        "As a second administrator, approve it."
+      ],
+      "expect": "The list shows its type as \"Yes or no\" and its value as No, in force from 1 Jan 2026. The proposal form shows a switch labelled No, then Yes when turned on; the request sends \"value\": true, not \"true\". Once approved, the new version shows Yes. The calculator's Parameters used shows Yes or No too.",
+      "open": "/admin/parameters/OPENING_BALANCE_CHARGES",
+      "tests": [
+        "__tests__/parameter-display.test.ts"
+      ],
+      "watch": [
+        "features/parameters/ui/value-editor.tsx",
+        "features/parameters/ui/parameter-detail.page.tsx",
+        "features/parameters/ui/parameters.page.tsx",
+        "features/parameters/schemas.ts",
+        "features/parameters/types.ts"
+      ],
+      "added": {
+        "pr": 32,
+        "on": "2026-12-06"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

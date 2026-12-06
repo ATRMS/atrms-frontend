@@ -67,6 +67,11 @@ function valueRule(valueType: ValueType) {
         /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,
         "Use MM-DD, for example 03-31"
       )
+    case "YES_NO":
+      return value.refine(
+        (v) => v === "true" || v === "false",
+        "Choose Yes or No"
+      )
     case "BANDS":
       return value.superRefine((v, ctx) => {
         const problem = bandsProblem(v)

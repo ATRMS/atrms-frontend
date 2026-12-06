@@ -157,7 +157,7 @@ export function BenefitTab() {
                       name="annualIncome"
                       label="The employee's annual income"
                       required
-                      description="From the employment, without the accommodation."
+                      description="Gross income from the employment, other benefits in kind included, without the accommodation (the Nigeria Tax Act 2025)."
                     />
                     <MoneyField
                       control={form.control}

@@ -130,7 +130,7 @@
     {
       "id": "tax",
       "title": "Tax calculator and Tax Accounts",
-      "note": "Backend Epic 09; guide docs/frontend/epic-09-frontend-tax.md (F900 to F911) in atrms-backend. Mockups: the \"Tax (Epic 09)\" page of the Atlas RMS mockups canvas."
+      "note": "Backend Epic 09; guide docs/frontend/epic-09-frontend-tax.md (F900 to F911) in atrms-backend. Mockups: the \"Tax (Epic 09)\" page of the Atlas RMS mockups canvas. Complete with PR #33."
     },
     {
       "id": "tax.calculator",
@@ -178,7 +178,14 @@
       "id": "tax.opening-balances",
       "parent": "tax",
       "title": "F909 and F910: opening balances, entered and approved",
-      "status": "next"
+      "status": "done",
+      "checks": [
+        "tax.opening-balance-enter",
+        "tax.opening-balance-draft-and-duplicate",
+        "tax.opening-balance-approve",
+        "tax.opening-balance-return"
+      ],
+      "note": "PR #33: the Opening balances sub-tab with Add opening balance and the evidence upload, the maker's side sheet, and /tax/opening-balances/{id} from Approvals with Approve, Return and Reject."
     },
     {
       "id": "tax.yes-no-parameter",

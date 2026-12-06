@@ -39,7 +39,14 @@ const LABELS: Record<string, string> = {
 }
 
 /** Segments that are only part of an address, with no page of their own to go back to. */
-const HIDDEN = new Set(["admin", "open", "tax-id", "tax"])
+const HIDDEN = new Set([
+  "admin",
+  "open",
+  "tax-id",
+  "tax",
+  // /tax/opening-balances/{id} is reached from Approvals; there is no list page to go back to.
+  "opening-balances",
+])
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

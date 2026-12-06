@@ -1821,6 +1821,113 @@
       }
     },
     {
+      "id": "tax.opening-balance-enter",
+      "parent": "tax",
+      "title": "Enter an opening balance with its evidence, and submit it",
+      "steps": [
+        "Sign in as a Debt Officer and open an approved taxpayer's Tax Account tab.",
+        "Press Add opening balance.",
+        "Choose Personal Income Tax, Tax year 2023, Amount 250,000, Effective date 31 Mar 2025, Old system reference LEG/2023.",
+        "Press Submit for approval without a file.",
+        "Press Attach the statement, choose a PDF, then press Submit for approval.",
+        "Open the Opening balances sub-tab and the new row."
+      ],
+      "expect": "Without a file, \"Attach the old system's statement or ledger extract as evidence before submitting\" shows under Evidence and nothing is sent. With the file it shows its name and \"Being checked for viruses\", and submitting gives \"Opening balance submitted. Another officer approves it from Approvals.\" The row shows Waiting for approval; its side sheet says it waits for another officer, with the approval history.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-dialog.tsx",
+        "features/tax-accounts/ui/opening-balances.tsx",
+        "features/tax-accounts/schemas.ts",
+        "features/tax-accounts/api/tax-accounts-api.ts",
+        "features/tax-accounts/ui/tax-account-tab.tsx"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.opening-balance-draft-and-duplicate",
+      "parent": "tax",
+      "title": "A draft, a second one for the same year, and who may change it",
+      "steps": [
+        "Add an opening balance and press Save draft.",
+        "Add another for the same tax type and year.",
+        "Open the draft's side sheet as its maker, then as another officer.",
+        "As an Assessment Officer, open the Tax Account tab."
+      ],
+      "expect": "The draft shows as Draft. The second one is refused at the top of the form: \"This account already has an opening balance for that tax type and year (…)\". The maker sees Edit, Submit for approval and Cancel it; another officer sees no buttons. The Assessment Officer sees the Opening balances list but no Add opening balance button.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-dialog.tsx",
+        "features/tax-accounts/ui/opening-balances.tsx",
+        "features/tax-accounts/schemas.ts",
+        "features/tax-accounts/api/tax-accounts-api.ts",
+        "features/tax-accounts/ui/tax-account-tab.tsx",
+        "features/tax-accounts/lib/opening-balance-display.ts"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.opening-balance-approve",
+      "parent": "tax",
+      "title": "Approve an opening balance from Approvals",
+      "steps": [
+        "Sign in as an Approving Officer of the taxpayer's office and open Approvals.",
+        "Press Open on \"Opening balance PIT 2023 LEG/2023\".",
+        "Press Download under Evidence.",
+        "Press Approve, then See it on the Tax Account."
+      ],
+      "expect": "The page shows the taxpayer and Tax ID, tax type, year, ₦250,000.00, the effective date, the old reference and the history, with what approving will post. Download opens the file (or says \"The file is still being checked; try again in a minute.\" during the scan). Approve gives \"Opening balance approved and posted to the ledger.\"; the inbox no longer has the row, and the ledger has \"Opening balance brought forward\" dated 31 Mar 2025, which the arrears list.",
+      "open": "/approvals",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-review.page.tsx",
+        "features/workflow/ui/approvals.page.tsx",
+        "features/tax-accounts/lib/opening-balance-display.ts"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.opening-balance-return",
+      "parent": "tax",
+      "title": "Return or reject one; the maker can't approve their own",
+      "steps": [
+        "As the approver, press Return… and then Return with no remarks; type remarks and press Return.",
+        "As the officer who entered it, open it from the Opening balances sub-tab; press Edit, then Submit again.",
+        "As that officer, open /tax/opening-balances/{id}."
+      ],
+      "expect": "Return needs remarks (\"Remarks are required.\"). After return the maker's side sheet shows Returned with the remarks in the history, and Edit / Submit again. On the review page the maker sees \"You entered this opening balance. Another officer has to approve it.\" and no buttons.",
+      "open": "/approvals",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-review.page.tsx",
+        "features/workflow/ui/approvals.page.tsx",
+        "features/tax-accounts/lib/opening-balance-display.ts",
+        "features/workflow/ui/remarks-dialog.tsx"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

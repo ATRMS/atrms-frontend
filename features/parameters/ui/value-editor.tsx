@@ -1,6 +1,8 @@
 "use client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import type { Band, ValueType } from "@/features/parameters/types"
 
 export function ValueEditor({
@@ -14,6 +16,21 @@ export function ValueEditor({
   onChange: (value: string) => void
   invalid?: boolean
 }) {
+  if (valueType === "YES_NO") {
+    // Kept as "true" or "false" here; the detail page sends a JSON boolean.
+    const on = value === "true"
+    return (
+      <div className="flex items-center gap-3">
+        <Switch
+          id="parameter-yes-no"
+          checked={on}
+          onCheckedChange={(checked) => onChange(checked ? "true" : "false")}
+          aria-invalid={invalid}
+        />
+        <Label htmlFor="parameter-yes-no">{on ? "Yes" : "No"}</Label>
+      </div>
+    )
+  }
   if (valueType !== "BANDS")
     return (
       <Input

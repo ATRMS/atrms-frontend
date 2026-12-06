@@ -29,6 +29,7 @@ export function formatParameterValue(
   type: Parameter["valueType"]
 ): string {
   if (value === undefined || value === null) return "Not set"
+  if (typeof value === "boolean") return value ? "Yes" : "No"
   if (Array.isArray(value))
     return `${value.length} band${value.length === 1 ? "" : "s"}`
   switch (type) {
@@ -47,6 +48,8 @@ export function formatParameterValue(
       })
       return `${d} ${month}`
     }
+    case "YES_NO":
+      return String(value) === "true" ? "Yes" : "No"
     default:
       return String(value)
   }
@@ -59,6 +62,7 @@ const TYPE_LABEL: Record<Parameter["valueType"], string> = {
   DAY_OF_MONTH: "Day of month",
   DAY_OF_YEAR: "Date each year",
   BANDS: "Bands",
+  YES_NO: "Yes or no",
 }
 
 const MODULE_LABEL: Record<string, string> = {

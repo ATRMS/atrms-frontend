@@ -20,6 +20,10 @@ export const PermissionCodes = {
   roleUpdate: "role:update",
 
   systemRead: "system:read",
+  taxCalculate: "tax:calculate",
+  taxAccountApprove: "tax-account:approve",
+  taxAccountOpeningBalance: "tax-account:opening-balance",
+  taxAccountRead: "tax-account:read",
   systemWrite: "system:write",
   taxpayerApproveRegistration: "taxpayer:approve-registration",
   taxpayerChangeIdentity: "taxpayer:change-identity",

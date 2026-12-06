@@ -22,6 +22,8 @@ type SharedFormFieldProps<
 > = Omit<ControllerProps<TFieldValues, TName, TTransformedValues>, "render"> & {
   description?: ReactNode
   label: string
+  /** For a label that only screen readers need, such as "sr-only" on a row of a list. */
+  labelClassName?: string
   /** Shown after the label, e.g. a lock icon. */
   labelAddon?: ReactNode
   required?: boolean
@@ -35,6 +37,7 @@ export function FormField<
 >({
   description,
   label,
+  labelClassName,
   labelAddon,
   required = false,
   render,
@@ -48,7 +51,10 @@ export function FormField<
 
         return (
           <Field data-invalid={Boolean(error)}>
-            <FieldLabel htmlFor={renderProps.field.name}>
+            <FieldLabel
+              htmlFor={renderProps.field.name}
+              className={labelClassName}
+            >
               {label}
               {required ? <span aria-hidden="true">*</span> : null}
               {labelAddon}

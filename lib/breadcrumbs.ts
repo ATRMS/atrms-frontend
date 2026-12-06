@@ -5,6 +5,7 @@ const LABELS: Record<string, string> = {
   "authority-profile": "Authority profile",
   "bank-accounts": "Bank accounts",
   "business-lines": "Business lines",
+  calculator: "Tax calculator",
   "change-password": "Change password",
   corporates: "Corporate taxpayers",
   currencies: "Currencies",
@@ -37,7 +38,7 @@ const LABELS: Record<string, string> = {
 }
 
 /** Segments that are only part of an address, with no page of their own to go back to. */
-const HIDDEN = new Set(["admin", "open", "tax-id"])
+const HIDDEN = new Set(["admin", "open", "tax-id", "tax"])
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

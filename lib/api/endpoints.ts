@@ -9,6 +9,14 @@ export type RegistrationAction =
 /** `POST /taxpayers/{id}/{action}` (TASK-F810). */
 export type StatusAction = "mark-dormant" | "reactivate" | "deregister"
 
+/** `POST /tax-accounts/{id}/opening-balances/{obId}/{action}` (TASK-F909, F910). */
+export type OpeningBalanceAction =
+  | "submit"
+  | "approve"
+  | "return"
+  | "reject"
+  | "cancel"
+
 /**
  * Upstream REST paths relative to the API base URL (see `lib/config/env`).
  * Add route segments here—avoid scattering URL fragments across callers.
@@ -104,6 +112,40 @@ export const apiPaths = {
     /** Takes the employer's Tax ID, not its id. */
     employees: (taxId: string) =>
       `/taxpayers/${encodeURIComponent(taxId)}/employees` as const,
+  },
+  tax: {
+    individual: "/tax/calculations/individual",
+    paye: "/tax/calculations/paye",
+    benefitInKind: "/tax/calculations/benefit-in-kind",
+    penalty: "/tax/calculations/penalty",
+    dueDates: "/tax/due-dates",
+  },
+  taxAccounts: {
+    list: "/tax-accounts",
+    ledger: (id: string) =>
+      `/tax-accounts/${encodeURIComponent(id)}/ledger` as const,
+    arrears: (id: string) =>
+      `/tax-accounts/${encodeURIComponent(id)}/arrears` as const,
+    statements: (id: string) =>
+      `/tax-accounts/${encodeURIComponent(id)}/statements` as const,
+    openingBalances: (accountId: string) =>
+      `/tax-accounts/${encodeURIComponent(accountId)}/opening-balances` as const,
+    openingBalance: (accountId: string, id: string) =>
+      `/tax-accounts/${encodeURIComponent(accountId)}/opening-balances/${encodeURIComponent(id)}` as const,
+    openingBalanceAction: (
+      accountId: string,
+      id: string,
+      action: OpeningBalanceAction
+    ) =>
+      `/tax-accounts/${encodeURIComponent(accountId)}/opening-balances/${encodeURIComponent(id)}/${action}` as const,
+    /** By the opening balance's own id, as the Approvals inbox names it (TASK-F910). */
+    openingBalanceById: (id: string) =>
+      `/tax-accounts/opening-balances/${encodeURIComponent(id)}` as const,
+  },
+  documents: {
+    download: (id: string) => `/documents/${encodeURIComponent(id)}` as const,
+    details: (id: string) =>
+      `/documents/${encodeURIComponent(id)}/details` as const,
   },
   masterData: {
     lookups: "/master-data/lookups",

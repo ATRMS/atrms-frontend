@@ -7,8 +7,28 @@ import type {
   LedgerFilters,
   StatementDocument,
   StatementRequest,
+  TaxAccountList,
+  TaxAccountListParams,
 } from "@/features/tax-accounts/types"
 import type { ApiResponse, Meta, PaginatedListResponse } from "@/types/api"
+
+/** Every Tax Account in the user's offices, with the totals of all that match (TASK-F908). */
+export async function fetchTaxAccounts(
+  params: TaxAccountListParams
+): Promise<{ list: TaxAccountList; meta: Meta }> {
+  const body = (
+    await apiClient.get<ApiResponse<TaxAccountList>>(
+      apiPaths.taxAccounts.list,
+      {
+        params,
+      }
+    )
+  ).data
+  return {
+    list: unwrapApiPayload(body),
+    meta: body.meta ?? { page: params.page, size: params.size, total: 0 },
+  }
+}
 
 export async function fetchLedger(
   accountId: string,

@@ -274,3 +274,36 @@ describe("statements and the detail tabs", () => {
     expect(detailTabFrom("ledger")).toBe("particulars")
   })
 })
+
+describe("the Tax Accounts list", () => {
+  it("reads its filters and page from the address", async () => {
+    const { listParamsFrom } =
+      await import("@/features/tax-accounts/ui/tax-accounts.page")
+    expect(
+      listParamsFrom(
+        new URLSearchParams(
+          "category=CORPORATE&taxOffice=o1&asOf=2026-12-06&page=2"
+        )
+      )
+    ).toEqual({
+      page: 2,
+      size: 20,
+      category: "CORPORATE",
+      taxOfficeId: "o1",
+      asOf: "2026-12-06",
+    })
+    expect(
+      listParamsFrom(new URLSearchParams("category=NONSENSE&page=-1"))
+    ).toMatchObject({
+      page: 0,
+      category: undefined,
+    })
+  })
+  it("opens a row on the taxpayer's Tax Account tab", async () => {
+    const { accountHref } =
+      await import("@/features/tax-accounts/ui/tax-accounts.page")
+    expect(accountHref({ taxpayerId: "f846150f" })).toBe(
+      "/admin/taxpayers/open/f846150f?tab=tax-account"
+    )
+  })
+})

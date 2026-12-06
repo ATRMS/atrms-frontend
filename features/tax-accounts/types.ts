@@ -178,3 +178,60 @@ export interface TaxAccountListParams {
   taxOfficeId?: string
   asOf?: string
 }
+
+export type OpeningBalanceStatus =
+  | "DRAFT"
+  | "SUBMITTED"
+  | "RETURNED"
+  | "APPROVED"
+  | "REJECTED"
+  | "CANCELLED"
+
+/** Arrears from the old system, entered by one officer and approved by another (TASK-F909). */
+export interface OpeningBalance {
+  id: string
+  taxAccountId: string
+  taxTypeId: string
+  taxTypeCode: string
+  taxYear: number
+  amount: Money
+  effectiveDate: string
+  legacyReference: string
+  evidenceAttachmentId: string | null
+  status: OpeningBalanceStatus
+  instanceId: string | null
+  ledgerEntryId: string | null
+  createdBy: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface OpeningBalanceRequest {
+  taxTypeId: string
+  taxYear: number
+  amount: string
+  effectiveDate: string
+  legacyReference: string
+  evidenceAttachmentId?: string
+}
+
+/** A file attached to a record (`POST /attachments`); the scan runs after the upload. */
+export interface Attachment {
+  id: string
+  ownerType: string
+  ownerId: string
+  documentType: string
+  fileName: string
+  contentType: string
+  sizeBytes: number
+  scanStatus: "PENDING" | "CLEAN" | "INFECTED" | string
+  uploadedBy: string
+  uploadedAt: string
+}
+
+/** `GET /attachments/{id}`: a short-lived link to the file. */
+export interface AttachmentDownload {
+  attachment: Attachment
+  downloadUrl: string
+  expiresAt: string
+}

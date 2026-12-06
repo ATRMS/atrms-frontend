@@ -142,6 +142,8 @@ export const apiPaths = {
     openingBalanceById: (id: string) =>
       `/tax-accounts/opening-balances/${encodeURIComponent(id)}` as const,
   },
+  attachments: "/attachments",
+  attachment: (id: string) => `/attachments/${encodeURIComponent(id)}` as const,
   documents: {
     download: (id: string) => `/documents/${encodeURIComponent(id)}` as const,
     details: (id: string) =>

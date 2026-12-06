@@ -1,7 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { DownloadIcon } from "lucide-react"
+import { DownloadIcon, PlusIcon } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 
@@ -12,7 +12,14 @@ import { formatDay } from "@/lib/format-day"
 import { formatBalance, formatNaira } from "@/lib/money"
 import { queryKeys } from "@/lib/query-keys"
 import { cn } from "@/lib/utils"
-import { fetchTaxAccount } from "@/features/taxpayers/api/taxpayers-api"
+import { PermissionCodes } from "@/features/authentication/lib/permission-codes"
+import { useAuthStore } from "@/features/authentication/store/auth-store"
+import {
+  fetchTaxAccount,
+  fetchTaxpayerSummary,
+} from "@/features/taxpayers/api/taxpayers-api"
+import { OpeningBalanceDialog } from "@/features/tax-accounts/ui/opening-balance-dialog"
+import { OpeningBalances } from "@/features/tax-accounts/ui/opening-balances"
 import { Arrears } from "@/features/tax-accounts/ui/arrears"
 import { Ledger } from "@/features/tax-accounts/ui/ledger"
 import {
@@ -21,6 +28,7 @@ import {
 } from "@/features/tax-accounts/ui/statements"
 import type {
   LedgerFilters,
+  OpeningBalance,
   TaxAccountBalances,
 } from "@/features/tax-accounts/types"
 
@@ -59,11 +67,14 @@ function BalancePanel({
   selectedTaxType,
   onPickTaxType,
   onStatement,
+  onAddOpeningBalance,
 }: {
   balances: TaxAccountBalances
   selectedTaxType: string | undefined
   onPickTaxType: (id: string | undefined) => void
   onStatement: () => void
+  /** Shown only to users with tax-account:opening-balance. */
+  onAddOpeningBalance?: () => void
 }) {
   const standingWord =
     balances.standing === "OWING"
@@ -108,10 +119,18 @@ function BalancePanel({
             </div>
           </dl>
         </div>
-        <Button variant="outline" onClick={onStatement}>
-          <DownloadIcon data-icon="inline-start" />
-          Download statement
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={onStatement}>
+            <DownloadIcon data-icon="inline-start" />
+            Download statement
+          </Button>
+          {onAddOpeningBalance ? (
+            <Button onClick={onAddOpeningBalance}>
+              <PlusIcon data-icon="inline-start" />
+              Add opening balance
+            </Button>
+          ) : null}
+        </div>
       </div>
       {balances.byTaxType.length ? (
         <div
@@ -166,6 +185,20 @@ export function TaxAccountTab({ taxpayerId }: { taxpayerId: string }) {
   const [filters, setFilters] = useLedgerFilters()
   const [view, setView] = useState("ledger")
   const [statementOpen, setStatementOpen] = useState(false)
+  // null closes the dialog; "new" adds one; a record changes it.
+  const [openingBalance, setOpeningBalance] = useState<
+    OpeningBalance | "new" | null
+  >(null)
+  const canEnter = useAuthStore((s) =>
+    s.hasPermission(PermissionCodes.taxAccountOpeningBalance)
+  )
+  const summary = useQuery({
+    queryKey: queryKeys.taxpayers.summary(taxpayerId),
+    queryFn: () => fetchTaxpayerSummary(taxpayerId),
+  })
+  const taxpayerLabel = summary.data
+    ? `${summary.data.displayName}${summary.data.taxId ? ` (${summary.data.taxId})` : ""}`
+    : "this taxpayer"
 
   if (!account.data?.balances) return <Skeleton className="h-48 w-full" />
   const { id: accountId, balances } = account.data
@@ -179,11 +212,15 @@ export function TaxAccountTab({ taxpayerId }: { taxpayerId: string }) {
           setView("ledger")
         }}
         onStatement={() => setStatementOpen(true)}
+        onAddOpeningBalance={
+          canEnter ? () => setOpeningBalance("new") : undefined
+        }
       />
       <Tabs value={view} onValueChange={setView} className="gap-4">
         <TabsList>
           <TabsTrigger value="ledger">Ledger</TabsTrigger>
           <TabsTrigger value="arrears">Arrears</TabsTrigger>
+          <TabsTrigger value="opening-balances">Opening balances</TabsTrigger>
           <TabsTrigger value="statements">Statements</TabsTrigger>
         </TabsList>
         <TabsContent value="ledger">
@@ -197,10 +234,25 @@ export function TaxAccountTab({ taxpayerId }: { taxpayerId: string }) {
         <TabsContent value="arrears">
           <Arrears accountId={accountId} />
         </TabsContent>
+        <TabsContent value="opening-balances">
+          <OpeningBalances accountId={accountId} onEdit={setOpeningBalance} />
+        </TabsContent>
         <TabsContent value="statements">
           <Statements accountId={accountId} taxTypes={balances.byTaxType} />
         </TabsContent>
       </Tabs>
+      {openingBalance !== null ? (
+        <OpeningBalanceDialog
+          key={openingBalance === "new" ? "new" : openingBalance.id}
+          accountId={accountId}
+          taxpayerLabel={taxpayerLabel}
+          existing={openingBalance === "new" ? null : openingBalance}
+          open
+          onOpenChange={(open) => {
+            if (!open) setOpeningBalance(null)
+          }}
+        />
+      ) : null}
       <StatementDialog
         accountId={accountId}
         taxTypes={balances.byTaxType}

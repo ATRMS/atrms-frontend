@@ -1,9 +1,13 @@
 import { apiClient } from "@/lib/api/client"
-import { apiPaths } from "@/lib/api/endpoints"
+import { apiPaths, type OpeningBalanceAction } from "@/lib/api/endpoints"
 import { unwrapApiPayload } from "@/lib/api/envelope"
 import type {
   Arrears,
+  Attachment,
+  AttachmentDownload,
   Ledger,
+  OpeningBalance,
+  OpeningBalanceRequest,
   LedgerFilters,
   StatementDocument,
   StatementRequest,
@@ -111,4 +115,99 @@ export async function downloadDocument(
   link.click()
   link.remove()
   URL.revokeObjectURL(url)
+}
+
+// ---- Opening balances (TASK-F909, F910) ----
+
+export async function fetchOpeningBalances(
+  accountId: string,
+  page: number
+): Promise<PaginatedListResponse<OpeningBalance>> {
+  return (
+    await apiClient.get<PaginatedListResponse<OpeningBalance>>(
+      apiPaths.taxAccounts.openingBalances(accountId),
+      { params: { page, size: 20 } }
+    )
+  ).data
+}
+
+/** By the opening balance's own id, as the Approvals inbox names it. */
+export async function fetchOpeningBalance(id: string): Promise<OpeningBalance> {
+  return unwrapApiPayload(
+    (
+      await apiClient.get<ApiResponse<OpeningBalance>>(
+        apiPaths.taxAccounts.openingBalanceById(id)
+      )
+    ).data
+  )
+}
+
+/** A new one answers HTTP 201 (the envelope says 200); a change is only for its maker. */
+export async function saveOpeningBalance(
+  accountId: string,
+  id: string | null,
+  request: OpeningBalanceRequest
+): Promise<OpeningBalance> {
+  const response = id
+    ? await apiClient.put<ApiResponse<OpeningBalance>>(
+        apiPaths.taxAccounts.openingBalance(accountId, id),
+        request
+      )
+    : await apiClient.post<ApiResponse<OpeningBalance>>(
+        apiPaths.taxAccounts.openingBalances(accountId),
+        request
+      )
+  return unwrapApiPayload(response.data)
+}
+
+export async function actOnOpeningBalance(
+  accountId: string,
+  id: string,
+  action: OpeningBalanceAction,
+  remarks?: string
+): Promise<OpeningBalance> {
+  return unwrapApiPayload(
+    (
+      await apiClient.post<ApiResponse<OpeningBalance>>(
+        apiPaths.taxAccounts.openingBalanceAction(accountId, id, action),
+        remarks ? { remarks } : {}
+      )
+    ).data
+  )
+}
+
+/** The old system's statement, attached to the Tax Account before the opening balance names it. */
+export async function uploadEvidence(
+  accountId: string,
+  file: File
+): Promise<Attachment> {
+  const body = new FormData()
+  body.append("file", file)
+  body.append("ownerType", "TAX_ACCOUNT")
+  body.append("ownerId", accountId)
+  body.append("documentType", "LEGACY_STATEMENT")
+  return unwrapApiPayload(
+    (
+      await apiClient.post<ApiResponse<Attachment>>(
+        apiPaths.attachments,
+        body,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      )
+    ).data
+  )
+}
+
+/** A short-lived link to an attachment; 409 ATTACHMENT_SCAN_PENDING while it is being checked. */
+export async function fetchAttachmentLink(
+  id: string
+): Promise<AttachmentDownload> {
+  return unwrapApiPayload(
+    (
+      await apiClient.get<ApiResponse<AttachmentDownload>>(
+        apiPaths.attachment(id)
+      )
+    ).data
+  )
 }

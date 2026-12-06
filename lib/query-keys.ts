@@ -111,6 +111,36 @@ export const queryKeys = {
       [...queryKeys.taxpayers.all, "employees", taxId] as const,
   },
 
+  /** The calculator's answers are mutations; only the due dates are a query (TASK-F904). */
+  tax: {
+    all: ["tax"] as const,
+    dueDates: (year: number) =>
+      [...queryKeys.tax.all, "due-dates", year] as const,
+  },
+
+  taxAccounts: {
+    all: ["tax-accounts"] as const,
+    list: (params: ApiListParams) =>
+      [...queryKeys.taxAccounts.all, "list", params] as const,
+    /** Prefix for everything about one Tax Account. */
+    account: (id: string) =>
+      [...queryKeys.taxAccounts.all, "account", id] as const,
+    ledger: (id: string, params: ApiListParams) =>
+      [...queryKeys.taxAccounts.account(id), "ledger", params] as const,
+    arrears: (id: string, asOf: string | undefined) =>
+      [
+        ...queryKeys.taxAccounts.account(id),
+        "arrears",
+        asOf ?? "today",
+      ] as const,
+    statements: (id: string) =>
+      [...queryKeys.taxAccounts.account(id), "statements"] as const,
+    openingBalances: (id: string) =>
+      [...queryKeys.taxAccounts.account(id), "opening-balances"] as const,
+    openingBalance: (id: string) =>
+      [...queryKeys.taxAccounts.all, "opening-balance", id] as const,
+  },
+
   system: {
     all: ["system"] as const,
     settings: () => [...queryKeys.system.all, "settings"] as const,

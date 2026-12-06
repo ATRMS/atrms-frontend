@@ -1404,6 +1404,204 @@
       }
     },
     {
+      "id": "tax",
+      "title": "Tax calculator and Tax Accounts",
+      "note": "Backend Epic 09, guide docs/frontend/epic-09-frontend-tax.md in atrms-backend (TASK-09I)."
+    },
+    {
+      "id": "tax.calculator-individual",
+      "parent": "tax",
+      "title": "Individual: the A.2 example, step by step",
+      "steps": [
+        "Sign in as an Assessment Officer and open Tax → Calculator.",
+        "On the Individual tab, keep Tax year 2026 and type Salary 8,400,000.00.",
+        "Add deductions: Pension 672,000, Health insurance 50,000, Life insurance or annuity 100,000.",
+        "Type Annual rent 1,500,000 and tick the box about the landlord's details.",
+        "Add a credit: PAYE 900,000. Press Calculate.",
+        "Untick the rent box and press Calculate again."
+      ],
+      "expect": "Ten numbered steps: Gross income 8,400,000.00, Deductions 822,000.00, Rent relief 300,000.00 (\"20% of ₦1,500,000.00 rent, at most ₦500,000.00\"), Chargeable income 7,278,000.00, six tax bands with the three empty ones in grey, Tax payable 1,100,040.00, Credits 900,000.00, Net tax due 200,040.00 and Amount payable ₦200,040.00. Parameters used lists PIT_BANDS v1 (6 bands), RENT_RELIEF_CAP v1 and RENT_RELIEF_RATE v1, each a link. Unticked, Rent relief is 0.00 with \"No evidence of rent: no relief\".",
+      "open": "/tax/calculator",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/individual-tab.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-paye",
+      "parent": "tax",
+      "title": "PAYE for a month: the A.3 example",
+      "steps": [
+        "Open Tax → Calculator → PAYE (or /tax/calculator?tab=paye).",
+        "Month January 2027, State of residence LA, Monthly gross pay 550,000, Benefits in kind a month 25,000.",
+        "Monthly deductions: Pension 44,000, National Housing Fund 7,500, Life insurance or annuity 10,000.",
+        "Annual rent 1,500,000 with the box ticked, Bonus 200,000, Compensation 60,000,000. Press Calculate."
+      ],
+      "expect": "Monthly PAYE ₦70,430.00, PAYE on the bonus 36,000.00, withholding tax on the compensation 1,000,000.00 (paid 60,000,000.00, exempt 50,000,000.00, taxable 10,000,000.00) and \"Total due to LA for Jan 2027\" ₦1,106,430.00. With no bonus or compensation those rows are hidden.",
+      "open": "/tax/calculator?tab=paye",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/paye-tab.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-bik",
+      "parent": "tax",
+      "title": "Benefit in kind: an employer's asset",
+      "steps": [
+        "Open Tax → Calculator → Benefit in kind.",
+        "Keep \"An asset the employer owns\", type the asset's cost 10,000,000 and the employee's contribution 100,000. Press Calculate.",
+        "Choose Accommodation, then press Calculate with nothing typed."
+      ],
+      "expect": "\"5% of the asset's cost (₦10,000,000.00), less the employee's contribution (₦100,000.00).\" Annual value ₦400,000.00, Monthly value ₦33,333.33 \"For the Nominal Roll\", with BIK_ASSET_RATE v1. Switching to Accommodation clears the asset's fields; calculating empty shows \"Enter the annual rental value\" and \"Enter the employee's annual income\" under those fields.",
+      "open": "/tax/calculator?tab=bik",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/benefit-tab.tsx",
+        "features/tax-calculator/lib/display.ts"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-penalty",
+      "parent": "tax",
+      "title": "Penalty: late payment, late filing, and on time",
+      "steps": [
+        "Open Tax → Calculator → Penalty.",
+        "Keep Late payment of tax: Unpaid tax 1,000,000, Due date 15 Mar 2027, Work out to 14 Apr 2027. Press Calculate.",
+        "Choose Late filing of a return: Due date 31 Mar 2027, Filed on 1 May 2027. Press Calculate.",
+        "Choose Late payment again with Work out to on the due date itself."
+      ],
+      "expect": "Late payment: Penalty 100,000.00 (\"10% of the unpaid tax of ₦1,000,000.00\"), an interest table with one row for each MPR in force, and the total of penalty and interest. Late filing: \"Filed 2 months late\", \"First month ₦100,000.00, then 1 × ₦50,000.00\", Total ₦150,000.00. On the due date: \"Nothing is charged on or before the due date.\"",
+      "open": "/tax/calculator?tab=penalty",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/penalty-tab.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      },
+      "note": "The interest rows depend on the MPR versions approved on the server."
+    },
+    {
+      "id": "tax.calculator-due-dates",
+      "parent": "tax",
+      "title": "The year's due dates",
+      "steps": [
+        "Open Tax → Calculator → Due dates.",
+        "Type the year 2027.",
+        "Choose PAYE and the Nominal Roll under Obligation."
+      ],
+      "expect": "A table of due dates for 2027 in date order: PAYE and the Nominal Roll on the 10th of each following month, withholding tax, and the returns. The filter keeps only PAYE. On the right, Counted from an event: Paying a Notice of Assessment, 30 days from service; Objecting to an assessment, 30 days from service; Complying with a Demand Notice, 30 days from the notice.",
+      "open": "/tax/calculator?tab=due-dates",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/due-dates-tab.tsx",
+        "features/tax-calculator/lib/display.ts"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-missing-parameter",
+      "parent": "tax",
+      "title": "A statutory parameter with no approved value",
+      "steps": [
+        "Open Tax → Calculator → Penalty.",
+        "Late payment of tax, Unpaid tax 1,000, Due date 1 Jan 2099, Work out to 2 Jan 2099. Press Calculate."
+      ],
+      "expect": "Above the result: \"A statutory parameter is missing\" with the server's sentence (\"No approved value of MPR is in force on …\") and a link \"Open Statutory parameters\". Nothing is shown under the fields.",
+      "open": "/tax/calculator?tab=penalty",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-access",
+      "parent": "tax",
+      "title": "Who sees the calculator",
+      "steps": [
+        "Sign in as an Assessment Officer and look at the sidebar.",
+        "Sign in as a Registration Officer and open /tax/calculator."
+      ],
+      "expect": "The Assessment Officer sees Tax → Calculator. The Registration Officer has no Tax group, and the address shows \"Access restricted\" for the tax calculator.",
+      "open": "/tax/calculator",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx"
+      ],
+      "watch": [
+        "components/app-sidebar.tsx",
+        "features/authentication/lib/permission-codes.ts",
+        "lib/breadcrumbs.ts"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

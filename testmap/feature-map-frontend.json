@@ -128,6 +128,51 @@
       ]
     },
     {
+      "id": "tax",
+      "title": "Tax calculator and Tax Accounts",
+      "note": "Backend Epic 09; guide docs/frontend/epic-09-frontend-tax.md (F900 to F911) in atrms-backend. Mockups: the \"Tax (Epic 09)\" page of the Atlas RMS mockups canvas."
+    },
+    {
+      "id": "tax.calculator",
+      "parent": "tax",
+      "title": "F900 to F904: shared pieces and the tax calculator",
+      "status": "done",
+      "checks": [
+        "tax.calculator-individual",
+        "tax.calculator-paye",
+        "tax.calculator-bik",
+        "tax.calculator-penalty",
+        "tax.calculator-due-dates",
+        "tax.calculator-missing-parameter",
+        "tax.calculator-access"
+      ],
+      "note": "PR #29: permissions, endpoints, query keys, the Tax sidebar group, lib/money.ts, and the five tabs of /tax/calculator."
+    },
+    {
+      "id": "tax.account",
+      "parent": "tax",
+      "title": "F905 to F907: the Tax Account tab (balances, ledger, arrears, statements)",
+      "status": "next"
+    },
+    {
+      "id": "tax.accounts-list",
+      "parent": "tax",
+      "title": "F908: the Tax Accounts list",
+      "status": "next"
+    },
+    {
+      "id": "tax.opening-balances",
+      "parent": "tax",
+      "title": "F909 and F910: opening balances, entered and approved",
+      "status": "next"
+    },
+    {
+      "id": "tax.yes-no-parameter",
+      "parent": "tax",
+      "title": "F911: the Yes/No statutory parameter",
+      "status": "next"
+    },
+    {
       "id": "masterdata",
       "title": "Master data",
       "note": "Frontend Epics 02 and 07."
@@ -231,8 +276,9 @@
     {
       "id": "planned.assessment",
       "parent": "planned",
-      "title": "Tax calculator, returns and assessment",
-      "status": "later"
+      "title": "Returns and assessment",
+      "status": "later",
+      "note": "The tax calculator moved to the Tax group (tax.calculator)."
     },
     {
       "id": "planned.etds",

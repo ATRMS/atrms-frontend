@@ -3,6 +3,7 @@
 import * as React from "react"
 import {
   BanknoteIcon,
+  CalculatorIcon,
   CheckCheckIcon,
   ContactIcon,
   FileChartColumnIcon,
@@ -60,6 +61,18 @@ const data = {
       url: "/admin/taxpayers",
       icon: <ContactIcon />,
       permission: PermissionCodes.taxpayerRead,
+    },
+    {
+      title: "Tax",
+      url: "/tax/calculator",
+      icon: <CalculatorIcon />,
+      items: [
+        {
+          title: "Calculator",
+          url: "/tax/calculator",
+          permission: PermissionCodes.taxCalculate,
+        },
+      ],
     },
     {
       title: "Reports",

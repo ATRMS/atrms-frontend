@@ -143,3 +143,38 @@ export interface StatementRequest {
   to: string
   taxTypeId?: string
 }
+
+/** One row of `GET /tax-accounts` (TASK-F908). */
+export interface TaxAccountRow {
+  id: string
+  taxpayerId: string
+  taxId: string
+  category: "INDIVIDUAL" | "CORPORATE" | "STATE_AGENCY"
+  taxpayerName: string
+  taxOfficeId: string | null
+  openedAt: string
+  status: string
+  debits: Money
+  credits: Money
+  balance: Money
+  standing: Standing
+}
+
+/** `GET /tax-accounts`: `data` is an object with the totals of every account the filter matches. */
+export interface TaxAccountList {
+  asOf: string
+  count: number
+  debits: Money
+  credits: Money
+  balance: Money
+  standing: Standing
+  accounts: TaxAccountRow[]
+}
+
+export interface TaxAccountListParams {
+  page: number
+  size: number
+  category?: TaxAccountRow["category"]
+  taxOfficeId?: string
+  asOf?: string
+}

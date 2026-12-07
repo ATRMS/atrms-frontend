@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { CheckIcon, InfoIcon, SendIcon, TriangleAlertIcon } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
@@ -69,6 +70,7 @@ import {
   type ReturnForm,
 } from "@/features/returns/schemas"
 import type { TaxReturn } from "@/features/returns/types"
+import { assessFromReturn } from "@/features/assessments/api/assessments-api"
 import { calculateIndividual } from "@/features/tax-calculator/api/tax-calculator-api"
 import {
   CREDIT_LABELS,
@@ -472,6 +474,10 @@ function ReturnEditor({ saved }: { saved?: TaxReturn }) {
         )
       ) : null}
 
+      {saved && saved.status === "FINALIZED" ? (
+        <AdoptBar taxReturn={saved} />
+      ) : null}
+
       {saved ? (
         <FileReturnDialog
           key={filing ? "open" : "closed"}
@@ -494,6 +500,51 @@ function ReturnEditor({ saved }: { saved?: TaxReturn }) {
         isPending={act.isPending}
         onConfirm={() => act.mutate({ action: "cancel" })}
       />
+    </div>
+  )
+}
+
+/**
+ * After acceptance (TASK-F1003, F1005): the assessment that adopted the return, or, for someone who
+ * may draft one, a button that makes it from the return.
+ */
+function AdoptBar({ taxReturn }: { taxReturn: TaxReturn }) {
+  const router = useRouter()
+  const canCreate = useAuthStore((s) =>
+    s.hasPermission(PermissionCodes.assessmentCreate)
+  )
+  const adopt = useMutation({
+    mutationFn: () => assessFromReturn(taxReturn.id),
+    onSuccess: (a) =>
+      router.push(`/assessment/assessments/${encodeURIComponent(a.id)}`),
+    onError: (error) => notify.error(errorText(error)),
+  })
+  if (taxReturn.assessmentId)
+    return (
+      <Alert variant="success">
+        <CheckIcon aria-hidden />
+        <AlertDescription>
+          An assessment adopted this return.{" "}
+          <Link
+            href={`/assessment/assessments/${encodeURIComponent(taxReturn.assessmentId)}`}
+            className="font-medium underline underline-offset-4"
+          >
+            Open the assessment
+          </Link>
+        </AlertDescription>
+      </Alert>
+    )
+  if (!canCreate) return null
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border bg-card p-4">
+      <span className="mr-auto text-sm text-muted-foreground">
+        The assessment takes the return&apos;s figures, its credits and any late
+        filing penalty.
+      </span>
+      <Button disabled={adopt.isPending} onClick={() => adopt.mutate()}>
+        {adopt.isPending ? <Spinner data-icon="inline-start" /> : null}
+        Draft an assessment from it
+      </Button>
     </div>
   )
 }

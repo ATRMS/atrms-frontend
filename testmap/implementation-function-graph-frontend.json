@@ -1929,6 +1929,63 @@
       }
     },
     {
+      "id": "assessment",
+      "title": "Returns, assessment and objections",
+      "note": "Epic 10, guide docs/frontend/epic-10-frontend-returns-assessment.md in atrms-backend. Needs the backend on develop with the 2025 tax parameters approved to work with 2025 returns."
+    },
+    {
+      "id": "assessment.returns-list",
+      "parent": "assessment",
+      "title": "Returns: the list and its filters",
+      "steps": [
+        "Sign in as an Assessment Officer; open Assessment ▸ Returns.",
+        "Choose Status Waiting to be accepted, type 2025 in Tax year, tick Late only.",
+        "Reload the page."
+      ],
+      "expect": "Each return shows its number, the taxpayer with the Tax ID, the year, Filed on, Late or On time once filed, its status and the assessment when one adopted it. The filters stay after the reload. A Registration Officer has no Assessment group in the sidebar.",
+      "open": "/assessment/returns",
+      "tests": [
+        "__tests__/returns.test.ts"
+      ],
+      "watch": [
+        "features/returns/ui/returns.page.tsx",
+        "features/returns/api/returns-api.ts",
+        "components/app-sidebar.tsx",
+        "lib/breadcrumbs.ts"
+      ],
+      "added": {
+        "pr": 35,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.return-capture-file-accept",
+      "parent": "assessment",
+      "title": "Capture a return, file it, and another officer accepts it",
+      "steps": [
+        "As an Assessment Officer press Capture a return; choose an approved individual, tax year 2025, Salary 8,400,000.00, Pension 672,000.00, Health insurance 50,000.00, Life insurance 100,000.00, rent 1,500,000.00 with the evidence box ticked, PAYE 900,000.00.",
+        "Press Save draft; attach a PDF under The return itself.",
+        "Press File it…, choose 1 May 2026, press File it.",
+        "Sign in as another Assessment or Reviewing Officer, open the return and press Accept."
+      ],
+      "expect": "As declared shows Net tax due ₦200,040.00 while typing. After saving, the page is Return RET-… in Draft. After filing it is Waiting to be accepted with a Late banner: due 31 Mar 2026, penalty ₦150,000.00. The filer sees \"You filed this return. Another officer has to accept it.\" and no Accept button; the other officer accepts it and it reads Accepted. A second return for the same taxpayer and year is refused with the backend's message.",
+      "open": "/assessment/returns/new",
+      "tests": [
+        "__tests__/returns.test.ts"
+      ],
+      "watch": [
+        "features/returns/ui/return.page.tsx",
+        "features/returns/schemas.ts",
+        "features/assessment/ui/files-card.tsx",
+        "features/assessment/ui/taxpayer-picker.tsx",
+        "features/assessment/lib/status-display.ts"
+      ],
+      "added": {
+        "pr": 35,
+        "on": "2026-12-07"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

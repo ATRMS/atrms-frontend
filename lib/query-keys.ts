@@ -146,6 +146,29 @@ export const queryKeys = {
     settings: () => [...queryKeys.system.all, "settings"] as const,
   },
 
+  returns: {
+    all: ["returns"] as const,
+    list: (params: object) =>
+      [...queryKeys.returns.all, "list", params] as const,
+    one: (id: string) => [...queryKeys.returns.all, "one", id] as const,
+  },
+
+  assessments: {
+    all: ["assessments"] as const,
+    list: (params: object) =>
+      [...queryKeys.assessments.all, "list", params] as const,
+    one: (id: string) => [...queryKeys.assessments.all, "one", id] as const,
+    notice: (id: string) =>
+      [...queryKeys.assessments.all, "notice", id] as const,
+  },
+
+  objections: {
+    all: ["objections"] as const,
+    list: (params: object) =>
+      [...queryKeys.objections.all, "list", params] as const,
+    one: (id: string) => [...queryKeys.objections.all, "one", id] as const,
+  },
+
   workflow: {
     all: ["workflow"] as const,
     inbox: () => [...queryKeys.workflow.all, "inbox"] as const,

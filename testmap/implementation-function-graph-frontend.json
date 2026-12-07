@@ -1986,6 +1986,58 @@
       }
     },
     {
+      "id": "assessment.assessments-list-and-new",
+      "parent": "assessment",
+      "title": "Assessments: the list, the queue and a new assessment",
+      "steps": [
+        "As an Assessment Officer open Assessment ▸ Assessments; look at the All and Waiting to be taken tabs.",
+        "Open an accepted return and press Draft an assessment from it.",
+        "Back on Assessments press New assessment; choose an approved individual, 2025, Best of judgement, a basis shorter than 20 characters, then a full one; press Create draft."
+      ],
+      "expect": "The list shows number, taxpayer, year, type (with From objection OBJ-… on a revised one), status and amount payable; the Waiting tab counts the revised drafts nobody has taken. The return's assessment opens as a PIT return draft with the return's credits and its late filing penalty. Create draft stays disabled with \"State the basis in at least 20 characters.\" until the basis is long enough, then opens the new draft with its number and ATRN.",
+      "open": "/assessment/assessments",
+      "tests": [
+        "__tests__/assessments.test.ts"
+      ],
+      "watch": [
+        "features/assessments/ui/assessments.page.tsx",
+        "features/assessments/ui/new-assessment-dialog.tsx",
+        "features/returns/ui/return.page.tsx",
+        "features/assessments/api/assessments-api.ts"
+      ],
+      "added": {
+        "pr": 36,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.assessment-approvals-and-notice",
+      "parent": "assessment",
+      "title": "The assessment page: tabs, approvals, and the notice once finalized",
+      "steps": [
+        "As the maker open the draft; on Adjustments add \"Rent income not declared\" 600,000.00 with a reason and press Save.",
+        "On Credits add Withholding tax 50,000.00 without evidence, then attach a PDF and add it; Save; press Submit for approval.",
+        "As a Reviewing Officer open it from Approvals and press Approve; as the maker, look for buttons.",
+        "As an Approving Officer press Return… with remarks; as the maker change and submit again; review and then Finalize as two other officers.",
+        "On the finalized page download the notice; as an Approving Officer press Reissue for a lost copy."
+      ],
+      "expect": "Saving works the computation out again beside the tabs (gross income up by 600,000.00). Add credit stays disabled until the evidence is attached. The maker never gets Approve. The levels bar ticks Reviewed, then Approve and finalize (three levels for Best of judgement and Jeopardy). Finalized shows Amount payable with the ATRN, served on, due by and objections until 30 days later, a link to the ledger, and the notice; the reissue is version 2.",
+      "open": "/assessment/assessments",
+      "tests": [
+        "__tests__/assessments.test.ts"
+      ],
+      "watch": [
+        "features/assessments/ui/assessment.page.tsx",
+        "features/assessments/ui/assessment-tabs.tsx",
+        "features/assessments/lib/assessment-actions.ts",
+        "features/assessments/schemas.ts"
+      ],
+      "added": {
+        "pr": 36,
+        "on": "2026-12-07"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

@@ -217,7 +217,12 @@
       "id": "assessment.assessments",
       "parent": "assessment",
       "title": "F1004 to F1008: assessments, their approvals and the notice",
-      "status": "next"
+      "status": "building",
+      "checks": [
+        "assessment.assessments-list-and-new",
+        "assessment.assessment-approvals-and-notice"
+      ],
+      "note": "PR #36: the assessments list with the Waiting to be taken queue; a new assessment by type (from a return, Best of judgement, Additional, Jeopardy); the assessment page with its tabs beside the computation, signed adjustments and credits by hand with evidence; the levels bar and the buttons each level gets; the finalized page with served, due and the Notice of Assessment, and its reissue. Returns gain Draft an assessment from it."
     },
     {
       "id": "assessment.objections",

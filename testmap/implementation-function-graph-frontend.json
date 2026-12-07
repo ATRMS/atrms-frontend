@@ -2038,6 +2038,59 @@
       }
     },
     {
+      "id": "assessment.objection-intake-review",
+      "parent": "assessment",
+      "title": "Take in an objection, pick it up and recommend",
+      "steps": [
+        "As an Assessment Officer open a finalized assessment and press Take in an objection; type short grounds, then full ones; attach a PDF; press Take it in, and press it again quickly.",
+        "As a Reviewing Officer open Assessment ▸ Objections and the objection; press Pick it up. As a second Reviewing Officer open it.",
+        "As the first, press Return… with remarks; as the intake officer attach another file and press Resubmit.",
+        "As the Reviewing Officer choose Revise, type remarks of 20 characters or more and press Recommend."
+      ],
+      "expect": "Take it in stays disabled until the grounds and a file are there; one objection is taken in, however many presses. A second objection on the same assessment is refused with a link to the open one. Picking it up names you as the reviewer; the second officer sees \"… is reviewing this objection\" and no buttons. The intake officer never gets the recommendation form. After Recommend it is Recommended and moves to the Approving Officers' inbox.",
+      "open": "/assessment/objections",
+      "tests": [
+        "__tests__/objections.test.ts"
+      ],
+      "watch": [
+        "features/objections/ui/objection-intake-dialog.tsx",
+        "features/objections/ui/objection.page.tsx",
+        "features/objections/lib/objection-actions.ts",
+        "features/objections/api/objections-api.ts",
+        "lib/api/idempotency.ts"
+      ],
+      "added": {
+        "pr": 37,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.objection-decide-revise",
+      "parent": "assessment",
+      "title": "Decide it, and the revised assessment from the queue",
+      "steps": [
+        "As an Approving Officer open the recommended objection from Approvals; read the banner; press Decide: Revise.",
+        "As an Assessment Officer who didn't review it open Assessment ▸ Assessments ▸ Waiting to be taken, open the revised draft, change the income and press Save; submit it, then review and finalize it as other officers.",
+        "Open the objection again and download the decision letter. Repeat with Uphold and Dismiss on other objections."
+      ],
+      "expect": "The banner says what deciding will do before it is done. Revise leaves the objection Revised, awaiting the revised assessment, which is in the queue marked From objection OBJ-…; saving it makes you its maker, and it has no Cancel or Reject. Once it is finalized the original says Replaced by a revised assessment and the objection has its decision letter. Uphold withdraws the assessment; Dismiss leaves it due; both have the letter at once.",
+      "open": "/approvals",
+      "tests": [
+        "__tests__/objections.test.ts",
+        "__tests__/assessments.test.ts"
+      ],
+      "watch": [
+        "features/objections/ui/objection.page.tsx",
+        "features/objections/lib/objection-actions.ts",
+        "features/assessments/ui/assessment.page.tsx",
+        "features/assessments/lib/assessment-actions.ts"
+      ],
+      "added": {
+        "pr": 37,
+        "on": "2026-12-07"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

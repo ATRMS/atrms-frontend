@@ -74,6 +74,7 @@ import {
   AdjustmentList,
   CreditsTab,
 } from "@/features/assessments/ui/assessment-tabs"
+import { ObjectionIntakeDialog } from "@/features/objections/ui/objection-intake-dialog"
 import { downloadDocument } from "@/features/tax-accounts/api/tax-accounts-api"
 import { DEDUCTION_LABELS } from "@/features/tax-calculator/lib/display"
 import {
@@ -290,6 +291,13 @@ function AssessmentView({ a }: { a: Assessment }) {
   >(null)
   const [cancelling, setCancelling] = useState(false)
   const [topError, setTopError] = useState<string | null>(null)
+  const [objecting, setObjecting] = useState(false)
+  const today = new Date().toLocaleDateString("en-CA")
+  const canObject =
+    has(PermissionCodes.objectionCreate) &&
+    a.status === "FINALIZED" &&
+    !a.replacedByAssessmentId &&
+    Boolean(a.objectionDeadline && today <= a.objectionDeadline)
   const form = useForm<AssessmentForm>({
     resolver: zodResolver(assessmentSchema),
     defaultValues: assessmentToForm(a),
@@ -402,6 +410,11 @@ function AssessmentView({ a }: { a: Assessment }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          {canObject ? (
+            <Button variant="outline" onClick={() => setObjecting(true)}>
+              Take in an objection
+            </Button>
+          ) : null}
           {allowed.cancel ? (
             <Button variant="ghost" onClick={() => setCancelling(true)}>
               Cancel draft
@@ -804,6 +817,13 @@ function AssessmentView({ a }: { a: Assessment }) {
           onConfirm={(remarks) =>
             act.mutate({ action: remarksAction, remarks })
           }
+        />
+      ) : null}
+      {objecting ? (
+        <ObjectionIntakeDialog
+          open
+          onOpenChange={setObjecting}
+          assessment={a}
         />
       ) : null}
       <ConfirmActionAlert

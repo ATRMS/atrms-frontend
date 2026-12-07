@@ -17,6 +17,26 @@ export type OpeningBalanceAction =
   | "reject"
   | "cancel"
 
+/** `POST /returns/{id}/{action}` (TASK-F1003). */
+export type ReturnAction = "submit" | "finalize" | "cancel"
+
+/** `POST /assessments/{id}/{action}` (TASK-F1007). */
+export type AssessmentAction =
+  | "submit"
+  | "approve"
+  | "finalize"
+  | "return"
+  | "reject"
+  | "cancel"
+
+/** `POST /objections/{id}/{action}` (TASK-F1010, F1011). */
+export type ObjectionAction =
+  | "review"
+  | "return"
+  | "reject"
+  | "resubmit"
+  | "withdraw"
+
 /**
  * Upstream REST paths relative to the API base URL (see `lib/config/env`).
  * Add route segments here—avoid scattering URL fragments across callers.
@@ -141,6 +161,36 @@ export const apiPaths = {
     /** By the opening balance's own id, as the Approvals inbox names it (TASK-F910). */
     openingBalanceById: (id: string) =>
       `/tax-accounts/opening-balances/${encodeURIComponent(id)}` as const,
+  },
+  returns: {
+    list: "/returns",
+    one: (id: string) => `/returns/${encodeURIComponent(id)}` as const,
+    action: (id: string, action: ReturnAction) =>
+      `/returns/${encodeURIComponent(id)}/${action}` as const,
+  },
+  assessments: {
+    list: "/assessments",
+    one: (id: string) => `/assessments/${encodeURIComponent(id)}` as const,
+    fromReturn: (returnId: string) =>
+      `/assessments/from-return/${encodeURIComponent(returnId)}` as const,
+    action: (id: string, action: AssessmentAction) =>
+      `/assessments/${encodeURIComponent(id)}/${action}` as const,
+    notice: (id: string) =>
+      `/assessments/${encodeURIComponent(id)}/notice` as const,
+    reissueNotice: (id: string) =>
+      `/assessments/${encodeURIComponent(id)}/notice/reissue` as const,
+    byReference: (atrn: string) =>
+      `/assessments/by-reference/${encodeURIComponent(atrn)}` as const,
+  },
+  objections: {
+    list: "/objections",
+    one: (id: string) => `/objections/${encodeURIComponent(id)}` as const,
+    recommendation: (id: string) =>
+      `/objections/${encodeURIComponent(id)}/recommendation` as const,
+    decide: (id: string) =>
+      `/objections/${encodeURIComponent(id)}/decide` as const,
+    action: (id: string, action: ObjectionAction) =>
+      `/objections/${encodeURIComponent(id)}/${action}` as const,
   },
   attachments: "/attachments",
   attachment: (id: string) => `/attachments/${encodeURIComponent(id)}` as const,

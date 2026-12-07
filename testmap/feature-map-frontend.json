@@ -198,6 +198,34 @@
       "note": "PR #32: the YES_NO value type, a switch in the proposal form that sends a JSON boolean, and Yes or No wherever a value shows."
     },
     {
+      "id": "assessment",
+      "title": "Returns, assessment and objections",
+      "note": "Backend Epic 10; guide docs/frontend/epic-10-frontend-returns-assessment.md (F1000 to F1013) in atrms-backend. Mockups: the \"Assessment (Epic 10)\" page of the Atlas RMS mockups canvas."
+    },
+    {
+      "id": "assessment.returns",
+      "parent": "assessment",
+      "title": "F1000 to F1003: the Assessment group, and PIT returns",
+      "status": "building",
+      "checks": [
+        "assessment.returns-list",
+        "assessment.return-capture-file-accept"
+      ],
+      "note": "PR #35: permissions, endpoints, query keys, the Assessment group in the sidebar, Approvals routing for assessments and objections, the Idempotency-Key helper; the returns list, capturing a return with the As declared preview, filing it on the day it was lodged, accepting and cancelling."
+    },
+    {
+      "id": "assessment.assessments",
+      "parent": "assessment",
+      "title": "F1004 to F1008: assessments, their approvals and the notice",
+      "status": "next"
+    },
+    {
+      "id": "assessment.objections",
+      "parent": "assessment",
+      "title": "F1009 to F1013: objections and the revised assessment",
+      "status": "next"
+    },
+    {
       "id": "masterdata",
       "title": "Master data",
       "note": "Frontend Epics 02 and 07."
@@ -297,13 +325,6 @@
       "id": "planned",
       "title": "Planned screens",
       "note": "Each comes after its backend epic (docs/product/prd-gap-analysis-2026-10-30.md, Section 7, in atrms-backend)."
-    },
-    {
-      "id": "planned.assessment",
-      "parent": "planned",
-      "title": "Returns and assessment",
-      "status": "later",
-      "note": "The tax calculator moved to the Tax group (tax.calculator)."
     },
     {
       "id": "planned.etds",

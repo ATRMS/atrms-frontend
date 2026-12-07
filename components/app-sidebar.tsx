@@ -7,6 +7,7 @@ import {
   CheckCheckIcon,
   ContactIcon,
   FileChartColumnIcon,
+  FileTextIcon,
   GavelIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
@@ -61,6 +62,28 @@ const data = {
       url: "/admin/taxpayers",
       icon: <ContactIcon />,
       permission: PermissionCodes.taxpayerRead,
+    },
+    {
+      title: "Assessment",
+      url: "/assessment/assessments",
+      icon: <FileTextIcon />,
+      items: [
+        {
+          title: "Returns",
+          url: "/assessment/returns",
+          permission: PermissionCodes.returnRead,
+        },
+        {
+          title: "Assessments",
+          url: "/assessment/assessments",
+          permission: PermissionCodes.assessmentRead,
+        },
+        {
+          title: "Objections",
+          url: "/assessment/objections",
+          permission: PermissionCodes.objectionRead,
+        },
+      ],
     },
     {
       title: "Tax",

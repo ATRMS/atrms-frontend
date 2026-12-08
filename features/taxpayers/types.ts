@@ -1,4 +1,5 @@
 /** Taxpayer shapes shared by every category (Epic 08, TASK-F803). */
+import type { TaxAccountBalances } from "@/features/tax-accounts/types"
 
 export type TaxpayerCategory = "INDIVIDUAL" | "CORPORATE" | "STATE_AGENCY"
 
@@ -71,11 +72,15 @@ export interface TaxpayerRecordBase {
   instanceId: string | null
 }
 
-/** `GET /taxpayers/{id}/tax-account`: opened on approval; no balance until Epic 09 (TASK-F807). */
+/**
+ * `GET /taxpayers/{id}/tax-account`: opened on approval (TASK-F807). `balances` is null for a user
+ * without `tax-account:read` in the taxpayer's office (TASK-F905).
+ */
 export interface TaxAccount {
   id: string
   openedAt: string
   status: string
+  balances: TaxAccountBalances | null
 }
 
 /** `GET /taxpayers/{id}/duplicate-overrides`: a phone or email match an officer accepted (TASK-F808). */

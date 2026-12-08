@@ -128,6 +128,114 @@
       ]
     },
     {
+      "id": "tax",
+      "title": "Tax calculator and Tax Accounts",
+      "note": "Backend Epic 09; guide docs/frontend/epic-09-frontend-tax.md (F900 to F911) in atrms-backend. Mockups: the \"Tax (Epic 09)\" page of the Atlas RMS mockups canvas. Complete with PR #33."
+    },
+    {
+      "id": "tax.calculator",
+      "parent": "tax",
+      "title": "F900 to F904: shared pieces and the tax calculator",
+      "status": "done",
+      "checks": [
+        "tax.calculator-individual",
+        "tax.calculator-paye",
+        "tax.calculator-bik",
+        "tax.calculator-penalty",
+        "tax.calculator-due-dates",
+        "tax.calculator-missing-parameter",
+        "tax.calculator-access"
+      ],
+      "note": "PR #29: permissions, endpoints, query keys, the Tax sidebar group, lib/money.ts, and the five tabs of /tax/calculator. PR #34: the accommodation income's help text follows the Act (Q12)."
+    },
+    {
+      "id": "tax.account",
+      "parent": "tax",
+      "title": "F905 to F907: the Tax Account tab (balances, ledger, arrears, statements)",
+      "status": "done",
+      "checks": [
+        "tax.account-balances",
+        "tax.account-ledger",
+        "tax.account-arrears",
+        "tax.account-arrears-no-mpr",
+        "tax.account-statement",
+        "tax.account-link-and-access"
+      ],
+      "note": "PR #30: the Tax Account tab on an approved taxpayer, with the balance and the ledger, the arrears, and statements. The detail page keeps its tab in the address (?tab=). The Opening balances sub-tab and its button come with F909."
+    },
+    {
+      "id": "tax.accounts-list",
+      "parent": "tax",
+      "title": "F908: the Tax Accounts list",
+      "status": "done",
+      "checks": [
+        "tax.accounts-list",
+        "tax.accounts-list-access"
+      ],
+      "note": "PR #31: /tax/accounts with its filters in the address, the totals for the filter, and Tax Accounts in the sidebar."
+    },
+    {
+      "id": "tax.opening-balances",
+      "parent": "tax",
+      "title": "F909 and F910: opening balances, entered and approved",
+      "status": "done",
+      "checks": [
+        "tax.opening-balance-enter",
+        "tax.opening-balance-draft-and-duplicate",
+        "tax.opening-balance-approve",
+        "tax.opening-balance-return"
+      ],
+      "note": "PR #33: the Opening balances sub-tab with Add opening balance and the evidence upload, the maker's side sheet, and /tax/opening-balances/{id} from Approvals with Approve, Return and Reject."
+    },
+    {
+      "id": "tax.yes-no-parameter",
+      "parent": "tax",
+      "title": "F911: the Yes/No statutory parameter",
+      "status": "done",
+      "checks": [
+        "tax.yes-no-parameter"
+      ],
+      "note": "PR #32: the YES_NO value type, a switch in the proposal form that sends a JSON boolean, and Yes or No wherever a value shows."
+    },
+    {
+      "id": "assessment",
+      "title": "Returns, assessment and objections",
+      "note": "Backend Epic 10; guide docs/frontend/epic-10-frontend-returns-assessment.md (F1000 to F1013) in atrms-backend. Mockups: the \"Assessment (Epic 10)\" page of the Atlas RMS mockups canvas."
+    },
+    {
+      "id": "assessment.returns",
+      "parent": "assessment",
+      "title": "F1000 to F1003: the Assessment group, and PIT returns",
+      "status": "building",
+      "checks": [
+        "assessment.returns-list",
+        "assessment.return-capture-file-accept"
+      ],
+      "note": "PR #35: permissions, endpoints, query keys, the Assessment group in the sidebar, Approvals routing for assessments and objections, the Idempotency-Key helper; the returns list, capturing a return with the As declared preview, filing it on the day it was lodged, accepting and cancelling."
+    },
+    {
+      "id": "assessment.assessments",
+      "parent": "assessment",
+      "title": "F1004 to F1008: assessments, their approvals and the notice",
+      "status": "building",
+      "checks": [
+        "assessment.assessments-list-and-new",
+        "assessment.assessment-approvals-and-notice"
+      ],
+      "note": "PR #36: the assessments list with the Waiting to be taken queue; a new assessment by type (from a return, Best of judgement, Additional, Jeopardy); the assessment page with its tabs beside the computation, signed adjustments and credits by hand with evidence; the levels bar and the buttons each level gets; the finalized page with served, due and the Notice of Assessment, and its reissue. Returns gain Draft an assessment from it."
+    },
+    {
+      "id": "assessment.objections",
+      "parent": "assessment",
+      "title": "F1009 to F1013: objections and the revised assessment",
+      "status": "building",
+      "checks": [
+        "assessment.objection-intake-review",
+        "assessment.objection-decide-revise"
+      ],
+      "note": "PR #37: taking in a walk-in objection from a finalized assessment (files uploaded against an id made first, one Idempotency-Key per dialog); the objections list and an objection's page; picking it up, Return, Reject and the recommendation; the decision with what it will do; the decision letter; the intake officer's resubmit and withdrawal. The revised assessment's queue and rules came with PR #36."
+    },
+    {
       "id": "masterdata",
       "title": "Master data",
       "note": "Frontend Epics 02 and 07."
@@ -227,12 +335,6 @@
       "id": "planned",
       "title": "Planned screens",
       "note": "Each comes after its backend epic (docs/product/prd-gap-analysis-2026-10-30.md, Section 7, in atrms-backend)."
-    },
-    {
-      "id": "planned.assessment",
-      "parent": "planned",
-      "title": "Tax calculator, returns and assessment",
-      "status": "later"
     },
     {
       "id": "planned.etds",

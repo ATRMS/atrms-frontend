@@ -1404,6 +1404,693 @@
       }
     },
     {
+      "id": "tax",
+      "title": "Tax calculator and Tax Accounts",
+      "note": "Backend Epic 09, guide docs/frontend/epic-09-frontend-tax.md in atrms-backend (TASK-09I)."
+    },
+    {
+      "id": "tax.calculator-individual",
+      "parent": "tax",
+      "title": "Individual: the A.2 example, step by step",
+      "steps": [
+        "Sign in as an Assessment Officer and open Tax → Calculator.",
+        "On the Individual tab, keep Tax year 2026 and type Salary 8,400,000.00.",
+        "Add deductions: Pension 672,000, Health insurance 50,000, Life insurance or annuity 100,000.",
+        "Type Annual rent 1,500,000 and tick the box about the landlord's details.",
+        "Add a credit: PAYE 900,000. Press Calculate.",
+        "Untick the rent box and press Calculate again."
+      ],
+      "expect": "Ten numbered steps: Gross income 8,400,000.00, Deductions 822,000.00, Rent relief 300,000.00 (\"20% of ₦1,500,000.00 rent, at most ₦500,000.00\"), Chargeable income 7,278,000.00, six tax bands with the three empty ones in grey, Tax payable 1,100,040.00, Credits 900,000.00, Net tax due 200,040.00 and Amount payable ₦200,040.00. Parameters used lists PIT_BANDS v1 (6 bands), RENT_RELIEF_CAP v1 and RENT_RELIEF_RATE v1, each a link. Unticked, Rent relief is 0.00 with \"No evidence of rent: no relief\".",
+      "open": "/tax/calculator",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/individual-tab.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-paye",
+      "parent": "tax",
+      "title": "PAYE for a month: the A.3 example",
+      "steps": [
+        "Open Tax → Calculator → PAYE (or /tax/calculator?tab=paye).",
+        "Month January 2027, State of residence LA, Monthly gross pay 550,000, Benefits in kind a month 25,000.",
+        "Monthly deductions: Pension 44,000, National Housing Fund 7,500, Life insurance or annuity 10,000.",
+        "Annual rent 1,500,000 with the box ticked, Bonus 200,000, Compensation 60,000,000. Press Calculate."
+      ],
+      "expect": "Monthly PAYE ₦70,430.00, PAYE on the bonus 36,000.00, withholding tax on the compensation 1,000,000.00 (paid 60,000,000.00, exempt 50,000,000.00, taxable 10,000,000.00) and \"Total due to LA for Jan 2027\" ₦1,106,430.00. With no bonus or compensation those rows are hidden.",
+      "open": "/tax/calculator?tab=paye",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/paye-tab.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-bik",
+      "parent": "tax",
+      "title": "Benefit in kind: an employer's asset",
+      "steps": [
+        "Open Tax → Calculator → Benefit in kind.",
+        "Keep \"An asset the employer owns\", type the asset's cost 10,000,000 and the employee's contribution 100,000. Press Calculate.",
+        "Choose Accommodation, then press Calculate with nothing typed."
+      ],
+      "expect": "\"5% of the asset's cost (₦10,000,000.00), less the employee's contribution (₦100,000.00).\" Annual value ₦400,000.00, Monthly value ₦33,333.33 \"For the Nominal Roll\", with BIK_ASSET_RATE v1. Switching to Accommodation clears the asset's fields; calculating empty shows \"Enter the annual rental value\" and \"Enter the employee's annual income\" under those fields.",
+      "open": "/tax/calculator?tab=bik",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/benefit-tab.tsx",
+        "features/tax-calculator/lib/display.ts"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      },
+      "note": "The employee's annual income for the accommodation cap is gross income from the employment, other benefits in kind included, without the accommodation (BA decision Q12, 6 Dec 2026); its help text says so (PR #34)."
+    },
+    {
+      "id": "tax.calculator-penalty",
+      "parent": "tax",
+      "title": "Penalty: late payment, late filing, and on time",
+      "steps": [
+        "Open Tax → Calculator → Penalty.",
+        "Keep Late payment of tax: Unpaid tax 1,000,000, Due date 15 Mar 2027, Work out to 14 Apr 2027. Press Calculate.",
+        "Choose Late filing of a return: Due date 31 Mar 2027, Filed on 1 May 2027. Press Calculate.",
+        "Choose Late payment again with Work out to on the due date itself."
+      ],
+      "expect": "Late payment: Penalty 100,000.00 (\"10% of the unpaid tax of ₦1,000,000.00\"), an interest table with one row for each MPR in force, and the total of penalty and interest. Late filing: \"Filed 2 months late\", \"First month ₦100,000.00, then 1 × ₦50,000.00\", Total ₦150,000.00. On the due date: \"Nothing is charged on or before the due date.\"",
+      "open": "/tax/calculator?tab=penalty",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/tax-calculator.page.tsx",
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx",
+        "features/tax-calculator/schemas.ts",
+        "features/tax-calculator/api/tax-calculator-api.ts",
+        "lib/money.ts",
+        "features/tax-calculator/ui/penalty-tab.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      },
+      "note": "The interest rows depend on the MPR versions approved on the server."
+    },
+    {
+      "id": "tax.calculator-due-dates",
+      "parent": "tax",
+      "title": "The year's due dates",
+      "steps": [
+        "Open Tax → Calculator → Due dates.",
+        "Type the year 2027.",
+        "Choose PAYE and the Nominal Roll under Obligation."
+      ],
+      "expect": "A table of due dates for 2027 in date order: PAYE and the Nominal Roll on the 10th of each following month, withholding tax, and the returns. The filter keeps only PAYE. On the right, Counted from an event: Paying a Notice of Assessment, 30 days from service; Objecting to an assessment, 30 days from service; Complying with a Demand Notice, 30 days from the notice.",
+      "open": "/tax/calculator?tab=due-dates",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/due-dates-tab.tsx",
+        "features/tax-calculator/lib/display.ts"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-missing-parameter",
+      "parent": "tax",
+      "title": "A statutory parameter with no approved value",
+      "steps": [
+        "Open Tax → Calculator → Penalty.",
+        "Late payment of tax, Unpaid tax 1,000, Due date 1 Jan 2099, Work out to 2 Jan 2099. Press Calculate."
+      ],
+      "expect": "Above the result: \"A statutory parameter is missing\" with the server's sentence (\"No approved value of MPR is in force on …\") and a link \"Open Statutory parameters\". Nothing is shown under the fields.",
+      "open": "/tax/calculator?tab=penalty",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-calculator/ui/result-parts.tsx",
+        "features/tax-calculator/ui/form-parts.tsx"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.calculator-access",
+      "parent": "tax",
+      "title": "Who sees the calculator",
+      "steps": [
+        "Sign in as an Assessment Officer and look at the sidebar.",
+        "Sign in as a Registration Officer and open /tax/calculator."
+      ],
+      "expect": "The Assessment Officer sees Tax → Calculator. The Registration Officer has no Tax group, and the address shows \"Access restricted\" for the tax calculator.",
+      "open": "/tax/calculator",
+      "tests": [
+        "__tests__/tax-calculator.test.tsx"
+      ],
+      "watch": [
+        "components/app-sidebar.tsx",
+        "features/authentication/lib/permission-codes.ts",
+        "lib/breadcrumbs.ts"
+      ],
+      "added": {
+        "pr": 29,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-balances",
+      "parent": "tax",
+      "title": "The Tax Account tab: balance in words and by tax type",
+      "steps": [
+        "Sign in as a Collection Officer of the taxpayer's office and open an approved taxpayer with entries.",
+        "Open the Tax Account tab.",
+        "Click a tax type's card, then click it again."
+      ],
+      "expect": "\"Balance on {today}\" in large type in words (\"₦650,000.00 owed\", \"₦20,000.00 in credit\" or \"₦0.00\"), never with a minus sign, with Debits and Credits beside it. One card per tax type with its balance in words. Clicking a card filters the ledger to that tax type and marks the card; clicking again shows every tax type. A new account says \"No entries yet\".",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/tax-account-tab.tsx",
+        "features/taxpayers/ui/taxpayer-detail-tabs.tsx",
+        "lib/money.ts"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-ledger",
+      "parent": "tax",
+      "title": "The ledger: running balance, filters and reversals",
+      "steps": [
+        "On the Tax Account tab, look at the Ledger.",
+        "Find a line that was reversed, and press \"See the reversal\".",
+        "Choose a tax year and a From date; reload the page."
+      ],
+      "expect": "Lines oldest first with Date, Tax type, Year, Description, Reference, Debit, Credit and Balance (\"300.00 owed\"). The reversed line is struck through with a Reversed badge; \"See the reversal\" jumps to the reversal, which says \"Undoes {reference}\". A payment says \"Pays {reference}\". There is no Edit or Delete. The filters stay after a reload (they are in the address), \"Opening balance …\" shows above the table when From is set, and the closing balance is under it.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/ledger.tsx",
+        "features/tax-accounts/lib/ledger-display.ts",
+        "features/tax-accounts/ui/tax-account-tab.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-arrears",
+      "parent": "tax",
+      "title": "Arrears with penalty and interest",
+      "steps": [
+        "On the Tax Account tab, open Arrears.",
+        "Choose an As of date after a liability's due date.",
+        "Press the arrow at the start of an overdue row."
+      ],
+      "expect": "One row per amount still owed: Due, Paid, Balance, a \"{n} days overdue\" badge (or \"Due {date}\" when not yet due), Penalty, Interest and Total. The arrow opens the interest periods (From, To, Days, Yearly rate, Amount). Totals under the table: Balance, Of which overdue, Penalty, Interest, Total; then \"Penalty and interest are worked out to {day}; they are not yet charged to the account.\" and Parameters used.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/arrears.tsx",
+        "features/tax-calculator/ui/result-parts.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-arrears-no-mpr",
+      "parent": "tax",
+      "title": "Arrears when the MPR has no approved value",
+      "steps": [
+        "On the Tax Account tab, open Arrears and choose an As of date with no approved MPR (for example in 2099)."
+      ],
+      "expect": "A warning \"Penalty and interest are not shown\" with a link \"Open MPR in Statutory parameters\". The balances still show; Penalty and Interest show \"—\", not 0.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/arrears.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-statement",
+      "parent": "tax",
+      "title": "Download a statement, and the list of versions",
+      "steps": [
+        "On the Tax Account tab, press Download statement.",
+        "Keep From 1 January and To today, All tax types; press Make statement.",
+        "Open Statements and press Download on version 1.",
+        "Make another statement with From after To."
+      ],
+      "expect": "A PDF named like \"Ada-Obi_{Tax ID}_StatementOfAccount_2026.pdf\" is saved, and the toast says \"Statement version 1 made. Verification code ….\" Statements lists it with its period, tax type, closing balance in words, language, date and code; the next is version 2. From after To shows the server's reason under From and makes nothing.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/statements.tsx",
+        "features/tax-accounts/api/tax-accounts-api.ts"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.account-link-and-access",
+      "parent": "tax",
+      "title": "A link to the tab, and who sees it",
+      "steps": [
+        "Open /admin/taxpayers/open/{taxpayer id}?tab=tax-account.",
+        "Switch tabs and watch the address.",
+        "Sign in as a Registration Officer and open the same taxpayer."
+      ],
+      "expect": "The link opens the category's detail page on the Tax Account tab. The address follows the open tab (?tab=history, and so on). The Registration Officer has no Tax Account tab, and ?tab=tax-account opens Particulars instead.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/taxpayers/ui/taxpayer-detail-tabs.tsx",
+        "features/taxpayers/ui/open-taxpayer.page.tsx"
+      ],
+      "added": {
+        "pr": 30,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.accounts-list",
+      "parent": "tax",
+      "title": "Tax Accounts: totals for the whole filter",
+      "steps": [
+        "Sign in as a Collection Officer and open Tax → Tax Accounts.",
+        "Choose Category Individual, then a Tax office, then an As of date.",
+        "With more than 20 accounts, go to page 2.",
+        "Press a taxpayer's name."
+      ],
+      "expect": "Above the table: Accounts, Debits, Credits and the Balance in words, for every account the filters match, not only the page; page 2 shows the same totals. The table has Taxpayer, Tax ID, Category, Tax office, Debits, Credits and Balance (\"₦650,000.00 owed\", \"₦20,000.00 in credit\", \"₦0.00\"). The filters and page stay after a reload. A name opens the taxpayer's page on the Tax Account tab.",
+      "open": "/tax/accounts",
+      "tests": [
+        "__tests__/tax-account.test.tsx",
+        "__tests__/money.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/tax-accounts.page.tsx",
+        "features/tax-accounts/api/tax-accounts-api.ts"
+      ],
+      "added": {
+        "pr": 31,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.accounts-list-access",
+      "parent": "tax",
+      "title": "Who sees Tax Accounts, and which accounts",
+      "steps": [
+        "Sign in as an officer of one tax office and open Tax → Tax Accounts.",
+        "Sign in as a Registration Officer and open /tax/accounts."
+      ],
+      "expect": "The officer sees only their own office's accounts, and Tax Office lists \"All my offices\". The Registration Officer has no Tax group in the sidebar, and the address shows \"Access restricted\" for Tax Accounts.",
+      "open": "/tax/accounts",
+      "tests": [
+        "__tests__/tax-account.test.tsx"
+      ],
+      "watch": [
+        "components/app-sidebar.tsx",
+        "lib/breadcrumbs.ts",
+        "features/tax-accounts/ui/tax-accounts.page.tsx"
+      ],
+      "added": {
+        "pr": 31,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.yes-no-parameter",
+      "parent": "tax",
+      "title": "A Yes/No statutory parameter: OPENING_BALANCE_CHARGES",
+      "steps": [
+        "Sign in as a State System Administrator and open Revenue and law → Statutory parameters.",
+        "Find OPENING_BALANCE_CHARGES and open it.",
+        "Propose a new value: turn the switch on, choose an effective date and type a source reference; save.",
+        "As a second administrator, approve it."
+      ],
+      "expect": "The list shows its type as \"Yes or no\" and its value as No, in force from 1 Jan 2026. The proposal form shows a switch labelled No, then Yes when turned on; the request sends \"value\": true, not \"true\". Once approved, the new version shows Yes. The calculator's Parameters used shows Yes or No too.",
+      "open": "/admin/parameters/OPENING_BALANCE_CHARGES",
+      "tests": [
+        "__tests__/parameter-display.test.ts"
+      ],
+      "watch": [
+        "features/parameters/ui/value-editor.tsx",
+        "features/parameters/ui/parameter-detail.page.tsx",
+        "features/parameters/ui/parameters.page.tsx",
+        "features/parameters/schemas.ts",
+        "features/parameters/types.ts"
+      ],
+      "added": {
+        "pr": 32,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.opening-balance-enter",
+      "parent": "tax",
+      "title": "Enter an opening balance with its evidence, and submit it",
+      "steps": [
+        "Sign in as a Debt Officer and open an approved taxpayer's Tax Account tab.",
+        "Press Add opening balance.",
+        "Choose Personal Income Tax, Tax year 2023, Amount 250,000, Effective date 31 Mar 2025, Old system reference LEG/2023.",
+        "Press Submit for approval without a file.",
+        "Press Attach the statement, choose a PDF, then press Submit for approval.",
+        "Open the Opening balances sub-tab and the new row."
+      ],
+      "expect": "Without a file, \"Attach the old system's statement or ledger extract as evidence before submitting\" shows under Evidence and nothing is sent. With the file it shows its name and \"Being checked for viruses\", and submitting gives \"Opening balance submitted. Another officer approves it from Approvals.\" The row shows Waiting for approval; its side sheet says it waits for another officer, with the approval history.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-dialog.tsx",
+        "features/tax-accounts/ui/opening-balances.tsx",
+        "features/tax-accounts/schemas.ts",
+        "features/tax-accounts/api/tax-accounts-api.ts",
+        "features/tax-accounts/ui/tax-account-tab.tsx"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.opening-balance-draft-and-duplicate",
+      "parent": "tax",
+      "title": "A draft, a second one for the same year, and who may change it",
+      "steps": [
+        "Add an opening balance and press Save draft.",
+        "Add another for the same tax type and year.",
+        "Open the draft's side sheet as its maker, then as another officer.",
+        "As an Assessment Officer, open the Tax Account tab."
+      ],
+      "expect": "The draft shows as Draft. The second one is refused at the top of the form: \"This account already has an opening balance for that tax type and year (…)\". The maker sees Edit, Submit for approval and Cancel it; another officer sees no buttons. The Assessment Officer sees the Opening balances list but no Add opening balance button.",
+      "open": "/admin/taxpayers",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-dialog.tsx",
+        "features/tax-accounts/ui/opening-balances.tsx",
+        "features/tax-accounts/schemas.ts",
+        "features/tax-accounts/api/tax-accounts-api.ts",
+        "features/tax-accounts/ui/tax-account-tab.tsx",
+        "features/tax-accounts/lib/opening-balance-display.ts"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.opening-balance-approve",
+      "parent": "tax",
+      "title": "Approve an opening balance from Approvals",
+      "steps": [
+        "Sign in as an Approving Officer of the taxpayer's office and open Approvals.",
+        "Press Open on \"Opening balance PIT 2023 LEG/2023\".",
+        "Press Download under Evidence.",
+        "Press Approve, then See it on the Tax Account."
+      ],
+      "expect": "The page shows the taxpayer and Tax ID, tax type, year, ₦250,000.00, the effective date, the old reference and the history, with what approving will post. Download opens the file (or says \"The file is still being checked; try again in a minute.\" during the scan). Approve gives \"Opening balance approved and posted to the ledger.\"; the inbox no longer has the row, and the ledger has \"Opening balance brought forward\" dated 31 Mar 2025, which the arrears list.",
+      "open": "/approvals",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-review.page.tsx",
+        "features/workflow/ui/approvals.page.tsx",
+        "features/tax-accounts/lib/opening-balance-display.ts"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "tax.opening-balance-return",
+      "parent": "tax",
+      "title": "Return or reject one; the maker can't approve their own",
+      "steps": [
+        "As the approver, press Return… and then Return with no remarks; type remarks and press Return.",
+        "As the officer who entered it, open it from the Opening balances sub-tab; press Edit, then Submit again.",
+        "As that officer, open /tax/opening-balances/{id}."
+      ],
+      "expect": "Return needs remarks (\"Remarks are required.\"). After return the maker's side sheet shows Returned with the remarks in the history, and Edit / Submit again. On the review page the maker sees \"You entered this opening balance. Another officer has to approve it.\" and no buttons.",
+      "open": "/approvals",
+      "tests": [
+        "__tests__/opening-balances.test.ts"
+      ],
+      "watch": [
+        "features/tax-accounts/ui/opening-balance-review.page.tsx",
+        "features/workflow/ui/approvals.page.tsx",
+        "features/tax-accounts/lib/opening-balance-display.ts",
+        "features/workflow/ui/remarks-dialog.tsx"
+      ],
+      "added": {
+        "pr": 33,
+        "on": "2026-12-06"
+      }
+    },
+    {
+      "id": "assessment",
+      "title": "Returns, assessment and objections",
+      "note": "Epic 10, guide docs/frontend/epic-10-frontend-returns-assessment.md in atrms-backend. Needs the backend on develop with the 2025 tax parameters approved to work with 2025 returns."
+    },
+    {
+      "id": "assessment.returns-list",
+      "parent": "assessment",
+      "title": "Returns: the list and its filters",
+      "steps": [
+        "Sign in as an Assessment Officer; open Assessment ▸ Returns.",
+        "Choose Status Waiting to be accepted, type 2025 in Tax year, tick Late only.",
+        "Reload the page."
+      ],
+      "expect": "Each return shows its number, the taxpayer with the Tax ID, the year, Filed on, Late or On time once filed, its status and the assessment when one adopted it. The filters stay after the reload. A Registration Officer has no Assessment group in the sidebar.",
+      "open": "/assessment/returns",
+      "tests": [
+        "__tests__/returns.test.ts"
+      ],
+      "watch": [
+        "features/returns/ui/returns.page.tsx",
+        "features/returns/api/returns-api.ts",
+        "components/app-sidebar.tsx",
+        "lib/breadcrumbs.ts"
+      ],
+      "added": {
+        "pr": 35,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.return-capture-file-accept",
+      "parent": "assessment",
+      "title": "Capture a return, file it, and another officer accepts it",
+      "steps": [
+        "As an Assessment Officer press Capture a return; choose an approved individual, tax year 2025, Salary 8,400,000.00, Pension 672,000.00, Health insurance 50,000.00, Life insurance 100,000.00, rent 1,500,000.00 with the evidence box ticked, PAYE 900,000.00.",
+        "Press Save draft; attach a PDF under The return itself.",
+        "Press File it…, choose 1 May 2026, press File it.",
+        "Sign in as another Assessment or Reviewing Officer, open the return and press Accept."
+      ],
+      "expect": "As declared shows Net tax due ₦200,040.00 while typing. After saving, the page is Return RET-… in Draft. After filing it is Waiting to be accepted with a Late banner: due 31 Mar 2026, penalty ₦150,000.00. The filer sees \"You filed this return. Another officer has to accept it.\" and no Accept button; the other officer accepts it and it reads Accepted. A second return for the same taxpayer and year is refused with the backend's message.",
+      "open": "/assessment/returns/new",
+      "tests": [
+        "__tests__/returns.test.ts"
+      ],
+      "watch": [
+        "features/returns/ui/return.page.tsx",
+        "features/returns/schemas.ts",
+        "features/assessment/ui/files-card.tsx",
+        "features/assessment/ui/taxpayer-picker.tsx",
+        "features/assessment/lib/status-display.ts"
+      ],
+      "added": {
+        "pr": 35,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.assessments-list-and-new",
+      "parent": "assessment",
+      "title": "Assessments: the list, the queue and a new assessment",
+      "steps": [
+        "As an Assessment Officer open Assessment ▸ Assessments; look at the All and Waiting to be taken tabs.",
+        "Open an accepted return and press Draft an assessment from it.",
+        "Back on Assessments press New assessment; choose an approved individual, 2025, Best of judgement, a basis shorter than 20 characters, then a full one; press Create draft."
+      ],
+      "expect": "The list shows number, taxpayer, year, type (with From objection OBJ-… on a revised one), status and amount payable; the Waiting tab counts the revised drafts nobody has taken. The return's assessment opens as a PIT return draft with the return's credits and its late filing penalty. Create draft stays disabled with \"State the basis in at least 20 characters.\" until the basis is long enough, then opens the new draft with its number and ATRN.",
+      "open": "/assessment/assessments",
+      "tests": [
+        "__tests__/assessments.test.ts"
+      ],
+      "watch": [
+        "features/assessments/ui/assessments.page.tsx",
+        "features/assessments/ui/new-assessment-dialog.tsx",
+        "features/returns/ui/return.page.tsx",
+        "features/assessments/api/assessments-api.ts"
+      ],
+      "added": {
+        "pr": 36,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.assessment-approvals-and-notice",
+      "parent": "assessment",
+      "title": "The assessment page: tabs, approvals, and the notice once finalized",
+      "steps": [
+        "As the maker open the draft; on Adjustments add \"Rent income not declared\" 600,000.00 with a reason and press Save.",
+        "On Credits add Withholding tax 50,000.00 without evidence, then attach a PDF and add it; Save; press Submit for approval.",
+        "As a Reviewing Officer open it from Approvals and press Approve; as the maker, look for buttons.",
+        "As an Approving Officer press Return… with remarks; as the maker change and submit again; review and then Finalize as two other officers.",
+        "On the finalized page download the notice; as an Approving Officer press Reissue for a lost copy."
+      ],
+      "expect": "Saving works the computation out again beside the tabs (gross income up by 600,000.00). Add credit stays disabled until the evidence is attached. The maker never gets Approve. The levels bar ticks Reviewed, then Approve and finalize (three levels for Best of judgement and Jeopardy). Finalized shows Amount payable with the ATRN, served on, due by and objections until 30 days later, a link to the ledger, and the notice; the reissue is version 2.",
+      "open": "/assessment/assessments",
+      "tests": [
+        "__tests__/assessments.test.ts"
+      ],
+      "watch": [
+        "features/assessments/ui/assessment.page.tsx",
+        "features/assessments/ui/assessment-tabs.tsx",
+        "features/assessments/lib/assessment-actions.ts",
+        "features/assessments/schemas.ts"
+      ],
+      "added": {
+        "pr": 36,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.objection-intake-review",
+      "parent": "assessment",
+      "title": "Take in an objection, pick it up and recommend",
+      "steps": [
+        "As an Assessment Officer open a finalized assessment and press Take in an objection; type short grounds, then full ones; attach a PDF; press Take it in, and press it again quickly.",
+        "As a Reviewing Officer open Assessment ▸ Objections and the objection; press Pick it up. As a second Reviewing Officer open it.",
+        "As the first, press Return… with remarks; as the intake officer attach another file and press Resubmit.",
+        "As the Reviewing Officer choose Revise, type remarks of 20 characters or more and press Recommend."
+      ],
+      "expect": "Take it in stays disabled until the grounds and a file are there; one objection is taken in, however many presses. A second objection on the same assessment is refused with a link to the open one. Picking it up names you as the reviewer; the second officer sees \"… is reviewing this objection\" and no buttons. The intake officer never gets the recommendation form. After Recommend it is Recommended and moves to the Approving Officers' inbox.",
+      "open": "/assessment/objections",
+      "tests": [
+        "__tests__/objections.test.ts"
+      ],
+      "watch": [
+        "features/objections/ui/objection-intake-dialog.tsx",
+        "features/objections/ui/objection.page.tsx",
+        "features/objections/lib/objection-actions.ts",
+        "features/objections/api/objections-api.ts",
+        "lib/api/idempotency.ts"
+      ],
+      "added": {
+        "pr": 37,
+        "on": "2026-12-07"
+      }
+    },
+    {
+      "id": "assessment.objection-decide-revise",
+      "parent": "assessment",
+      "title": "Decide it, and the revised assessment from the queue",
+      "steps": [
+        "As an Approving Officer open the recommended objection from Approvals; read the banner; press Decide: Revise.",
+        "As an Assessment Officer who didn't review it open Assessment ▸ Assessments ▸ Waiting to be taken, open the revised draft, change the income and press Save; submit it, then review and finalize it as other officers.",
+        "Open the objection again and download the decision letter. Repeat with Uphold and Dismiss on other objections."
+      ],
+      "expect": "The banner says what deciding will do before it is done. Revise leaves the objection Revised, awaiting the revised assessment, which is in the queue marked From objection OBJ-…; saving it makes you its maker, and it has no Cancel or Reject. Once it is finalized the original says Replaced by a revised assessment and the objection has its decision letter. Uphold withdraws the assessment; Dismiss leaves it due; both have the letter at once.",
+      "open": "/approvals",
+      "tests": [
+        "__tests__/objections.test.ts",
+        "__tests__/assessments.test.ts"
+      ],
+      "watch": [
+        "features/objections/ui/objection.page.tsx",
+        "features/objections/lib/objection-actions.ts",
+        "features/assessments/ui/assessment.page.tsx",
+        "features/assessments/lib/assessment-actions.ts"
+      ],
+      "added": {
+        "pr": 37,
+        "on": "2026-12-07"
+      }
+    },
+    {
       "id": "masterdata.generated-codes",
       "parent": "masterdata",
       "title": "Codes are generated: no code box when adding",

@@ -1,10 +1,13 @@
 /** Labels for the route segments, in sentence case. */
 const LABELS: Record<string, string> = {
   approvals: "Approvals",
+  accounts: "Tax Accounts",
+  assessments: "Assessments",
   "audit-logs": "Audit trail",
   "authority-profile": "Authority profile",
   "bank-accounts": "Bank accounts",
   "business-lines": "Business lines",
+  calculator: "Tax calculator",
   "change-password": "Change password",
   corporates: "Corporate taxpayers",
   currencies: "Currencies",
@@ -16,6 +19,7 @@ const LABELS: Record<string, string> = {
   lgas: "LGAs",
   "notification-templates": "Notification templates",
   "number-formats": "Number formats",
+  objections: "Objections",
   parameters: "Statutory parameters",
   "payment-channels": "Payment channels",
   permissions: "Permissions",
@@ -26,6 +30,7 @@ const LABELS: Record<string, string> = {
   reports: "Reports",
   "revenue-heads": "Revenue heads",
   "revenue-targets": "Revenue targets",
+  returns: "Returns",
   roles: "Roles",
   sectors: "Sectors",
   settings: "Global settings",
@@ -37,7 +42,16 @@ const LABELS: Record<string, string> = {
 }
 
 /** Segments that are only part of an address, with no page of their own to go back to. */
-const HIDDEN = new Set(["admin", "open", "tax-id"])
+const HIDDEN = new Set([
+  "admin",
+  "open",
+  "tax-id",
+  "tax",
+  // /assessment/returns, /assessment/assessments, /assessment/objections: the group has no page.
+  "assessment",
+  // /tax/opening-balances/{id} is reached from Approvals; there is no list page to go back to.
+  "opening-balances",
+])
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

@@ -22,4 +22,39 @@ describe("a parameter's value, as people read it", () => {
     )
     expect(formatParameterValue(undefined, "RATE")).toBe("Not set")
   })
+  it("shows a Yes/No value as Yes or No (TASK-F911)", () => {
+    expect(formatParameterValue(true, "YES_NO")).toBe("Yes")
+    expect(formatParameterValue(false, "YES_NO")).toBe("No")
+    expect(formatParameterValue("false", "YES_NO")).toBe("No")
+  })
+})
+
+describe("a Yes/No proposal", () => {
+  it("takes only Yes or No", async () => {
+    const { parameterProposalSchema } =
+      await import("@/features/parameters/schemas")
+    const schema = parameterProposalSchema("YES_NO")
+    const ok = {
+      effectiveFrom: "2027-01-01",
+      sourceReference: "Board resolution 2026/14",
+    }
+    expect(schema.safeParse({ ...ok, value: "true" }).success).toBe(true)
+    expect(schema.safeParse({ ...ok, value: "false" }).success).toBe(true)
+    expect(
+      schema.safeParse({ ...ok, value: "maybe" }).error?.issues[0].message
+    ).toBe("Choose Yes or No")
+  })
+})
+
+describe("the Yes/No editor", () => {
+  it("is a switch labelled by its state", async () => {
+    const { createElement } = await import("react")
+    const { fireEvent, render, screen } = await import("@testing-library/react")
+    const { ValueEditor } = await import("@/features/parameters/ui/value-editor")
+    const onChange = vi.fn()
+    render(createElement(ValueEditor, { valueType: "YES_NO", value: "false", onChange }))
+    expect(screen.getByText("No")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("switch"))
+    expect(onChange).toHaveBeenCalledWith("true")
+  })
 })

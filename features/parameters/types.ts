@@ -6,8 +6,10 @@ export type ValueType =
   | "DAY_OF_MONTH"
   | "DAY_OF_YEAR"
   | "BANDS"
+  /** A rule a state switches on or off, such as OPENING_BALANCE_CHARGES (TASK-F911). */
+  | "YES_NO"
 export type Band = { upTo: string | null; rate: string }
-export type ParameterValue = string | number | Band[]
+export type ParameterValue = string | number | boolean | Band[]
 export interface ParameterVersion {
   code: string
   version: number

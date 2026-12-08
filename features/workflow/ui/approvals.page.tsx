@@ -19,6 +19,13 @@ import { cn } from "@/lib/utils"
 
 export function inboxHref(item: InboxItem): string | null {
   if (item.entityType === "TAXPAYER") return openTaxpayerHref(item.entityId)
+  // The opening-balance endpoints need the account too; this page finds it by the record's own id.
+  if (item.entityType === "OPENING_BALANCE")
+    return `/tax/opening-balances/${encodeURIComponent(item.entityId)}`
+  if (item.entityType === "ASSESSMENT")
+    return `/assessment/assessments/${encodeURIComponent(item.entityId)}`
+  if (item.entityType === "OBJECTION")
+    return `/assessment/objections/${encodeURIComponent(item.entityId)}`
   const match = item.entityReference.match(/^(.*) v(\d+)$/)
   const code = match?.[1] ?? item.entityReference
   const version = match?.[2] ?? ""
